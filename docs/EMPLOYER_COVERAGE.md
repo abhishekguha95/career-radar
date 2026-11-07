@@ -39,3 +39,51 @@ For the first real-data review, use the existing exact source filter from `/sour
 After offline checks, run a bounded collection and repeat against verified Greenhouse employer boards. Record actual outcomes and source IDs in VERIFICATION. Profiles, expanded eligibility rules, ranking, combined real-search views, Ashby and daily scheduling are subsequent increments; their absence must remain explicit.
 
 Implementation outcome: the described Greenhouse increment is implemented. Local collections retained all 143 Grafana, 26 Razorpay and 202 Wolt records; a second collection of each returned all records unchanged, with zero rejected records and no additional postings or snapshots. Original sample/demo sources were preserved. Current evidence and source IDs are in [VERIFICATION](VERIFICATION.md). These 371 records span all departments and locations in those feeds; they are not 371 profile matches or verified actionable vacancies.
+
+## UK and wider-Europe expansion (2026-11-07)
+
+Research date: 2026-11-07, Asia/Kolkata. Prompted by the D022 profile priorities (England first, then Germany, the Netherlands and Ireland). The owner authorized looking beyond Greenhouse and Lever. Method: one bounded GET per official careers page (15-second timeout, 4 MB cap), extracting only ATS links that the employer's own page publishes; then one bounded GET per verified public feed. JavaScript-rendered pages with no published board link remain unresolved. No identifier was guessed from a company name.
+
+### Verified boards
+
+"Senior backend" counts senior/staff/lead titles in GB/DE/NL/IE that look backend/platform-oriented. These are title heuristics for coverage sizing, not candidate matches.
+
+| Employer | Board evidence | Provider / token | Feed (2026-11-07) | Senior backend GB/DE/NL/IE | UK sponsor register (2026-11-06) |
+| --- | --- | --- | --- | --- | --- |
+| Monzo | monzo.com/careers links the board | GREENHOUSE / `monzo` | 58/58 | 5 | Monzo Bank Ltd, Skilled Worker (A) |
+| GoCardless | gocardless.com careers links the board | GREENHOUSE / `gocardless` | 26/26 | 0 | GoCardless Limited, Skilled Worker (A) |
+| Intercom | intercom.com/careers links the board | GREENHOUSE / `intercom` | 109/109 | 1 (Dublin) | Intercom Software UK Limited, Skilled Worker (A) |
+| Tide | tide.co/careers links the board | GREENHOUSE / `tide` | 82/82 | 2 (Berlin) | Tide Platform Ltd, Skilled Worker (A) |
+| N26 | n26.com careers embeds the board | GREENHOUSE / `n26` | 36/36 | 1 (Berlin) | n/a (Germany) |
+| Canonical | canonical.com/careers links the board | GREENHOUSE / `canonical` | 316/316 | 0 (mostly remote/global) | Canonical UK Limited, Skilled Worker (A) |
+| Octopus Energy | octopus.energy/careers links the board | LEVER / `octoenergy` | 165 | 3 | Octopus Energy Limited, Skilled Worker (A) |
+| Zopa | zopa.com/careers links the board | LEVER / `zopa` | 32 | 3 (incl. C#/Java roles) | Zopa Bank Limited, Skilled Worker (A) |
+| Spotify | board verified in the Oct pilot | LEVER / `spotify` | 85 | 13 (London/Stockholm) | Spotify Limited, Skilled Worker (A) |
+| Checkout.com | checkout.com/careers links the board | ASHBY / `checkout.com` | 173 | 4 | Probable "Checkout Ltd", entity mapping unverified; NL: Checkout Group B.V. |
+| Thought Machine | thoughtmachine.net/careers links the board | ASHBY / `thought-machine` | 31 | 3 | Thought Machine Group Limited, Skilled Worker (A) |
+| Paddle | paddle.com/careers links the board | ASHBY / `paddle` | 15 | 1 (Go) | Paddle.com Market Limited, Skilled Worker (A) |
+| Synthesia | synthesia.io/careers script names the board | ASHBY / `synthesia` | 32 | 1 | Synthesia Limited, Skilled Worker (A) |
+| Pleo | verified in the Oct pilot | ASHBY / `pleo` | 38 | 1 | Pleo Technologies Ltd, Skilled Worker and GBM Senior/Specialist (A) |
+| Cleo | meetcleo.com careers links the board | ASHBY / `cleo-2` | 19 | 0 | Cleo AI Ltd, Skilled Worker (A) |
+| TrueLayer | truelayer.com/careers links the board | ASHBY / `truelayer` | 4 | 0 | TrueLayer Limited, Skilled Worker (A) |
+| Wayflyer | wayflyer.com/careers links the board | ASHBY / `wayflyer` | 12 | 0 | Wayflyer UK Limited, Skilled Worker (A) |
+| Snyk | snyk.io/careers/all-jobs links the board | ASHBY / `snyk` | 39 | 0 | Snyk Limited, Skilled Worker (A) |
+| Benevity | benevity.com/careers links the board | ASHBY / `benevity` | 25 | 0 | not checked |
+| Workhuman | workhuman.com/careers links the board | ASHBY / `workhuman` | 9 | 0 | not checked |
+| bunq | bunq.com/careers script calls the Recruitee API | RECRUITEE / `bunq` | 23 | 0 | NL IND recognised sponsor: bunq B.V. |
+| Fenergo | fenergo.com/careers links the board | WORKABLE / `fenergocareers` | 23 | 1 (Dublin) | Fenergo UK Limited, Skilled Worker (A) |
+| Wise | wise.jobs footer: SmartRecruiters Attrax | Custom/SmartRecruiters; no public board token established | not collected | — | not checked |
+
+The Netherlands IND public register (updated 2026-11-03) lists bunq B.V., Checkout Group B.V., Adyen N.V./Adyen Netherlands B.V. and Booking.com B.V. as recognised sponsors. Germany (EU Blue Card) and Ireland (Critical Skills Employment Permit) have no equivalent employer licence register; their route must be assessed per role and salary.
+
+**A sponsor licence is not vacancy evidence.** It establishes only the employer-licence dimension (D022). Whether a specific role sponsors, and whether the employer hires applicants from India, must come from the posting or other employer statements.
+
+Unresolved (JavaScript-rendered, rate-limited or blocked careers pages with no published board link): Adyen, Celonis, Cloudflare, Contentful, Datadog, Deliveroo, Delivery Hero, Elastic, GetYourGuide, HashiCorp, HelloFresh, HubSpot, incident.io, Lendable, Marshmallow, Miro, Mollie, MongoDB, Ocado (Greenhouse job IDs visible, board token not established), Personio, Revolut, Skyscanner, Starling, SumUp, Trade Republic, Zalando, Confluent, Bird.
+
+### Provider evidence
+
+Of 22 verified UK/Europe boards: Ashby 11, Greenhouse 6, Lever 3, Recruitee 1, Workable 1. Ashby hosts several high-fit UK fintech/infrastructure employers (Checkout.com, Thought Machine, Paddle, Pleo, Synthesia). It is the strongest case for the next adapter. Ashby's documented public posting API is a single unauthenticated GET per board with no pagination. Its `publishedAt` is the *last* publication time, not an original posting date, and the job `id` is present in responses but not in the documentation's field table; both need explicit handling (D023).
+
+### Collection outcome
+
+The eight boards supported by existing adapters were collected and repeated: Monzo 58, GoCardless 26, Intercom 109, Tide 82, N26 36, Octopus Energy 165, Zopa 32 and Spotify 85; all complete, zero rejected. The repeat runs returned every record unchanged, with no additional postings or snapshots. Canonical was not collected because it has no relevant England/Europe senior backend titles. Collection counts include every department and location; they are not profile matches.

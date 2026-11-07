@@ -148,6 +148,23 @@ Browser tests were not rerun: this increment adds no frontend route, UI interact
 
 PostgreSQL integration and browser suites were not rerun: no database schema, API, ingestion or UI behavior changed. No matcher consumes the new fields yet, and no UK/Irish employer feed, sponsor-register check or scheduler exists.
 
+## Phase 3 UK/Europe coverage study
+
+2026-11-07. One bounded GET per official careers page and per verified public feed; see EMPLOYER_COVERAGE. UK sponsor register CSV dated 2026-11-06 (10,943,855 bytes) and the Netherlands IND register (updated 2026-11-03) were checked locally; neither file is committed. Collections via `node apps/ingest/dist/main.js`, then repeated:
+
+| Employer | Provider / token | First run | Repeat |
+| --- | --- | --- | --- |
+| Monzo | GREENHOUSE / `monzo` | SUCCEEDED/complete, created 58 | unchanged 58 |
+| GoCardless | GREENHOUSE / `gocardless` | SUCCEEDED/complete, created 26 | unchanged 26 |
+| Intercom | GREENHOUSE / `intercom` | SUCCEEDED/complete, created 109 | unchanged 109 |
+| Tide | GREENHOUSE / `tide` | SUCCEEDED/complete, created 82 | unchanged 82 |
+| N26 | GREENHOUSE / `n26` | SUCCEEDED/complete, created 36 | unchanged 36 |
+| Octopus Energy | LEVER / `octoenergy` | SUCCEEDED/complete, created 165 | unchanged 165 |
+| Zopa | LEVER / `zopa` | SUCCEEDED/complete, created 32 | unchanged 32 |
+| Spotify | LEVER / `spotify` | SUCCEEDED/complete, created 85 | unchanged 85 |
+
+All runs had zero rejected records and zero updates on repeat. The database holds 977 postings and 977 snapshots across 13 sources (previous 384 plus 593). No application code changed in this increment, so test suites were not rerun.
+
 ## Limits of the evidence
 
 2026-10-22 Phase 3A research: eight-employer coverage matrix added in EMPLOYER_COVERAGE.md, with unresolved integrations recorded rather than guessed. Bounded read-only GETs to the employer-linked Greenhouse feeds returned Grafana 143/143 records (2,239,464 bytes), Razorpay 26/26 (378,269 bytes), and Wolt 202/202 (2,394,562 bytes). No database import, raw posting artifact, new dependency or application change in this research increment. Diff whitespace checks passed; application checks were not rerun for these research documents. Scheduler/ranking behavior remains unimplemented.
