@@ -137,6 +137,17 @@ Greenhouse workplace, country and employment-type fields remain UNKNOWN/null whe
 
 Browser tests were not rerun: this increment adds no frontend route, UI interaction or profile-driven job behavior. The earlier ten browser passes remain historical. Existing development listeners were preserved; no scheduler, assessment, application history or external delivery was activated. The private file is currently consumed only by its explicit validation command; matcher/eligibility integration and owner review remain next work.
 
+## Phase 3B increment: profile schema v2 (UK and wider Europe)
+
+2026-11-07. D022 bumps the private search configuration to `schemaVersion` 2. The owner reviewed answers about authorization, languages, compensation and run time, and supplied their Europe-relocation brief; personal values remain only in the ignored `.local/` file. The fictional example was migrated to v2.
+
+- `npm run profile:validate`: passed against the migrated private draft (still DRAFT).
+- `node scripts/validate-search-profile.mjs fixtures/profiles/example.json`: passed.
+- `npm run typecheck` and `npm run lint`: passed.
+- `npm test`: **124 tests in 5 files passed**, including 30 profile cases. New cases reject v1 files, duplicate languages, exceptional countries also in tiers, unsupported countries, region/pay/effort entries for unconfigured countries, reversed pay ranges, pay as a hard filter, effort shares not totalling 100, watchlists that displace actionable leads or exceed three items, and assumed household approval.
+
+PostgreSQL integration and browser suites were not rerun: no database schema, API, ingestion or UI behavior changed. No matcher consumes the new fields yet, and no UK/Irish employer feed, sponsor-register check or scheduler exists.
+
 ## Limits of the evidence
 
 2026-10-22 Phase 3A research: eight-employer coverage matrix added in EMPLOYER_COVERAGE.md, with unresolved integrations recorded rather than guessed. Bounded read-only GETs to the employer-linked Greenhouse feeds returned Grafana 143/143 records (2,239,464 bytes), Razorpay 26/26 (378,269 bytes), and Wolt 202/202 (2,394,562 bytes). No database import, raw posting artifact, new dependency or application change in this research increment. Diff whitespace checks passed; application checks were not rerun for these research documents. Scheduler/ranking behavior remains unimplemented.

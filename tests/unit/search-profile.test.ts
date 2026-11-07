@@ -29,6 +29,9 @@ describe('private search profile boundary', () => {
       expect(result.profile.candidate.unknowns.citizenship).toBeNull();
       expect(result.profile.candidate.unknowns.workAuthorizations).toEqual([]);
       expect(result.profile.scheduleIntent.localTime).toBeNull();
+      expect(result.profile.candidate.languages).toEqual([{ language: 'en', proficiency: 'PROFESSIONAL' }, { language: 'ml', proficiency: 'NATIVE' }]);
+      expect(result.profile.tracks.europeRelocation.exceptionalOnlyCountries).toEqual(['PT']);
+      expect(result.profile.tracks.europeRelocation.householdRelocationContext).toBeNull();
       expect(result.profileVersion).toMatch(/^search-profile-v1:sha256:[a-f0-9]{64}$/);
       expect(fetch).not.toHaveBeenCalled();
     } finally { fetch.mockRestore(); }
@@ -66,6 +69,18 @@ describe('private search profile boundary', () => {
     ['invalid local time', (profile) => { profile.scheduleIntent.localTime = '25:00'; }],
     ['reversed lookback range', (profile) => { profile.briefing.freshness.preferredLookbackDays = { minimum: 7, maximum: 3 }; }],
     ['excessive briefing quota', (profile) => { profile.briefing.maximumResultsPerTrack = 11; }],
+    ['schema version 1 file', (profile) => { (profile as unknown as { schemaVersion: number }).schemaVersion = 1; }],
+    ['duplicate languages', (profile) => { profile.candidate.languages.push({ language: 'en', proficiency: 'BASIC' }); }],
+    ['exceptional country also tiered', (profile) => { profile.tracks.europeRelocation.exceptionalOnlyCountries.push('DE'); }],
+    ['unsupported relocation country', (profile) => { (profile.tracks.europeRelocation.countryPriorityTiers as string[][]).push(['US']); }],
+    ['region rules for an unconfigured country', (profile) => { profile.tracks.europeRelocation.regionPreferences[0]!.countryCode = 'GB'; }],
+    ['pay guide for an unconfigured country', (profile) => { profile.tracks.europeRelocation.compensation.countryGuides[0]!.countryCode = 'IE'; }],
+    ['reversed pay aspiration', (profile) => { profile.tracks.europeRelocation.compensation.countryGuides[0]!.marketAspiration = { minimum: 900000, maximum: 800000 }; }],
+    ['pay used as a hard filter', (profile) => { (profile.tracks.europeRelocation.compensation as { mode: string }).mode = 'HARD_FILTER'; }],
+    ['research effort not totalling 100', (profile) => { profile.tracks.europeRelocation.researchEffort.allocation[0]!.percent = 50; }],
+    ['duplicate research effort scope', (profile) => { profile.tracks.europeRelocation.researchEffort.allocation.push({ scope: 'DK', percent: 0 }); }],
+    ['watchlist displacing actionable leads', (profile) => { (profile.tracks.europeRelocation.authorizationEvidence.rightToWorkOnlyRoles as { mayDisplaceActionableLeads: boolean }).mayDisplaceActionableLeads = true; }],
+    ['oversized watchlist', (profile) => { profile.tracks.europeRelocation.authorizationEvidence.rightToWorkOnlyRoles.maximumWatchlistItems = 4; }],
   ];
   it.each(mutations)('rejects %s', (_name, mutate) => {
     const invalid = structuredClone(example); mutate(invalid);
@@ -87,6 +102,20 @@ describe('private search profile boundary', () => {
     expect(profile.tracks.europeRelocation.authorizationEvidence.assessSponsorshipAndRelocationSeparately).toBe(true);
     expect(profile.historyIntent.keepUnreportedCandidates).toBe(true);
     expect(profile.briefing.freshness.hardCutoff).toBe(false);
+  });
+
+  it('keeps a household relocation context unknown unless stated, without implying approval', () => {
+    const withContext = structuredClone(example);
+    withContext.tracks.europeRelocation.householdRelocationContext = {
+      partnerPossibleCountryCode: 'DK', partnerCity: null, partnerImmigrationRoute: null, dependantWorkPermission: 'UNKNOWN',
+      coLocationUncertainty: 'MARK_CITY_DEPENDENT', updateRequests: 'PERIODIC_WHEN_MATERIAL',
+    };
+    const { profile, profileVersion } = validateSearchProfile(withContext);
+    expect(profile.tracks.europeRelocation.householdRelocationContext?.dependantWorkPermission).toBe('UNKNOWN');
+    expect(profileVersion).not.toBe(validateSearchProfile(example).profileVersion);
+    const assumed = structuredClone(withContext) as unknown as { tracks: { europeRelocation: { householdRelocationContext: Record<string, unknown> } } };
+    assumed.tracks.europeRelocation.householdRelocationContext.approved = true;
+    expect(() => validateSearchProfile(assumed)).toThrow();
   });
 
   it('accepts an explicit reviewed timestamp without implicitly reviewing a draft', () => {
