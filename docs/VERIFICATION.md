@@ -187,6 +187,10 @@ Two existing tests used `ASHBY` as their unsupported-provider example and now us
 - `npm run db:migrate` applied the migration to the development database: 20 sources EMPLOYER, `leverdemo` PROVIDER_DEMO, the Lever fixture SAMPLE.
 - `npm run test:ui`: **not run to completion.** The owner's own `npm run frontend` (port 3000) and `npm run backend` (port 3001) were running; Next.js allows one dev server per app directory, so the test frontend could not start. The owner's processes were not stopped. Browser assertions were updated for the real-data default and a new real-versus-demo case added; they remain unverified until rerun.
 
+## Backend reload in development
+
+2026-11-07. `npm run backend` now runs `scripts/dev-backend.mjs` after the initial build: `tsc --watch` for contracts, database and api, plus `node --watch apps/api/dist/main.js`. `npm run backend:once` keeps the previous one-shot behavior; Playwright uses it so test servers never restart mid-run. Verified on a temporary port (3201) without touching the owner's servers: an `apps/api` source edit was served within 2 seconds and reverted within 2 seconds; a `packages/database` edit and its revert each restarted the API. The test watcher processes were then stopped and both probe edits reverted (no diff). ESLint passed on the new script.
+
 ## Limits of the evidence
 
 2026-10-22 Phase 3A research: eight-employer coverage matrix added in EMPLOYER_COVERAGE.md, with unresolved integrations recorded rather than guessed. Bounded read-only GETs to the employer-linked Greenhouse feeds returned Grafana 143/143 records (2,239,464 bytes), Razorpay 26/26 (378,269 bytes), and Wolt 202/202 (2,394,562 bytes). No database import, raw posting artifact, new dependency or application change in this research increment. Diff whitespace checks passed; application checks were not rerun for these research documents. Scheduler/ranking behavior remains unimplemented.

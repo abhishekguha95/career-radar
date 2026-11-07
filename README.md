@@ -30,6 +30,8 @@ npm run backend
 npm run frontend
 ```
 
+Both reload on code changes. `npm run backend` builds once, then recompiles `contracts`, `database` and `api` with `tsc --watch` and restarts the API with Node's `--watch` (about two seconds after a save). Use `npm run backend:once` for a single non-watching run. `npm run frontend` uses Next's dev server for `apps/web`; changes to shared `packages/contracts` still need a frontend restart. Only one Next dev server can run per app directory, so stop your own frontend before `npm run test:ui`.
+
 The dashboard shows stored jobs, title/location/workplace/dataset/observation-date filters, pagination, posting details, geography evidence, version history and source health. Refresh reloads stored data; collecting jobs remains an explicit CLI command. The dashboard opens on **Real employer jobs**; choose **Demo data** for samples and provider demos, or **All stored data**. Overview totals follow the same choice. Each source has a stored purpose: **Employer feed**, **Provider demo** or **Sample data**.
 
 `npm run demo` imports three fictional postings from [baseline.json](fixtures/lever/baseline.json), simulating two Lever response pages without a network request. Repeating it reports three unchanged postings without duplicates. It is optional when using real employer sources. Baseline observation dates are fixed; a narrow observation-date filter may hide these samples.

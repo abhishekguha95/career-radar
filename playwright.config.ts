@@ -14,7 +14,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'], defaultBrowserType: 'chromium' } },
   ],
   webServer: [
-    { command: 'npm run backend', url: 'http://127.0.0.1:3101/ready', reuseExistingServer: false, timeout: 90_000 },
+    { command: 'npm run backend:once', url: 'http://127.0.0.1:3101/ready', reuseExistingServer: false, timeout: 90_000 },
     { command: 'npm run frontend', url: baseURL, reuseExistingServer: false, timeout: 120_000 },
   ],
 });

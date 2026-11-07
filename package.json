@@ -9,7 +9,8 @@
   "scripts": {
     "setup": "npm exec --yes --package=pnpm@12.14.0 -- pnpm install --frozen-lockfile",
     "db:start": "docker compose up -d --wait",
-    "backend": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/api... --workspace-concurrency=1 build && node apps/api/dist/main.js",
+    "backend": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/api... --workspace-concurrency=1 build && node scripts/dev-backend.mjs",
+    "backend:once": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/api... --workspace-concurrency=1 build && node apps/api/dist/main.js",
     "frontend": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/contracts build && npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/web dev",
     "demo": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/main.js --fixture fixtures/lever/baseline.json",
     "build": "npm exec --yes --package=pnpm@12.14.0 -- pnpm -r --workspace-concurrency=1 build",
