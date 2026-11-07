@@ -79,7 +79,7 @@ describe('Greenhouse persistence and read contracts', () => {
 
   it('enforces provider and region constraints in PostgreSQL as well as runtime validation', async () => {
     await expect(db.pool.query("UPDATE job_sources SET region='eu' WHERE id=$1", [sourceId])).rejects.toMatchObject({ code: '23514' });
-    await expect(db.pool.query("UPDATE job_sources SET provider='ASHBY' WHERE id=$1", [sourceId])).rejects.toMatchObject({ code: '23514' });
+    await expect(db.pool.query("UPDATE job_sources SET provider='WORKDAY' WHERE id=$1", [sourceId])).rejects.toMatchObject({ code: '23514' });
   });
 
   it('retains valid records when a declared board total is incomplete and never closes missing jobs', async () => {

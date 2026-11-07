@@ -21,6 +21,12 @@ function contentHash(record: NormalizedRecord): string {
 
 export const emptyCounters = (): RunCounters => ({ fetched: 0, accepted: 0, created: 0, updated: 0, unchanged: 0, rejected: 0 });
 
+const providerPolicy = {
+  LEVER: { documentationUrl: 'https://github.com/lever/postings-api', reviewedAt: '2026-10-21' },
+  GREENHOUSE: { documentationUrl: 'https://docs.greenhouse.io/job-board.html', reviewedAt: '2026-10-22' },
+  ASHBY: { documentationUrl: 'https://developers.ashbyhq.com/docs/public-job-posting-api', reviewedAt: '2026-11-07' },
+} as const;
+
 export class JobRepository {
   constructor(readonly pool: Pool) {}
 
@@ -32,8 +38,7 @@ export class JobRepository {
       ON CONFLICT (provider, region, site, mode) DO UPDATE
         SET employer=EXCLUDED.employer, configuration=EXCLUDED.configuration
       RETURNING id`, [config.provider, config.region, config.site, mode, config.employer, config, {
-      documentationUrl: config.provider === 'GREENHOUSE' ? 'https://docs.greenhouse.io/job-board.html' : 'https://github.com/lever/postings-api',
-      reviewedAt: config.provider === 'GREENHOUSE' ? '2026-10-22' : '2026-10-21',
+      ...providerPolicy[config.provider],
       requestIntervalMs: 250, maxAttempts: 3, timeoutMs: 10_000, maxResponseBytes: 8 * 1024 * 1024,
       closurePolicy: 'NO_AUTOMATIC_CLOSURE',
     }]);

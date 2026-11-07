@@ -87,3 +87,5 @@ Of 22 verified UK/Europe boards: Ashby 11, Greenhouse 6, Lever 3, Recruitee 1, W
 ### Collection outcome
 
 The eight boards supported by existing adapters were collected and repeated: Monzo 58, GoCardless 26, Intercom 109, Tide 82, N26 36, Octopus Energy 165, Zopa 32 and Spotify 85; all complete, zero rejected. The repeat runs returned every record unchanged, with no additional postings or snapshots. Canonical was not collected because it has no relevant England/Europe senior backend titles. Collection counts include every department and location; they are not profile matches.
+
+After D023, nine Ashby boards were collected and repeated: Checkout.com 173, Thought Machine 31, Paddle 15, Synthesia 32, Pleo 38, Cleo 19, TrueLayer 4, Wayflyer 12 and Snyk 39; all complete, zero rejected, and the repeat returned every record unchanged. Benevity and Workhuman were not collected because they had no GB/DE/NL/IE engineering roles. Recruitee (bunq), Workable (Fenergo) and Wise remain uncollected.

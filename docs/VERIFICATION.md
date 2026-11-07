@@ -165,6 +165,18 @@ PostgreSQL integration and browser suites were not rerun: no database schema, AP
 
 All runs had zero rejected records and zero updates on repeat. The database holds 977 postings and 977 snapshots across 13 sources (previous 384 plus 593). No application code changed in this increment, so test suites were not rerun.
 
+## Phase 3 Ashby adapter (D023)
+
+2026-11-07. Adds `ASHBY` to provider contracts, a fourth migration extending the provider/region constraints, the CLI option, a GET-only adapter on shared bounded transport and a fictional fixture.
+
+- `npm run build`, `npm run typecheck`, `npm run lint`: passed.
+- `npm test`: **147 tests in 6 files passed**, including 23 Ashby cases: job-id identity, `publishedAt` never becoming the posting date, documented workplace/employment mapping with raw values kept, raw-only address/compensation, inert HTML, malformed records, single-dot board names only for Ashby, fixed-host URL encoding, unlisted-job exclusion, duplicate-identity incompleteness, provider mismatch before requests, malformed envelopes and shared transport bounds.
+- `npm run test:integration`: **55 PostgreSQL tests in 5 files passed**, including 4 Ashby cases: idempotent replay, workplace filtering, preserved sponsorship/right-to-work passages without a verdict, raw compensation in snapshots, the global-only database constraint, and missing/unlisted jobs remaining published after a smaller response.
+- `npm run test:ui`: **10 desktop/mobile browser tests passed**.
+- `npm run db:migrate` applied one migration to the development database. Live collections, each repeated: Checkout.com 173, Thought Machine 31, Paddle 15, Synthesia 32, Pleo 38, Cleo 19, TrueLayer 4, Wayflyer 12, Snyk 39. All SUCCEEDED/complete with zero rejected; every repeat returned all records unchanged. The database holds 1,340 postings and 1,340 snapshots across 22 sources.
+
+Two existing tests used `ASHBY` as their unsupported-provider example and now use `WORKDAY`.
+
 ## Limits of the evidence
 
 2026-10-22 Phase 3A research: eight-employer coverage matrix added in EMPLOYER_COVERAGE.md, with unresolved integrations recorded rather than guessed. Bounded read-only GETs to the employer-linked Greenhouse feeds returned Grafana 143/143 records (2,239,464 bytes), Razorpay 26/26 (378,269 bytes), and Wolt 202/202 (2,394,562 bytes). No database import, raw posting artifact, new dependency or application change in this research increment. Diff whitespace checks passed; application checks were not rerun for these research documents. Scheduler/ranking behavior remains unimplemented.

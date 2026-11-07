@@ -2,16 +2,17 @@ import { z } from 'zod';
 
 export * from './search-profile.js';
 
-export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE']);
+export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE', 'ASHBY']);
 const sourceIdentitySchema = z.object({
   provider: sourceProviderSchema,
   region: z.enum(['global', 'eu']),
-}).refine((source) => source.provider !== 'GREENHOUSE' || source.region === 'global', 'Greenhouse supports only the documented global board endpoint');
+}).refine((source) => source.provider === 'LEVER' || source.region === 'global', 'Greenhouse and Ashby support only their documented global endpoints');
 
 export const sourceConfigSchema = sourceIdentitySchema.safeExtend({
-  site: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/),
+  site: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/),
   employer: z.string().trim().min(1).max(200),
-}).strict();
+}).strict().refine((source) => !source.site.includes('.') || (source.provider === 'ASHBY' && !source.site.includes('..') && !source.site.endsWith('.')),
+  'Only Ashby board names may contain single dots');
 export type SourceConfig = z.infer<typeof sourceConfigSchema>;
 
 export const workplaceSchema = z.enum(['REMOTE', 'HYBRID', 'ON_SITE', 'UNKNOWN']);

@@ -1,0 +1,9 @@
+{
+  "source": { "provider": "ASHBY", "region": "global", "site": "fixture.harbor", "employer": "Harbor Fictional Payments" },
+  "observedAt": "2026-11-07T04:00:00.000Z",
+  "pages": [{ "items": [
+    { "id": "6f1c2a7e-0001-4f00-9a00-000000000001", "title": "Senior Backend Engineer, Payments", "department": "Engineering", "employmentType": "FullTime", "location": "London, United Kingdom", "secondaryLocations": [{ "location": "Manchester, United Kingdom", "address": { "addressCountry": "United Kingdom" } }], "publishedAt": "2026-11-05T09:00:00.000+00:00", "isListed": true, "isRemote": true, "workplaceType": "Hybrid", "address": { "postalAddress": { "addressLocality": "London", "addressCountry": "United Kingdom" } }, "jobUrl": "https://jobs.example.com/harbor/0001", "applyUrl": "https://jobs.example.com/harbor/0001/application", "descriptionHtml": "<p>Build idempotent payment services in TypeScript.</p><p>Visa sponsorship is available for this role.</p>", "compensation": { "compensationTierSummary": "GBP 80K - 95K", "summaryComponents": [] } },
+    { "id": "6f1c2a7e-0002-4f00-9a00-000000000002", "title": "Staff Platform Engineer", "employmentType": "FullTime", "location": "Berlin, Germany", "publishedAt": "2026-11-01T09:00:00.000+00:00", "isListed": true, "isRemote": false, "workplaceType": "OnSite", "jobUrl": "https://jobs.example.com/harbor/0002", "applyUrl": "https://jobs.example.com/harbor/0002/application", "descriptionPlain": "Operate distributed infrastructure. Applicants must already hold the right to work in Germany." },
+    { "id": "6f1c2a7e-0003-4f00-9a00-000000000003", "title": "Backend Engineer", "employmentType": "Contract", "location": "Remote", "isListed": true, "isRemote": true, "workplaceType": "Remote", "jobUrl": "https://jobs.example.com/harbor/0003" }
+  ] }]
+}

@@ -1,6 +1,6 @@
 # Career Radar
 
-Local-first engineering job-search intelligence. Collect published jobs from Lever and Greenhouse, preserve posting history in PostgreSQL, and browse them in a local dashboard with geography evidence and source status. No paid AI provider is required.
+Local-first engineering job-search intelligence. Collect published jobs from Lever, Greenhouse and Ashby, preserve posting history in PostgreSQL, and browse them in a local dashboard with geography evidence and source status. No paid AI provider is required.
 
 ## Prerequisites
 
@@ -79,15 +79,19 @@ npm run db:migrate
 # Employer-linked public Greenhouse boards verified in the coverage pilot:
 npm run ingest -- --provider greenhouse --site grafanalabs --employer "Grafana Labs"
 npm run ingest -- --provider greenhouse --site wolt --employer "Wolt"
+# Employer-linked Ashby boards verified in the UK/Europe study:
+npm run ingest -- --provider ashby --site checkout.com --employer "Checkout.com"
 # Existing Lever commands retain their default provider:
 npm run ingest -- --site spotify --employer "Spotify" --region global
 ```
 
-Use an independently verified employer board/site, not a guessed identifier. Lever supports `--region global|eu` and `--page-size 1..100`; Greenhouse uses only `global` (the API endpoint, not the hiring country), and rejects `--page-size` because its documented job list is a full-board envelope. There is no automatic employer discovery. See the [coverage study](docs/EMPLOYER_COVERAGE.md) for verified boards and unresolved gaps.
+Use an independently verified employer board/site, not a guessed identifier. Lever supports `--region global|eu` and `--page-size 1..100`; Greenhouse and Ashby use only `global` (the API endpoint, not the hiring country), and reject `--page-size` because each documented job list is a full-board response. Only Ashby board names may contain single dots. There is no automatic employer discovery. See the [coverage study](docs/EMPLOYER_COVERAGE.md) for verified boards and unresolved gaps.
 
 Requests are GET-only with fixed provider hosts, 250 ms pacing, a 10-second timeout per attempt, an 8 MiB response limit, at most three attempts, and at most 100 Lever pages. Long Retry-After values stop collection instead of retrying early. A full Lever page at the page cap is incomplete. Greenhouse validates its jobs envelope against `meta.total` and duplicate posting IDs; a mismatch is explicitly incomplete, with accepted records preserved. Byte/record caps and malformed responses are errors, never successful empty feeds. No application submission endpoint is implemented.
 
 Greenhouse posting IDs are independent of internal job IDs. Supplied `first_published` and `updated_at` remain separate; missing dates stay unknown. Its adapter does not infer country, work model or employment type from title/location text, so those normalized attributes remain UNKNOWN/null. In particular, a `workplace=REMOTE` filter can exclude Greenhouse records whose descriptions discuss remote work. Review the preserved text and narrow geography evidence separately.
+
+Ashby job IDs identify postings. Its `publishedAt` is the latest publication, so it is stored as the source-updated time and the original posting date stays unknown. Ashby-supplied workplace (`OnSite`/`Hybrid`/`Remote`) and employment type are mapped; country stays null because Ashby supplies country names, and the structured address and any published compensation remain in the raw snapshot. Unlisted (direct-link-only) jobs are skipped.
 
 Open **Sources**, choose the employer, and use **Browse postings** for an exact-source view. This excludes demonstration sources from that job list; overview cards still describe the whole workspace. LIVE means network collection, not a guarantee of vacancy authenticity or eligibility. Existing demos are preserved. Optional provider demonstration: `npm run ingest -- --site leverdemo --employer "Lever Demo" --max-pages 1 --page-size 10` intentionally reports PARTIAL when its page is full.
 
@@ -112,7 +116,7 @@ TEST_DATABASE_URL must name a dedicated database ending in `_test`. Tests create
 
 A validated private search configuration can be kept in `.local/search-profile.json` (ignored by Git). Run `npm run profile:validate`; see [profile layout and flow](docs/SEARCH_PROFILE.md) and the [fictional example](fixtures/profiles/example.json). It shares candidate/skills/roles across both tracks and keeps location/employment requirements separate. Schema version 2 adds languages, UK/Ireland and other relocation countries, sponsorship-evidence dimensions and flexible relocation pay guides. It currently records preferences only; ingestion, dashboard reads, ranking and scheduling do not consume it.
 
-- No ranking, profile-driven matching/UI, embeddings, LLMs, resume generation, email, applications, deployment, daily scheduler, or ATS connectors beyond Lever and Greenhouse.
+- No ranking, profile-driven matching/UI, embeddings, LLMs, resume generation, email, applications, deployment, daily scheduler, or ATS connectors beyond Lever, Greenhouse and Ashby.
 - Geography rules recognize a small whitelist of explicit statements. Most real descriptions can remain UNKNOWN; no real-job precision/recall benchmark is claimed.
 - No fuzzy cross-source merging or automatic closure. A posting last observed as PUBLISHED can become stale; inspect lastSeenAt and source/run health.
 - Offset pagination is internally consistent per response; separate pages can shift during ingestion.
@@ -128,7 +132,7 @@ A validated private search configuration can be kept in `.local/search-profile.j
 - `packages/contracts`: shared domain and boundary contracts.
 - `packages/core`: adapter, normalization, geography assessment and ingestion coordination.
 - `packages/database`: SQL repositories and migrations.
-- `fixtures/lever`, `fixtures/greenhouse`: fictional, network-independent source data.
+- `fixtures/lever`, `fixtures/greenhouse`, `fixtures/ashby`: fictional, network-independent source data.
 - `docs`: [system design walkthrough](docs/SYSTEM_DESIGN.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [roadmap](docs/ROADMAP.md), [research](docs/OPEN_SOURCE_RESEARCH.md), [verification](docs/VERIFICATION.md).
 
 See verification and roadmap for completion evidence and the next review. The [Phase 3 handover](docs/PHASE_3_HANDOVER.md) covers real-employer coverage, profile requirements, evaluation and ranking proposals for the next implementation session. Original code is MIT licensed; research inputs are not imported dependencies. Implementation subtasks have incremental Git commits. No branch has been pushed or deployed.

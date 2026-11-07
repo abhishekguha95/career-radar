@@ -222,7 +222,7 @@ List queries omit descriptions and raw payloads. Detail returns the current raw 
 
 ### F. External access, untrusted data and resource limits
 
-Each adapter accepts a validated site identifier and configured region. Lever constructs requests to its fixed global/EU API hosts; Greenhouse uses the fixed documented `boards-api.greenhouse.io` endpoint with region `global`. Neither fetches arbitrary submitted URLs or follows redirects.
+Each adapter accepts a validated site identifier and configured region. Lever constructs requests to its fixed global/EU API hosts; Greenhouse and Ashby use their fixed documented endpoints (`boards-api.greenhouse.io`, `api.ashbyhq.com`) with region `global`. None fetches arbitrary submitted URLs or follows redirects.
 
 Live fetches use 250 ms pacing, a 10-second timeout per attempt, an 8 MiB body limit, and at most three attempts. Retryable failures use backoff/jitter. A Retry-After longer than the permitted wait stops the crawl instead of causing an early retry. Access restrictions are terminal errors; there is no anti-bot evasion.
 

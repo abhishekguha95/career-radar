@@ -6,6 +6,7 @@ import { SourceError } from './adapter.js';
 import type { PostingAdapter, SourcePage } from './adapter.js';
 import { LEVER_MAPPING_VERSION, normalizeLever } from './lever.js';
 import { GREENHOUSE_MAPPING_VERSION, normalizeGreenhouse } from './greenhouse.js';
+import { ASHBY_MAPPING_VERSION, normalizeAshby } from './ashby.js';
 
 const fixtureSchema = z.object({
   source: sourceConfigSchema,
@@ -32,7 +33,8 @@ export class FixtureAdapter implements PostingAdapter {
   }
 
   normalize(raw: unknown, source: SourceConfig, provenance: SourcePage['provenance']) {
-    return source.provider === 'GREENHOUSE' ? normalizeGreenhouse(raw, source, provenance) : normalizeLever(raw, source, provenance);
+    if (source.provider === 'GREENHOUSE') return normalizeGreenhouse(raw, source, provenance);
+    return source.provider === 'ASHBY' ? normalizeAshby(raw, source, provenance) : normalizeLever(raw, source, provenance);
   }
 
   async fetchPage(source: SourceConfig, page: number): Promise<SourcePage> {
@@ -48,7 +50,7 @@ export class FixtureAdapter implements PostingAdapter {
       provenance: {
         requestUrl: `fixture://${source.provider.toLowerCase()}/${this.fixture.source.region}/${this.fixture.source.site}?page=${page}`,
         observedAt: this.fixture.observedAt,
-        mappingVersion: source.provider === 'GREENHOUSE' ? GREENHOUSE_MAPPING_VERSION : LEVER_MAPPING_VERSION,
+        mappingVersion: { LEVER: LEVER_MAPPING_VERSION, GREENHOUSE: GREENHOUSE_MAPPING_VERSION, ASHBY: ASHBY_MAPPING_VERSION }[source.provider],
         mode: 'FIXTURE', page,
       },
     };

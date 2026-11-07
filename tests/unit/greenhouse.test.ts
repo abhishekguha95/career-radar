@@ -41,7 +41,7 @@ describe('Greenhouse normalization and provider contracts', () => {
   });
 
   it('rejects unsupported provider/region combinations in input and output contracts', () => {
-    expect(sourceConfigSchema.safeParse({ ...source, provider: 'ASHBY' }).success).toBe(false);
+    expect(sourceConfigSchema.safeParse({ ...source, provider: 'WORKDAY' }).success).toBe(false);
     expect(sourceConfigSchema.safeParse({ ...source, region: 'eu' }).success).toBe(false);
     expect(sourceConfigSchema.safeParse({ ...source, provider: 'LEVER', region: 'eu' }).success).toBe(true);
     expect(sourceStatusSchema.safeParse({ ...source, region: 'eu', id: '0d7b4d1e-d1db-4e88-bba2-c6a1a397b62e', mode: 'LIVE', health: 'UNKNOWN', lastSuccessfulRunAt: null, jobCount: 0, remoteCount: 0, latestRun: null }).success).toBe(false);
