@@ -7,8 +7,8 @@ export type PageParams = Record<string, string | string[] | undefined>;
 export const datasetOptions = { real: 'Real employer jobs', demo: 'Demo data', all: 'All stored data' } as const;
 export type DatasetOption = keyof typeof datasetOptions;
 const apiDataset: Record<DatasetOption, Dataset | undefined> = { real: 'REAL', demo: 'DEMO', all: undefined };
-export interface Filters { title: string; location: string; workplace: string; dataset: DatasetOption; source: string; freshness: string; page: number; limit: number }
-const knownKeys = new Set(['title', 'location', 'workplace', 'dataset', 'source', 'freshness', 'page', 'limit', 'job']);
+export interface Filters { title: string; location: string; workplace: string; dataset: DatasetOption; sponsorship: string; source: string; freshness: string; page: number; limit: number }
+const knownKeys = new Set(['title', 'location', 'workplace', 'dataset', 'sponsorship', 'source', 'freshness', 'page', 'limit', 'job']);
 
 export function parseFilters(params: PageParams, now = new Date()) {
   for (const [key, value] of Object.entries(params)) if (!knownKeys.has(key) || Array.isArray(value)) throw new Error('Unsupported or repeated filter');
@@ -19,14 +19,14 @@ export function parseFilters(params: PageParams, now = new Date()) {
   if (!Object.hasOwn(datasetOptions, datasetValue)) throw new Error('Invalid dataset');
   const dataset = datasetValue as DatasetOption;
   const input: Record<string, string> = { page: value('page') || '1', limit: value('limit') || '6' };
-  for (const key of ['title', 'location', 'workplace', 'source']) if (value(key)) input[key] = value(key);
+  for (const key of ['title', 'location', 'workplace', 'sponsorship', 'source']) if (value(key)) input[key] = value(key);
   const datasetQuery = apiDataset[dataset];
   if (datasetQuery) input.dataset = datasetQuery;
   if (freshness) input.observedSince = new Date(now.getTime() - Number(freshness) * 86_400_000).toISOString();
   const query = jobsQuerySchema.parse(input);
   const selectedId = value('job');
   if (selectedId && !z.uuid().safeParse(selectedId).success) throw new Error('Invalid posting selection');
-  const filters: Filters = { title: query.title ?? '', location: query.location ?? '', workplace: query.workplace ?? '', dataset, source: query.source ?? '', freshness, page: query.page, limit: query.limit };
+  const filters: Filters = { title: query.title ?? '', location: query.location ?? '', workplace: query.workplace ?? '', dataset, sponsorship: query.sponsorship ?? '', source: query.source ?? '', freshness, page: query.page, limit: query.limit };
   const sourcesQuery: SourcesQuery = datasetQuery ? { dataset: datasetQuery } : {};
   return { query, filters, selectedId, sourcesQuery };
 }
@@ -68,6 +68,15 @@ export function geography(job: Pick<JobSummary, 'eligibility'>) {
     INELIGIBLE: { label: 'Residence restriction', tone: 'negative', detail: 'The source states a residence restriction for this search context.' },
     UNKNOWN: { label: 'Needs verification', tone: 'caution', detail: 'The source does not establish India-remote eligibility.' },
   }[job.eligibility.result];
+}
+export function sponsorshipSignal(job: Pick<JobSummary, 'sponsorship'>) {
+  if (!job.sponsorship) return { label: 'Sponsorship not assessed', tone: 'neutral' };
+  return {
+    OFFERED: { label: 'Sponsorship offered', tone: 'positive' },
+    INDICATED: { label: 'Visa support indicated', tone: 'caution' },
+    NOT_OFFERED: { label: 'No sponsorship / right to work required', tone: 'negative' },
+    UNKNOWN: { label: 'Sponsorship not stated', tone: 'neutral' },
+  }[job.sponsorship.result];
 }
 export function sourceHealth(source: SourceStatus) {
   if (!source.latestRun) return { label: 'Not run yet', tone: 'neutral' };

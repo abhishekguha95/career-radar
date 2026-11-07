@@ -1,15 +1,16 @@
 import { sourceConfigSchema } from '@career-radar/contracts';
-import type { EligibilitySignal, IngestionError, LiveSourcePurpose, NormalizedRecord, RunCounters, RunStatus, SourceConfig } from '@career-radar/contracts';
+import type { AssessmentSignal, IngestionError, LiveSourcePurpose, NormalizedRecord, RunCounters, RunStatus, SourceConfig } from '@career-radar/contracts';
 import { SourceError } from './adapter.js';
 import type { PostingAdapter } from './adapter.js';
 import { assessIndiaRemote } from './eligibility.js';
+import { assessEuropeSponsorship } from './sponsorship.js';
 
 export interface IngestionStore {
   upsertSource(source: SourceConfig, mode: 'FIXTURE' | 'LIVE', purpose?: LiveSourcePurpose): Promise<string>;
   acquireSource(sourceId: string): Promise<() => Promise<void>>;
   startRun(sourceId: string): Promise<string>;
   finishRun(runId: string, status: Exclude<RunStatus, 'RUNNING'>, complete: boolean, counters: RunCounters, errors: IngestionError[]): Promise<void>;
-  persist(sourceId: string, runId: string, record: NormalizedRecord, assessment?: EligibilitySignal): Promise<'created' | 'updated' | 'unchanged'>;
+  persist(sourceId: string, runId: string, record: NormalizedRecord, assessments?: AssessmentSignal | AssessmentSignal[]): Promise<'created' | 'updated' | 'unchanged'>;
 }
 
 export interface IngestionResult {
@@ -31,8 +32,11 @@ export interface IngestionOptions {
   // LIVE only. Omitted keeps an existing source's purpose, or EMPLOYER for a new source.
   purpose?: LiveSourcePurpose;
   signal?: AbortSignal;
-  assess?: (record: NormalizedRecord) => EligibilitySignal;
+  assess?: (record: NormalizedRecord) => AssessmentSignal | AssessmentSignal[];
 }
+
+// Independent contexts: India-remote geography and Europe sponsorship never combine into one verdict.
+export const assessAll = (record: NormalizedRecord): AssessmentSignal[] => [assessIndiaRemote(record), assessEuropeSponsorship(record)];
 
 function recordId(raw: unknown): string | null {
   if (raw && typeof raw === 'object' && 'id' in raw) {
@@ -77,7 +81,7 @@ export async function ingest(options: IngestionOptions): Promise<IngestionResult
           continue;
         }
         try {
-          const change = await store.persist(sourceId, runId, record, (options.assess ?? assessIndiaRemote)(record));
+          const change = await store.persist(sourceId, runId, record, (options.assess ?? assessAll)(record));
           counters.accepted++;
           counters[change]++;
         } catch (error) {

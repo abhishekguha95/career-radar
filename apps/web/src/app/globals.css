@@ -16,3 +16,4 @@
 @media(max-width:780px){.heading-actions>.button{font-size:0}.metric-card small{font-size:10px}.results-view{display:none}}
 @media(max-width:480px){.nav-link{font-size:0}.metric-card>div>span{font-size:11px}.metric-card small{font-size:10px}.signal-note strong,.signal-note p{font-size:12px}.filter-options select{font-size:11px;max-width:180px}.job-card h3{font-size:17px}.job-card-bottom{flex-wrap:wrap}.job-card-bottom>span:last-child{font-size:11px}.badge{font-size:11px}.page-footer{font-size:10px;flex-wrap:wrap}.topbar,.topbar-note{font-size:11px}.input-shell input,.field-caption{font-size:12px}.clear-filters{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.badge-row{display:flex;flex-wrap:wrap;gap:6px;min-width:0}

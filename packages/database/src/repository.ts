@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { sourceConfigSchema } from '@career-radar/contracts';
-import type { EligibilitySignal, IngestionError, LiveSourcePurpose, NormalizedRecord, RunCounters, RunStatus, SourceConfig, SourcePurpose } from '@career-radar/contracts';
+import type { AssessmentSignal, IngestionError, LiveSourcePurpose, NormalizedRecord, RunCounters, RunStatus, SourceConfig, SourcePurpose } from '@career-radar/contracts';
 import type { Pool, PoolClient } from 'pg';
 
 export class PersistenceError extends Error {
@@ -93,7 +93,7 @@ export class JobRepository {
     finally { client.release(); }
   }
 
-  async persist(sourceId: string, runId: string, record: NormalizedRecord, assessment?: EligibilitySignal): Promise<'created' | 'updated' | 'unchanged'> {
+  async persist(sourceId: string, runId: string, record: NormalizedRecord, assessments?: AssessmentSignal | AssessmentSignal[]): Promise<'created' | 'updated' | 'unchanged'> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -135,14 +135,16 @@ export class JobRepository {
           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
         [snapshotId, postingId, runId, (existing?.revision ?? 0) + 1, hash, record.raw, record.job, record.provenance, record.provenance.mappingVersion, observedAt]);
       }
-      if (assessment) await this.saveAssessment(client, snapshotId, assessment, observedAt);
+      for (const assessment of assessments === undefined ? [] : Array.isArray(assessments) ? assessments : [assessments]) {
+        await this.saveAssessment(client, snapshotId, assessment, observedAt);
+      }
       await client.query('COMMIT');
       return existing ? changed ? 'updated' : 'unchanged' : 'created';
     } catch (error) { await client.query('ROLLBACK'); throw error; }
     finally { client.release(); }
   }
 
-  private async saveAssessment(client: PoolClient, snapshotId: string, assessment: EligibilitySignal, observedAt: string): Promise<void> {
+  private async saveAssessment(client: PoolClient, snapshotId: string, assessment: AssessmentSignal, observedAt: string): Promise<void> {
     await client.query(`INSERT INTO eligibility_assessments
       (snapshot_id,context,result,reason_codes,evidence,classifier_version,disclaimer,checked_at)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)

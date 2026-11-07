@@ -1,4 +1,4 @@
-import type { Dataset, EligibilitySignal, JobsQuery, NormalizedJob, Provenance, SourcesQuery } from '@career-radar/contracts';
+import type { Dataset, EligibilitySignal, JobsQuery, SponsorshipSignal, NormalizedJob, Provenance, SourcesQuery } from '@career-radar/contracts';
 import type { Pool, PoolClient } from 'pg';
 
 interface JobRow<T> {
@@ -12,23 +12,28 @@ interface JobRow<T> {
   source: { id: string; provider: string; region: string; site: string; mode: string; purpose: string; health: string; lastSuccessfulRunAt: string | null };
   run: { id: string; status: string; complete: boolean; startedAt: string; finishedAt: string | null };
   assessment: EligibilitySignal | null;
+  sponsorship: SponsorshipSignal | null;
+}
+
+// Latest assessment of one context for the posting's current snapshot. Context values are constants, never request text.
+function latestAssessment(context: 'INDIA_REMOTE' | 'EUROPE_SPONSORSHIP'): string {
+  return `SELECT jsonb_build_object('context',e.context,'result',e.result,'reasonCodes',e.reason_codes,
+      'evidence',e.evidence,'classifierVersion',e.classifier_version,'disclaimer',e.disclaimer) AS signal
+    FROM eligibility_assessments e WHERE e.snapshot_id=p.current_snapshot_id AND e.context='${context}'
+    ORDER BY e.checked_at DESC,e.classifier_version DESC LIMIT 1`;
 }
 
 const joins = `FROM job_postings p
   JOIN job_sources s ON s.id=p.source_id
   JOIN ingestion_runs r ON r.id=p.last_run_id
-  LEFT JOIN LATERAL (
-    SELECT jsonb_build_object('context',e.context,'result',e.result,'reasonCodes',e.reason_codes,
-      'evidence',e.evidence,'classifierVersion',e.classifier_version,'disclaimer',e.disclaimer) AS signal
-    FROM eligibility_assessments e WHERE e.snapshot_id=p.current_snapshot_id
-    ORDER BY e.checked_at DESC,e.classifier_version DESC LIMIT 1
-  ) a ON true`;
+  LEFT JOIN LATERAL (${latestAssessment('INDIA_REMOTE')}) a ON true
+  LEFT JOIN LATERAL (${latestAssessment('EUROPE_SPONSORSHIP')}) sp ON true`;
 
 const columns = `p.id,p.opportunity_id,p.first_seen_at,p.last_seen_at,p.external_status,p.last_provenance,
   jsonb_build_object('id',s.id,'provider',s.provider,'region',s.region,'site',s.site,'mode',s.mode,'purpose',s.purpose,
     'health',s.health,'lastSuccessfulRunAt',s.last_success_at) AS source,
   jsonb_build_object('id',r.id,'status',r.status,'complete',r.complete,'startedAt',r.started_at,'finishedAt',r.finished_at) AS run,
-  a.signal AS assessment`;
+  a.signal AS assessment, sp.signal AS sponsorship`;
 
 function present<T>(row: JobRow<T>) {
   return {
@@ -41,6 +46,7 @@ function present<T>(row: JobRow<T>) {
     source: row.source,
     latestRun: row.run,
     eligibility: row.assessment,
+    sponsorship: row.sponsorship,
   };
 }
 
@@ -102,6 +108,10 @@ export class JobsReader {
     if (query.workplace) conditions.push(`p.workplace=${add(query.workplace)}`);
     if (query.mode) conditions.push(`s.mode=${add(query.mode)}`);
     if (query.dataset) conditions.push(datasetCondition[query.dataset]);
+    if (query.sponsorship) {
+      conditions.push(`(SELECT e.result FROM eligibility_assessments e WHERE e.snapshot_id=p.current_snapshot_id AND e.context='EUROPE_SPONSORSHIP'
+        ORDER BY e.checked_at DESC,e.classifier_version DESC LIMIT 1)=${add(query.sponsorship)}`);
+    }
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     return readTransaction(this.pool, async (client) => {
       const count = await client.query<{ total: string }>(`SELECT count(*) AS total FROM job_postings p JOIN job_sources s ON s.id=p.source_id ${where}`, values);

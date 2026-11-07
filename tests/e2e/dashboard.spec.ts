@@ -93,3 +93,22 @@ test('opens on real employer data and keeps demonstrations out of it and its tot
   await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
   await expect(page).toHaveURL(/dataset=all/);
 });
+
+test('filters by sponsorship statement and shows it separately from the India-remote signal', async ({ page }) => {
+  await page.goto('/?dataset=demo');
+  await page.getByRole('combobox', { name: 'Sponsorship', exact: true }).selectOption('OFFERED');
+  await expect(page).toHaveURL(/sponsorship=OFFERED/);
+  await expect(page.getByRole('heading', { name: '0 opportunities', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Sponsorship', exact: true }).selectOption('UNKNOWN');
+  await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'View Senior Backend Engineer - Platform at Northstar Fictional Systems', exact: true }).click();
+  await expect(page.getByLabel('Posting details').getByRole('heading', { name: 'Senior Backend Engineer - Platform', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/job=/);
+  await page.getByRole('tab', { name: 'Evidence', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Evidence', exact: true })).toHaveAttribute('aria-selected', 'true');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('India-remote geography signal');
+  await expect(panel).toContainText('Europe sponsorship statement');
+  await expect(panel).toContainText('Sponsorship not stated');
+  await expect(panel).toContainText('europe-sponsorship-v1');
+});

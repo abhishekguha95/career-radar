@@ -82,6 +82,17 @@ export interface EligibilitySignal {
   classifierVersion: string;
   disclaimer: string;
 }
+// Posting-level role-specific support only; not a visa route, licence or overall eligibility.
+export type SponsorshipResult = 'OFFERED' | 'INDICATED' | 'NOT_OFFERED' | 'UNKNOWN';
+export interface SponsorshipSignal {
+  context: 'EUROPE_SPONSORSHIP';
+  result: SponsorshipResult;
+  reasonCodes: string[];
+  evidence: EligibilityEvidence[];
+  classifierVersion: string;
+  disclaimer: string;
+}
+export type AssessmentSignal = EligibilitySignal | SponsorshipSignal;
 
 export type RunStatus = 'RUNNING' | 'SUCCEEDED' | 'PARTIAL' | 'FAILED' | 'ABORTED';
 export interface RunCounters {
@@ -104,6 +115,7 @@ export const jobsQuerySchema = z.object({
   workplace: workplaceSchema.optional(),
   mode: z.enum(['FIXTURE', 'LIVE']).optional(),
   dataset: datasetSchema.optional(),
+  sponsorship: z.enum(['OFFERED', 'INDICATED', 'NOT_OFFERED', 'UNKNOWN']).optional(),
 }).strict();
 export type JobsQuery = z.infer<typeof jobsQuerySchema>;
 export const sourcesQuerySchema = z.object({ dataset: datasetSchema.optional() }).strict();
@@ -129,6 +141,9 @@ const eligibilityWireSchema = z.object({
   reasonCodes: z.array(z.string()), classifierVersion: z.string(), disclaimer: z.string(),
   evidence: z.array(z.object({ text: z.string(), field: z.enum(['description', 'location']), start: z.number().int().nonnegative(), end: z.number().int().nonnegative(), sourceUrl: safeWebUrl, observedAt: timestamp })),
 });
+const sponsorshipWireSchema = eligibilityWireSchema.extend({
+  context: z.literal('EUROPE_SPONSORSHIP'), result: z.enum(['OFFERED', 'INDICATED', 'NOT_OFFERED', 'UNKNOWN']),
+});
 const provenanceWireSchema = z.object({
   requestUrl: z.string(), observedAt: timestamp, mappingVersion: z.string(),
   mode: z.enum(['FIXTURE', 'LIVE']), page: z.number().int().nonnegative(),
@@ -141,6 +156,7 @@ export const jobSummarySchema = z.object({
   canonicalUrl: safeWebUrl, applyUrl: safeWebUrl.nullable(), postedAt: timestamp.nullable(), sourceUpdatedAt: timestamp.nullable(),
   firstSeenAt: timestamp, lastSeenAt: timestamp, externalStatus: z.enum(['PUBLISHED', 'UNKNOWN', 'CLOSED']),
   source: sourceViewSchema, latestRun: latestRunSchema, eligibility: eligibilityWireSchema.nullable(),
+  sponsorship: sponsorshipWireSchema.nullable(),
 });
 export const jobsResponseSchema = z.object({
   data: z.array(jobSummarySchema),
