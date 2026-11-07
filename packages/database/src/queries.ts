@@ -1,4 +1,4 @@
-import type { Dataset, EligibilitySignal, JobsQuery, SponsorshipSignal, NormalizedJob, Provenance, SourcesQuery } from '@career-radar/contracts';
+import type { Dataset, EligibilitySignal, JobsQuery, MarketSignal, SponsorshipSignal, NormalizedJob, Provenance, SourcesQuery } from '@career-radar/contracts';
 import type { Pool, PoolClient } from 'pg';
 
 interface JobRow<T> {
@@ -13,6 +13,7 @@ interface JobRow<T> {
   run: { id: string; status: string; complete: boolean; startedAt: string; finishedAt: string | null };
   assessment: EligibilitySignal | null;
   sponsorship: SponsorshipSignal | null;
+  market: MarketSignal | null;
 }
 
 // Latest assessment of one context for the posting's current snapshot. Context values are constants, never request text.
@@ -23,17 +24,24 @@ function latestAssessment(context: 'INDIA_REMOTE' | 'EUROPE_SPONSORSHIP'): strin
     ORDER BY e.checked_at DESC,e.classifier_version DESC LIMIT 1`;
 }
 
+const latestMarkets = `(SELECT m.markets FROM location_market_assessments m WHERE m.snapshot_id=p.current_snapshot_id
+  ORDER BY m.checked_at DESC,m.classifier_version DESC LIMIT 1)`;
+
 const joins = `FROM job_postings p
   JOIN job_sources s ON s.id=p.source_id
   JOIN ingestion_runs r ON r.id=p.last_run_id
   LEFT JOIN LATERAL (${latestAssessment('INDIA_REMOTE')}) a ON true
-  LEFT JOIN LATERAL (${latestAssessment('EUROPE_SPONSORSHIP')}) sp ON true`;
+  LEFT JOIN LATERAL (${latestAssessment('EUROPE_SPONSORSHIP')}) sp ON true
+  LEFT JOIN LATERAL (SELECT jsonb_build_object('context','LOCATION_MARKET','markets',to_jsonb(m.markets),'countries',to_jsonb(m.countries),
+      'reasonCodes',m.reason_codes,'evidence',m.evidence,'classifierVersion',m.classifier_version,'disclaimer',m.disclaimer) AS signal
+    FROM location_market_assessments m WHERE m.snapshot_id=p.current_snapshot_id
+    ORDER BY m.checked_at DESC,m.classifier_version DESC LIMIT 1) mk ON true`;
 
 const columns = `p.id,p.opportunity_id,p.first_seen_at,p.last_seen_at,p.external_status,p.last_provenance,
   jsonb_build_object('id',s.id,'provider',s.provider,'region',s.region,'site',s.site,'mode',s.mode,'purpose',s.purpose,
     'health',s.health,'lastSuccessfulRunAt',s.last_success_at) AS source,
   jsonb_build_object('id',r.id,'status',r.status,'complete',r.complete,'startedAt',r.started_at,'finishedAt',r.finished_at) AS run,
-  a.signal AS assessment, sp.signal AS sponsorship`;
+  a.signal AS assessment, sp.signal AS sponsorship, mk.signal AS market`;
 
 function present<T>(row: JobRow<T>) {
   return {
@@ -47,6 +55,7 @@ function present<T>(row: JobRow<T>) {
     latestRun: row.run,
     eligibility: row.assessment,
     sponsorship: row.sponsorship,
+    market: row.market,
   };
 }
 
@@ -112,6 +121,10 @@ export class JobsReader {
       conditions.push(`(SELECT e.result FROM eligibility_assessments e WHERE e.snapshot_id=p.current_snapshot_id AND e.context='EUROPE_SPONSORSHIP'
         ORDER BY e.checked_at DESC,e.classifier_version DESC LIMIT 1)=${add(query.sponsorship)}`);
     }
+    // Unknown includes postings not yet assessed and those whose locations name no recognized place.
+    if (query.market === 'UNKNOWN') conditions.push(`coalesce(cardinality(${latestMarkets}),0)=0`);
+    // coalesce makes ANY take an array expression; ANY over a bare subquery would compare against whole arrays.
+    else if (query.market) conditions.push(`${add(query.market)}::text=ANY(coalesce(${latestMarkets},ARRAY[]::text[]))`);
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     return readTransaction(this.pool, async (client) => {
       const count = await client.query<{ total: string }>(`SELECT count(*) AS total FROM job_postings p JOIN job_sources s ON s.id=p.source_id ${where}`, values);

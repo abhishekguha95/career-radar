@@ -1,7 +1,7 @@
 'use client';
 
 import { Search, SlidersHorizontal } from 'lucide-react';
-import { datasetOptions } from '../lib/presentation';
+import { datasetOptions, marketOptions } from '../lib/presentation';
 import type { Filters } from '../lib/presentation';
 
 export function SearchFilters({ filters }: { filters: Filters }) {
@@ -10,11 +10,12 @@ export function SearchFilters({ filters }: { filters: Filters }) {
     <div className="filter-options"><span className="filter-caption"><SlidersHorizontal size={14} aria-hidden="true" />Refine</span>
       <label><span className="sr-only">Workplace</span><select name="workplace" aria-label="Workplace" defaultValue={filters.workplace} onChange={(event) => event.currentTarget.form?.requestSubmit()}><option value="">All workplaces</option><option value="REMOTE">Remote</option><option value="HYBRID">Hybrid</option><option value="ON_SITE">On-site</option><option value="UNKNOWN">Unspecified</option></select></label>
       <label><span className="sr-only">Dataset</span><select name="dataset" aria-label="Dataset" defaultValue={filters.dataset} onChange={(event) => event.currentTarget.form?.requestSubmit()}>{Object.entries(datasetOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label><span className="sr-only">Market</span><select name="market" aria-label="Market" defaultValue={filters.market} onChange={(event) => event.currentTarget.form?.requestSubmit()}><option value="">All markets</option>{Object.entries(marketOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label><span className="sr-only">Sponsorship</span><select name="sponsorship" aria-label="Sponsorship" defaultValue={filters.sponsorship} onChange={(event) => event.currentTarget.form?.requestSubmit()}><option value="">Any sponsorship statement</option><option value="OFFERED">Sponsorship offered</option><option value="INDICATED">Visa support indicated</option><option value="NOT_OFFERED">No sponsorship / right to work required</option><option value="UNKNOWN">Not stated</option></select></label>
       <label><span className="sr-only">Last observed</span><select name="freshness" aria-label="Last observed" defaultValue={filters.freshness} onChange={(event) => event.currentTarget.form?.requestSubmit()}><option value="">Any observation date</option><option value="1">Observed in 24 hours</option><option value="7">Observed in 7 days</option><option value="30">Observed in 30 days</option></select></label>
       {filters.source && <input type="hidden" name="source" value={filters.source} />}
       <input type="hidden" name="limit" value={filters.limit} />
-      {(filters.title || filters.location || filters.workplace || filters.dataset !== 'real' || filters.sponsorship || filters.freshness || filters.source) && <a href="/" className="clear-filters">Clear filters</a>}
+      {(filters.title || filters.location || filters.workplace || filters.dataset !== 'real' || filters.market || filters.sponsorship || filters.freshness || filters.source) && <a href="/" className="clear-filters">Clear filters</a>}
     </div>
   </form>;
 }

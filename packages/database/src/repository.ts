@@ -144,11 +144,48 @@ export class JobRepository {
     finally { client.release(); }
   }
 
-  private async saveAssessment(client: PoolClient, snapshotId: string, assessment: AssessmentSignal, observedAt: string): Promise<void> {
-    await client.query(`INSERT INTO eligibility_assessments
+  // Adds assessments of newly introduced contexts or classifier versions to current snapshots, without
+  // fetching sources or creating versions. Existing (snapshot, context, version) rows are left unchanged.
+  async reassessCurrent(assess: (record: NormalizedRecord) => AssessmentSignal[], batchSize = 200): Promise<{ snapshots: number; added: number }> {
+    let after = '00000000-0000-0000-0000-000000000000';
+    let snapshots = 0;
+    let added = 0;
+    for (;;) {
+      const batch = await this.pool.query<{ posting_id: string; snapshot_id: string; normalized: NormalizedRecord['job']; raw: Record<string, unknown>; provenance: NormalizedRecord['provenance'] }>(`
+        SELECT p.id AS posting_id,s.id AS snapshot_id,s.normalized,s.raw,s.provenance
+        FROM job_postings p JOIN job_snapshots s ON s.id=p.current_snapshot_id
+        WHERE p.id > $1 ORDER BY p.id LIMIT $2`, [after, batchSize]);
+      if (!batch.rows.length) return { snapshots, added };
+      const client = await this.pool.connect();
+      try {
+        await client.query('BEGIN');
+        for (const row of batch.rows) {
+          for (const assessment of assess({ job: row.normalized, raw: row.raw, provenance: row.provenance })) {
+            added += await this.saveAssessment(client, row.snapshot_id, assessment, row.provenance.observedAt);
+          }
+        }
+        await client.query('COMMIT');
+      } catch (error) { await client.query('ROLLBACK'); throw error; }
+      finally { client.release(); }
+      snapshots += batch.rows.length;
+      after = batch.rows.at(-1)!.posting_id;
+    }
+  }
+
+  private async saveAssessment(client: PoolClient, snapshotId: string, assessment: AssessmentSignal, observedAt: string): Promise<number> {
+    if (assessment.context === 'LOCATION_MARKET') {
+      const result = await client.query(`INSERT INTO location_market_assessments
+        (snapshot_id,markets,countries,reason_codes,evidence,classifier_version,disclaimer,checked_at)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+        ON CONFLICT (snapshot_id,classifier_version) DO NOTHING`,
+      [snapshotId, assessment.markets, assessment.countries, JSON.stringify(assessment.reasonCodes), JSON.stringify(assessment.evidence), assessment.classifierVersion, assessment.disclaimer, observedAt]);
+      return result.rowCount ?? 0;
+    }
+    const result = await client.query(`INSERT INTO eligibility_assessments
       (snapshot_id,context,result,reason_codes,evidence,classifier_version,disclaimer,checked_at)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
       ON CONFLICT (snapshot_id,context,classifier_version) DO NOTHING`,
     [snapshotId, assessment.context, assessment.result, JSON.stringify(assessment.reasonCodes), JSON.stringify(assessment.evidence), assessment.classifierVersion, assessment.disclaimer, observedAt]);
+    return result.rowCount ?? 0;
   }
 }

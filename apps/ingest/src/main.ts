@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { sourceConfigSchema } from '@career-radar/contracts';
-import { AshbyAdapter, FixtureAdapter, GreenhouseAdapter, ingest, LeverAdapter, readFixture } from '@career-radar/core';
+import { assessAll, AshbyAdapter, FixtureAdapter, GreenhouseAdapter, ingest, LeverAdapter, readFixture } from '@career-radar/core';
 import { createPool, JobRepository, loadEnvironment } from '@career-radar/database';
 
 const help = `Career Radar ingestion (GET-only; no application submission)
@@ -12,6 +12,7 @@ const help = `Career Radar ingestion (GET-only; no application submission)
   pnpm ingest --provider ashby --site <job-board-name> --employer "Employer name"
   Provider defaults to lever; greenhouse and ashby use only region global.
   Live sources default to --purpose employer; mark provider demos with --purpose provider-demo.
+  pnpm ingest --reassess   (offline: adds new signal contexts/versions to stored current postings)
   Optional bounds: --max-pages 1..100; --page-size 1..100 (Lever live only)
   Exit codes: 0 succeeded; 2 partial; 1 failed/input error; 130 interrupted.`;
 
@@ -24,10 +25,15 @@ let pool: ReturnType<typeof createPool> | undefined;
 try {
   const { values } = parseArgs({ options: {
     fixture: { type: 'string' }, site: { type: 'string' }, employer: { type: 'string' }, provider: { type: 'string' },
-    region: { type: 'string' }, purpose: { type: 'string' }, 'max-pages': { type: 'string' }, 'page-size': { type: 'string' }, help: { type: 'boolean' },
+    region: { type: 'string' }, purpose: { type: 'string' }, reassess: { type: 'boolean' }, 'max-pages': { type: 'string' }, 'page-size': { type: 'string' }, help: { type: 'boolean' },
   }, strict: true, allowPositionals: false });
   if (values.help) console.log(help);
-  else {
+  else if (values.reassess) {
+    if (Object.keys(values).length !== 1) throw new Error('INVALID_INPUT');
+    pool = createPool();
+    const result = await new JobRepository(pool).reassessCurrent(assessAll);
+    console.log(JSON.stringify({ event: 'reassessment_complete', ...result }));
+  } else {
     const maxPages = Number(values['max-pages'] ?? 100);
     const pageSize = Number(values['page-size'] ?? 100);
     if (![maxPages, pageSize].every((value) => Number.isInteger(value) && value >= 1 && value <= 100)) throw new Error('INVALID_INPUT');

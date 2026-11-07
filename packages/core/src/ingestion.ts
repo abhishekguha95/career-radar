@@ -3,6 +3,7 @@ import type { AssessmentSignal, IngestionError, LiveSourcePurpose, NormalizedRec
 import { SourceError } from './adapter.js';
 import type { PostingAdapter } from './adapter.js';
 import { assessIndiaRemote } from './eligibility.js';
+import { assessLocationMarket } from './market.js';
 import { assessEuropeSponsorship } from './sponsorship.js';
 
 export interface IngestionStore {
@@ -35,8 +36,8 @@ export interface IngestionOptions {
   assess?: (record: NormalizedRecord) => AssessmentSignal | AssessmentSignal[];
 }
 
-// Independent contexts: India-remote geography and Europe sponsorship never combine into one verdict.
-export const assessAll = (record: NormalizedRecord): AssessmentSignal[] => [assessIndiaRemote(record), assessEuropeSponsorship(record)];
+// Independent contexts: India-remote geography, Europe sponsorship and location market never combine into one verdict.
+export const assessAll = (record: NormalizedRecord): AssessmentSignal[] => [assessIndiaRemote(record), assessEuropeSponsorship(record), assessLocationMarket(record)];
 
 function recordId(raw: unknown): string | null {
   if (raw && typeof raw === 'object' && 'id' in raw) {

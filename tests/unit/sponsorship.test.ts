@@ -61,8 +61,8 @@ describe('Europe sponsorship statement signal', () => {
     expect(signal.disclaimer).toContain('does not establish a legal visa route');
   });
 
-  it('runs India-remote and Europe sponsorship as independent contexts', () => {
+  it('runs India-remote, Europe sponsorship and location market as independent contexts', () => {
     const signals = assessAll(record('This role may be performed remotely from India. We can sponsor visas.'));
-    expect(signals.map((signal) => [signal.context, signal.result])).toEqual([['INDIA_REMOTE', 'ELIGIBLE'], ['EUROPE_SPONSORSHIP', 'OFFERED']]);
+    expect(signals.map((signal) => [signal.context, 'result' in signal ? signal.result : signal.markets])).toEqual([['INDIA_REMOTE', 'ELIGIBLE'], ['EUROPE_SPONSORSHIP', 'OFFERED'], ['LOCATION_MARKET', ['EUROPE']]]);
   });
 });

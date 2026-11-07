@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jobsHref, parseFilters, sourceBrowseHref, sourceLabel } from '../../apps/web/src/lib/presentation.js';
+import { jobsHref, marketSignal, parseFilters, sourceBrowseHref, sourceLabel } from '../../apps/web/src/lib/presentation.js';
 
 describe('dashboard URL state', () => {
   it('labels sources from their stored purpose rather than site names or collection mode', () => {
@@ -25,6 +25,15 @@ describe('dashboard URL state', () => {
   it('preserves filters and encodes literal text while changing pagination/selection, omitting the default dataset', () => {
     expect(jobsHref(parseFilters({ title: 'Go & Node', dataset: 'demo' }).filters, { page: 2, job: 'id' })).toBe('/?title=Go+%26+Node&dataset=demo&page=2&job=id');
     expect(jobsHref(parseFilters({ title: 'Go' }).filters)).toBe('/?title=Go');
+  });
+  it('passes the market filter to the API and labels multi-market postings', () => {
+    expect(parseFilters({ market: 'INDIA' })).toMatchObject({ query: { market: 'INDIA' }, filters: { market: 'INDIA' } });
+    expect(() => parseFilters({ market: 'ABROAD' })).toThrow();
+    expect(jobsHref(parseFilters({ market: 'EUROPE' }).filters)).toBe('/?market=EUROPE');
+    const market = { context: 'LOCATION_MARKET' as const, countries: [], reasonCodes: [], evidence: [], classifierVersion: 'v', disclaimer: 'd' };
+    expect(marketSignal({ market: { ...market, markets: ['INDIA', 'EUROPE'] } }).label).toBe('India · UK & Europe');
+    expect(marketSignal({ market: { ...market, markets: [] } }).label).toBe('Market unknown');
+    expect(marketSignal({ market: null }).label).toBe('Market not assessed');
   });
   it('browses demonstration sources inside the demo dataset', () => {
     expect(sourceBrowseHref({ id: 'a', purpose: 'EMPLOYER' })).toBe('/?source=a');

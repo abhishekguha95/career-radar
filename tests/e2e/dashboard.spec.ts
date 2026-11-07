@@ -112,3 +112,24 @@ test('filters by sponsorship statement and shows it separately from the India-re
   await expect(panel).toContainText('Sponsorship not stated');
   await expect(panel).toContainText('europe-sponsorship-v1');
 });
+
+test('filters by location market and explains the matched locations', async ({ page }) => {
+  await page.goto('/?dataset=demo');
+  await page.getByRole('combobox', { name: 'Market', exact: true }).selectOption('INDIA');
+  await expect(page).toHaveURL(/market=INDIA/);
+  await expect(page.getByRole('heading', { name: '3 opportunities', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Market', exact: true }).selectOption('EUROPE');
+  await expect(page.getByRole('heading', { name: '1 opportunity', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'View Senior Platform Engineer at Orbit Fictional Systems', exact: true }).click();
+  await expect(page.getByLabel('Posting details').getByRole('heading', { name: 'Senior Platform Engineer', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/job=/);
+  await page.getByRole('tab', { name: 'Evidence', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Evidence', exact: true })).toHaveAttribute('aria-selected', 'true');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('Location market');
+  await expect(panel).toContainText('“Stockholm”');
+  await expect(panel).toContainText('UK & Europe (SE)');
+  await expect(panel).toContainText('location-market-v1');
+  await page.getByRole('combobox', { name: 'Market', exact: true }).selectOption('UNKNOWN');
+  await expect(page.getByRole('heading', { name: '1 opportunity', exact: true })).toBeVisible();
+});

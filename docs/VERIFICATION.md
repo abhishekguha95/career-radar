@@ -202,6 +202,17 @@ Two existing tests used `ASHBY` as their unsupported-provider example and now us
 - `npm run test:ui`: **14 desktop/mobile browser tests passed**, including the sponsorship filter and separate evidence section. One first-run desktop failure was a test race (opening the Evidence tab before the selected posting loaded); the test now waits for the posting, as the existing evidence test does.
 - `npm run db:migrate` applied the migration; all 20 employer feeds were recollected, all SUCCEEDED with zero rejected. Grafana (50 created, 25 updated), Razorpay (12 created, 2 updated) and Wolt (62 created, 143 updated) changed since 2026-10-22; others were unchanged. Current employer postings: OFFERED 28, INDICATED 33, NOT_OFFERED 68, UNKNOWN 1,188. 134 earlier postings absent from these feeds keep only their India-remote assessment and remain published (no automatic closure).
 
+## Phase 3 location market signal (D026)
+
+2026-11-08. Adds `packages/core/src/market.ts`, a seventh migration (`location_market_assessments`), a separate `market` wire field and `market` filter, dashboard market filter, card badge and evidence section, and `pnpm ingest --reassess`.
+
+- Derivation: 361 distinct stored location strings were reviewed. A dry run over 1,451 stored employer postings: EUROPE 1,020, OTHER 346, INDIA 70, INDIA+EUROPE 2, EUROPE+OTHER 11, unknown 2 ("Worldwide"). Descriptive counts on the derivation set, not accuracy.
+- `npm run build`, `npm run typecheck`, `npm run lint`: passed.
+- `npm test`: **197 tests in 8 files passed**, including 21 market cases (India/UK/Europe/other places, diacritics and upper case, multi-country postings, ambiguous names and state/province codes, Remote/Worldwide/missing locations unknown, Europe-only regions, Lever country codes, defensive Ashby address reading) and dashboard URL/label cases.
+- `npm run test:integration`: **66 PostgreSQL tests in 8 files passed**, including unassessed postings counting as unknown, idempotent offline reassessment without new versions, per-market filtering with a multi-country posting in each market, 400 on invalid values, and database constraints on market vocabulary and country codes.
+- `npm run test:ui`: **16 desktop/mobile browser tests passed**, including the market filter and evidence section; no horizontal overflow on mobile.
+- `npm run db:migrate` applied the migration; `node apps/ingest/dist/main.js --reassess` covered 1,464 current snapshots and added 1,611 assessments (one market each, plus sponsorship for 147 earlier snapshots that lacked it). Stored employer postings now match the dry run above.
+
 ## Limits of the evidence
 
 2026-10-22 Phase 3A research: eight-employer coverage matrix added in EMPLOYER_COVERAGE.md, with unresolved integrations recorded rather than guessed. Bounded read-only GETs to the employer-linked Greenhouse feeds returned Grafana 143/143 records (2,239,464 bytes), Razorpay 26/26 (378,269 bytes), and Wolt 202/202 (2,394,562 bytes). No database import, raw posting artifact, new dependency or application change in this research increment. Diff whitespace checks passed; application checks were not rerun for these research documents. Scheduler/ranking behavior remains unimplemented.

@@ -92,7 +92,25 @@ export interface SponsorshipSignal {
   classifierVersion: string;
   disclaimer: string;
 }
-export type AssessmentSignal = EligibilitySignal | SponsorshipSignal;
+// Where the source places the role. Multi-valued: a posting may list several countries. Empty = unknown.
+export const marketSchema = z.enum(['INDIA', 'EUROPE', 'OTHER']);
+export type Market = z.infer<typeof marketSchema>;
+export interface MarketEvidence {
+  field: 'location' | 'allLocations' | 'country' | 'addressCountry';
+  text: string;
+  country: string | null;
+  market: Market;
+}
+export interface MarketSignal {
+  context: 'LOCATION_MARKET';
+  markets: Market[];
+  countries: string[];
+  reasonCodes: string[];
+  evidence: MarketEvidence[];
+  classifierVersion: string;
+  disclaimer: string;
+}
+export type AssessmentSignal = EligibilitySignal | SponsorshipSignal | MarketSignal;
 
 export type RunStatus = 'RUNNING' | 'SUCCEEDED' | 'PARTIAL' | 'FAILED' | 'ABORTED';
 export interface RunCounters {
@@ -116,6 +134,7 @@ export const jobsQuerySchema = z.object({
   mode: z.enum(['FIXTURE', 'LIVE']).optional(),
   dataset: datasetSchema.optional(),
   sponsorship: z.enum(['OFFERED', 'INDICATED', 'NOT_OFFERED', 'UNKNOWN']).optional(),
+  market: z.enum(['INDIA', 'EUROPE', 'OTHER', 'UNKNOWN']).optional(),
 }).strict();
 export type JobsQuery = z.infer<typeof jobsQuerySchema>;
 export const sourcesQuerySchema = z.object({ dataset: datasetSchema.optional() }).strict();
@@ -144,6 +163,11 @@ const eligibilityWireSchema = z.object({
 const sponsorshipWireSchema = eligibilityWireSchema.extend({
   context: z.literal('EUROPE_SPONSORSHIP'), result: z.enum(['OFFERED', 'INDICATED', 'NOT_OFFERED', 'UNKNOWN']),
 });
+const marketWireSchema = z.object({
+  context: z.literal('LOCATION_MARKET'), markets: z.array(marketSchema), countries: z.array(z.string().regex(/^[A-Z]{2}$/)),
+  reasonCodes: z.array(z.string()), classifierVersion: z.string(), disclaimer: z.string(),
+  evidence: z.array(z.object({ field: z.enum(['location', 'allLocations', 'country', 'addressCountry']), text: z.string(), country: z.string().nullable(), market: marketSchema })),
+});
 const provenanceWireSchema = z.object({
   requestUrl: z.string(), observedAt: timestamp, mappingVersion: z.string(),
   mode: z.enum(['FIXTURE', 'LIVE']), page: z.number().int().nonnegative(),
@@ -156,7 +180,7 @@ export const jobSummarySchema = z.object({
   canonicalUrl: safeWebUrl, applyUrl: safeWebUrl.nullable(), postedAt: timestamp.nullable(), sourceUpdatedAt: timestamp.nullable(),
   firstSeenAt: timestamp, lastSeenAt: timestamp, externalStatus: z.enum(['PUBLISHED', 'UNKNOWN', 'CLOSED']),
   source: sourceViewSchema, latestRun: latestRunSchema, eligibility: eligibilityWireSchema.nullable(),
-  sponsorship: sponsorshipWireSchema.nullable(),
+  sponsorship: sponsorshipWireSchema.nullable(), market: marketWireSchema.nullable(),
 });
 export const jobsResponseSchema = z.object({
   data: z.array(jobSummarySchema),
