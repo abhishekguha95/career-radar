@@ -1,11 +1,11 @@
 import { sourceConfigSchema } from '@career-radar/contracts';
-import type { EligibilitySignal, IngestionError, NormalizedRecord, RunCounters, RunStatus, SourceConfig } from '@career-radar/contracts';
+import type { EligibilitySignal, IngestionError, LiveSourcePurpose, NormalizedRecord, RunCounters, RunStatus, SourceConfig } from '@career-radar/contracts';
 import { SourceError } from './adapter.js';
 import type { PostingAdapter } from './adapter.js';
 import { assessIndiaRemote } from './eligibility.js';
 
 export interface IngestionStore {
-  upsertSource(source: SourceConfig, mode: 'FIXTURE' | 'LIVE'): Promise<string>;
+  upsertSource(source: SourceConfig, mode: 'FIXTURE' | 'LIVE', purpose?: LiveSourcePurpose): Promise<string>;
   acquireSource(sourceId: string): Promise<() => Promise<void>>;
   startRun(sourceId: string): Promise<string>;
   finishRun(runId: string, status: Exclude<RunStatus, 'RUNNING'>, complete: boolean, counters: RunCounters, errors: IngestionError[]): Promise<void>;
@@ -28,6 +28,8 @@ export interface IngestionOptions {
   adapter: PostingAdapter;
   store: IngestionStore;
   maxPages?: number;
+  // LIVE only. Omitted keeps an existing source's purpose, or EMPLOYER for a new source.
+  purpose?: LiveSourcePurpose;
   signal?: AbortSignal;
   assess?: (record: NormalizedRecord) => EligibilitySignal;
 }
@@ -45,7 +47,7 @@ export async function ingest(options: IngestionOptions): Promise<IngestionResult
   const source = sourceConfigSchema.parse(options.source);
   const maxPages = options.maxPages ?? 100;
   if (!Number.isInteger(maxPages) || maxPages < 1 || maxPages > 100) throw new Error('maxPages must be an integer between 1 and 100');
-  const sourceId = await store.upsertSource(source, mode);
+  const sourceId = await store.upsertSource(source, mode, options.purpose);
   const release = await store.acquireSource(sourceId);
   try {
     const runId = await store.startRun(sourceId);

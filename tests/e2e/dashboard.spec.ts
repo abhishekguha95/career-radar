@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test';
 test('browses stored jobs with clear sample labels and captures the dashboard', async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?dataset=demo');
   await expect(page.getByRole('heading', { name: 'Opportunity radar', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'View Senior Backend Engineer - Platform at Northstar Fictional Systems', exact: true })).toBeVisible();
-  await expect(page.getByLabel('Workspace totals')).toContainText('Stored postings');
+  await expect(page.getByLabel('Totals for demo data')).toContainText('Samples and provider demos');
   await page.screenshot({ path: `test-results/career-radar-${testInfo.project.name}.png`, fullPage: true, caret: 'initial' });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   expect(overflow).toBe(false);
@@ -15,14 +15,17 @@ test('browses stored jobs with clear sample labels and captures the dashboard', 
 });
 
 test('searches titles, clears filters, and paginates a stable fixture set', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?dataset=demo');
   await page.getByRole('textbox', { name: 'Job title', exact: true }).fill('Distributed');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.getByRole('heading', { name: '1 opportunity', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'View Distributed Systems Engineer at Northstar Fictional Systems', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Dataset', exact: true })).toHaveValue('demo');
   await page.getByRole('link', { name: 'Clear filters', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Dataset', exact: true })).toHaveValue('real');
+  await page.getByRole('combobox', { name: 'Dataset', exact: true }).selectOption('demo');
   await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
-  await page.goto('/?limit=4');
+  await page.goto('/?dataset=demo&limit=4');
   await expect(page.getByLabel('Pagination')).toContainText('Page 1 of 2');
   await page.getByRole('link', { name: 'Next page', exact: true }).click();
   await expect(page.getByLabel('Pagination')).toContainText('Page 2 of 2');
@@ -30,7 +33,7 @@ test('searches titles, clears filters, and paginates a stable fixture set', asyn
 });
 
 test('opens explicit evidence, preserved history and safe original links', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?dataset=demo');
   await page.getByRole('link', { name: 'View Senior Backend Engineer - Platform at Northstar Fictional Systems', exact: true }).click();
   await expect(page.getByLabel('Posting details').getByRole('heading', { name: 'Senior Backend Engineer - Platform', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Evidence', exact: true }).click();
@@ -64,7 +67,7 @@ test('browses a Greenhouse source with unknown attributes and preserved evidence
 });
 
 test('shows empty results, invalid filters and unrun source state honestly', async ({ page }) => {
-  await page.goto('/?title=NoSuchRoleAnywhere');
+  await page.goto('/?dataset=demo&title=NoSuchRoleAnywhere');
   await expect(page.getByRole('heading', { name: 'No matches in this part of the radar', exact: true })).toBeVisible();
   await page.goto('/?page=0');
   await expect(page.getByRole('heading', { name: 'These filters couldn’t be read', exact: true })).toBeVisible();
@@ -74,4 +77,19 @@ test('shows empty results, invalid filters and unrun source state honestly', asy
   await expect(page.getByLabel('Configured sources')).toContainText('Partial collection');
   await expect(page.getByLabel('Configured sources')).toContainText('Waiting Fictional Source');
   await expect(page.getByLabel('Configured sources')).toContainText('Not run yet');
+});
+
+test('opens on real employer data and keeps demonstrations out of it and its totals', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('combobox', { name: 'Dataset', exact: true })).toHaveValue('real');
+  await expect(page.getByRole('heading', { name: '0 opportunities', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A fresh start for your search', exact: true })).toBeVisible();
+  await expect(page.getByText('switch to demo data', { exact: false })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Fictional Systems/ })).toHaveCount(0);
+  const totals = page.getByLabel('Totals for real employer jobs');
+  await expect(totals).toContainText('Employer feeds only');
+  await expect(totals.locator('strong').first()).toHaveText('0');
+  await page.getByRole('combobox', { name: 'Dataset', exact: true }).selectOption('all');
+  await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/dataset=all/);
 });

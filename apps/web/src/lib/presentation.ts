@@ -1,31 +1,41 @@
 import { jobsQuerySchema } from '@career-radar/contracts';
-import type { JobSummary, SourceStatus } from '@career-radar/contracts';
+import type { Dataset, JobSummary, SourceStatus, SourcesQuery } from '@career-radar/contracts';
 import { z } from 'zod';
 
 export type PageParams = Record<string, string | string[] | undefined>;
-export interface Filters { title: string; location: string; workplace: string; mode: string; source: string; freshness: string; page: number; limit: number }
-const knownKeys = new Set(['title', 'location', 'workplace', 'mode', 'source', 'freshness', 'page', 'limit', 'job']);
+// Real employer data is the default view; demonstrations stay one explicit choice away.
+export const datasetOptions = { real: 'Real employer jobs', demo: 'Demo data', all: 'All stored data' } as const;
+export type DatasetOption = keyof typeof datasetOptions;
+const apiDataset: Record<DatasetOption, Dataset | undefined> = { real: 'REAL', demo: 'DEMO', all: undefined };
+export interface Filters { title: string; location: string; workplace: string; dataset: DatasetOption; source: string; freshness: string; page: number; limit: number }
+const knownKeys = new Set(['title', 'location', 'workplace', 'dataset', 'source', 'freshness', 'page', 'limit', 'job']);
 
 export function parseFilters(params: PageParams, now = new Date()) {
   for (const [key, value] of Object.entries(params)) if (!knownKeys.has(key) || Array.isArray(value)) throw new Error('Unsupported or repeated filter');
   const value = (key: string) => typeof params[key] === 'string' ? params[key].trim() : '';
   const freshness = value('freshness');
   if (freshness && !['1', '7', '30'].includes(freshness)) throw new Error('Invalid freshness window');
+  const datasetValue = value('dataset') || 'real';
+  if (!Object.hasOwn(datasetOptions, datasetValue)) throw new Error('Invalid dataset');
+  const dataset = datasetValue as DatasetOption;
   const input: Record<string, string> = { page: value('page') || '1', limit: value('limit') || '6' };
-  for (const key of ['title', 'location', 'workplace', 'mode', 'source']) if (value(key)) input[key] = value(key);
+  for (const key of ['title', 'location', 'workplace', 'source']) if (value(key)) input[key] = value(key);
+  const datasetQuery = apiDataset[dataset];
+  if (datasetQuery) input.dataset = datasetQuery;
   if (freshness) input.observedSince = new Date(now.getTime() - Number(freshness) * 86_400_000).toISOString();
   const query = jobsQuerySchema.parse(input);
   const selectedId = value('job');
   if (selectedId && !z.uuid().safeParse(selectedId).success) throw new Error('Invalid posting selection');
-  const filters: Filters = { title: query.title ?? '', location: query.location ?? '', workplace: query.workplace ?? '', mode: query.mode ?? '', source: query.source ?? '', freshness, page: query.page, limit: query.limit };
-  return { query, filters, selectedId };
+  const filters: Filters = { title: query.title ?? '', location: query.location ?? '', workplace: query.workplace ?? '', dataset, source: query.source ?? '', freshness, page: query.page, limit: query.limit };
+  const sourcesQuery: SourcesQuery = datasetQuery ? { dataset: datasetQuery } : {};
+  return { query, filters, selectedId, sourcesQuery };
 }
 
 export function jobsHref(filters: Filters, changes: Partial<Filters & { job: string }> = {}): string {
   const values = { ...filters, ...changes };
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) {
-    if (value === '' || (key === 'page' && value === 1) || (key === 'limit' && value === 6)) continue;
+    if (value === '' || (key === 'page' && value === 1) || (key === 'limit' && value === 6) || (key === 'dataset' && value === 'real')) continue;
     params.set(key, String(value));
   }
   return params.size ? `/?${params}` : '/';
@@ -42,8 +52,12 @@ export function observedAgo(value: string, now: string): string {
   if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
   return `${Math.floor(minutes / 1440)}d ago`;
 }
-export function sourceLabel(source: Pick<SourceStatus, 'provider' | 'mode' | 'site'>): string {
-  return source.mode === 'FIXTURE' ? 'Sample data' : source.provider === 'LEVER' && source.site === 'leverdemo' ? 'Provider demo' : 'Live source';
+export function sourceLabel(source: Pick<SourceStatus, 'purpose'>): string {
+  return { EMPLOYER: 'Employer feed', PROVIDER_DEMO: 'Provider demo', SAMPLE: 'Sample data' }[source.purpose];
+}
+// Browse links from the sources view must land in a dataset that contains that source.
+export function sourceBrowseHref(source: Pick<SourceStatus, 'id' | 'purpose'>): string {
+  return `/?source=${encodeURIComponent(source.id)}${source.purpose === 'EMPLOYER' ? '' : '&dataset=demo'}`;
 }
 export const workplaceLabel = (value: JobSummary['workplace']) => ({ REMOTE: 'Remote', HYBRID: 'Hybrid', ON_SITE: 'On-site', UNKNOWN: 'Workplace unspecified' })[value];
 export const employmentLabel = (value: JobSummary['employmentType']) => ({ FULL_TIME: 'Full-time', PART_TIME: 'Part-time', CONTRACT: 'Contract', INTERNSHIP: 'Internship', TEMPORARY: 'Temporary', UNKNOWN: 'Type unspecified' })[value];

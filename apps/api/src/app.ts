@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { BadRequestException, Catch, ConsoleLogger, Controller, Get, HttpException, Inject, Injectable, Module, NotFoundException, Param, Query, ServiceUnavailableException } from '@nestjs/common';
 import type { ArgumentsHost, DynamicModule, ExceptionFilter } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { jobsQuerySchema } from '@career-radar/contracts';
+import { jobsQuerySchema, sourcesQuerySchema } from '@career-radar/contracts';
 import { JobsReader } from '@career-radar/database';
 import type { Pool } from 'pg';
 import { z } from 'zod';
@@ -40,7 +40,11 @@ class ApiErrorFilter implements ExceptionFilter {
 class JobsService {
   private readonly reader: JobsReader;
   constructor(@Inject(DATABASE) pool: Pool) { this.reader = new JobsReader(pool); }
-  sources() { return this.reader.sources(); }
+  sources(input: unknown) {
+    const query = sourcesQuerySchema.safeParse(input);
+    if (!query.success) throw new BadRequestException({ code: 'INVALID_QUERY', message: 'Query parameters failed validation', details: query.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })) });
+    return this.reader.sources(query.data);
+  }
   list(input: unknown) {
     const query = jobsQuerySchema.safeParse(input);
     if (!query.success) throw new BadRequestException({ code: 'INVALID_QUERY', message: 'Query parameters failed validation', details: query.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })) });
@@ -67,7 +71,7 @@ class JobsController {
 class SourcesController {
   constructor(@Inject(JobsService) private readonly jobs: JobsService) {}
   @Get()
-  list() { return this.jobs.sources(); }
+  list(@Query() query: unknown) { return this.jobs.sources(query); }
 }
 
 @Controller()

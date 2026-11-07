@@ -177,6 +177,16 @@ All runs had zero rejected records and zero updates on repeat. The database hold
 
 Two existing tests used `ASHBY` as their unsupported-provider example and now use `WORKDAY`.
 
+## Phase 3 source purpose and dataset filter (D024)
+
+2026-11-07. Adds a fifth migration (`job_sources.purpose` with backfill and constraints), `dataset=REAL|DEMO` on `/jobs` and `/sources`, purpose in source wire contracts, the `--purpose` CLI option, and a dashboard dataset filter defaulting to real employer data.
+
+- `npm run build`, `npm run typecheck`, `npm run lint`: passed.
+- `npm test`: **151 tests in 6 files passed**. Dashboard cases cover purpose-based labels, the real default, dataset mapping to the API, rejection of unknown/legacy (`mode`) URL values, URL omission of the default, and demo browse links.
+- `npm run test:integration`: **59 PostgreSQL tests in 6 files passed**, including 4 source-purpose cases: dataset-scoped jobs and source counts, 400 for invalid values, refusal to reclassify an existing source, retention of the stored purpose when omitted, and runtime/database constraints keeping fixtures as SAMPLE.
+- `npm run db:migrate` applied the migration to the development database: 20 sources EMPLOYER, `leverdemo` PROVIDER_DEMO, the Lever fixture SAMPLE.
+- `npm run test:ui`: **not run to completion.** The owner's own `npm run frontend` (port 3000) and `npm run backend` (port 3001) were running; Next.js allows one dev server per app directory, so the test frontend could not start. The owner's processes were not stopped. Browser assertions were updated for the real-data default and a new real-versus-demo case added; they remain unverified until rerun.
+
 ## Limits of the evidence
 
 2026-10-22 Phase 3A research: eight-employer coverage matrix added in EMPLOYER_COVERAGE.md, with unresolved integrations recorded rather than guessed. Bounded read-only GETs to the employer-linked Greenhouse feeds returned Grafana 143/143 records (2,239,464 bytes), Razorpay 26/26 (378,269 bytes), and Wolt 202/202 (2,394,562 bytes). No database import, raw posting artifact, new dependency or application change in this research increment. Diff whitespace checks passed; application checks were not rerun for these research documents. Scheduler/ranking behavior remains unimplemented.

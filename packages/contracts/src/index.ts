@@ -3,6 +3,12 @@ import { z } from 'zod';
 export * from './search-profile.js';
 
 export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE', 'ASHBY']);
+// EMPLOYER is real-search data; PROVIDER_DEMO and SAMPLE are demonstrations, whatever their collection mode.
+export const sourcePurposeSchema = z.enum(['EMPLOYER', 'PROVIDER_DEMO', 'SAMPLE']);
+export type SourcePurpose = z.infer<typeof sourcePurposeSchema>;
+export type LiveSourcePurpose = Exclude<SourcePurpose, 'SAMPLE'>;
+export const datasetSchema = z.enum(['REAL', 'DEMO']);
+export type Dataset = z.infer<typeof datasetSchema>;
 const sourceIdentitySchema = z.object({
   provider: sourceProviderSchema,
   region: z.enum(['global', 'eu']),
@@ -97,8 +103,11 @@ export const jobsQuerySchema = z.object({
   observedSince: z.iso.datetime({ offset: true }).optional(),
   workplace: workplaceSchema.optional(),
   mode: z.enum(['FIXTURE', 'LIVE']).optional(),
+  dataset: datasetSchema.optional(),
 }).strict();
 export type JobsQuery = z.infer<typeof jobsQuerySchema>;
+export const sourcesQuerySchema = z.object({ dataset: datasetSchema.optional() }).strict();
+export type SourcesQuery = z.infer<typeof sourcesQuerySchema>;
 
 // Wire contracts shared by the API's consumers; validation keeps untrusted data out of links/UI state.
 const timestamp = z.iso.datetime({ offset: true });
@@ -108,7 +117,7 @@ const safeWebUrl = z.url().refine((value) => {
 }, 'Expected an HTTP(S) URL without credentials');
 const sourceViewSchema = sourceIdentitySchema.safeExtend({
   id: z.uuid(), site: z.string(),
-  mode: z.enum(['FIXTURE', 'LIVE']), health: z.enum(['UNKNOWN', 'HEALTHY', 'DEGRADED', 'UNAVAILABLE']),
+  mode: z.enum(['FIXTURE', 'LIVE']), purpose: sourcePurposeSchema, health: z.enum(['UNKNOWN', 'HEALTHY', 'DEGRADED', 'UNAVAILABLE']),
   lastSuccessfulRunAt: timestamp.nullable(),
 });
 const latestRunSchema = z.object({

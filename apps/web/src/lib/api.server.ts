@@ -1,5 +1,5 @@
 import { jobDetailResponseSchema, jobsResponseSchema, sourcesResponseSchema } from '@career-radar/contracts';
-import type { JobsQuery } from '@career-radar/contracts';
+import type { JobsQuery, SourcesQuery } from '@career-radar/contracts';
 import type { z } from 'zod';
 
 export class ApiReadError extends Error {
@@ -28,5 +28,5 @@ export function readJobs(query: JobsQuery) {
   for (const [key, value] of Object.entries(query)) if (value !== undefined) params.set(key, String(value));
   return read(`/jobs?${params}`, jobsResponseSchema);
 }
-export const readSources = () => read('/sources', sourcesResponseSchema);
+export const readSources = (query: SourcesQuery = {}) => read(query.dataset ? `/sources?dataset=${query.dataset}` : '/sources', sourcesResponseSchema);
 export const readJob = (id: string) => read(`/jobs/${encodeURIComponent(id)}`, jobDetailResponseSchema);

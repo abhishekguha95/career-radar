@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { sourceConfigSchema } from '@career-radar/contracts';
-import type { EligibilitySignal, IngestionError, NormalizedRecord, RunCounters, RunStatus, SourceConfig } from '@career-radar/contracts';
+import type { EligibilitySignal, IngestionError, LiveSourcePurpose, NormalizedRecord, RunCounters, RunStatus, SourceConfig, SourcePurpose } from '@career-radar/contracts';
 import type { Pool, PoolClient } from 'pg';
 
 export class PersistenceError extends Error {
@@ -30,19 +30,24 @@ const providerPolicy = {
 export class JobRepository {
   constructor(readonly pool: Pool) {}
 
-  async upsertSource(source: SourceConfig, mode: 'FIXTURE' | 'LIVE'): Promise<string> {
+  async upsertSource(source: SourceConfig, mode: 'FIXTURE' | 'LIVE', purpose?: LiveSourcePurpose): Promise<string> {
     const config = sourceConfigSchema.parse(source);
-    const result = await this.pool.query<{ id: string }>(`
-      INSERT INTO job_sources (provider, region, site, mode, employer, configuration, policy)
-      VALUES ($1,$2,$3,$4,$5,$6,$7)
+    if (mode === 'FIXTURE' && purpose) throw new PersistenceError('INVALID_SOURCE_PURPOSE', 'Fixture sources are always sample data');
+    if (purpose && !['EMPLOYER', 'PROVIDER_DEMO'].includes(purpose)) throw new PersistenceError('INVALID_SOURCE_PURPOSE', 'Unsupported source purpose');
+    const result = await this.pool.query<{ id: string; purpose: SourcePurpose }>(`
+      INSERT INTO job_sources (provider, region, site, mode, employer, configuration, policy, purpose)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
       ON CONFLICT (provider, region, site, mode) DO UPDATE
         SET employer=EXCLUDED.employer, configuration=EXCLUDED.configuration
-      RETURNING id`, [config.provider, config.region, config.site, mode, config.employer, config, {
+      RETURNING id, purpose`, [config.provider, config.region, config.site, mode, config.employer, config, {
       ...providerPolicy[config.provider],
       requestIntervalMs: 250, maxAttempts: 3, timeoutMs: 10_000, maxResponseBytes: 8 * 1024 * 1024,
       closurePolicy: 'NO_AUTOMATIC_CLOSURE',
-    }]);
-    return result.rows[0]!.id;
+    }, mode === 'FIXTURE' ? 'SAMPLE' : purpose ?? 'EMPLOYER']);
+    const row = result.rows[0]!;
+    // Never silently reclassify an existing source between real and demonstration data.
+    if (purpose && row.purpose !== purpose) throw new PersistenceError('SOURCE_PURPOSE_MISMATCH', 'Source already exists with a different purpose');
+    return row.id;
   }
 
   async acquireSource(sourceId: string): Promise<() => Promise<void>> {

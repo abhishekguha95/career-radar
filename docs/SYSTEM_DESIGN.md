@@ -35,7 +35,7 @@ This is currently a single-user local system. No production traffic target or la
 
 | Entity/table | Meaning | Important state |
 | --- | --- | --- |
-| `job_sources` | One configured employer/provider source in a particular environment. | Provider, region, site, FIXTURE/LIVE mode, employer configuration, policy metadata, health. |
+| `job_sources` | One configured employer/provider source in a particular environment. | Provider, region, site, FIXTURE/LIVE mode, purpose (EMPLOYER/PROVIDER_DEMO/SAMPLE), employer configuration, policy metadata, health. |
 | `ingestion_runs` | One attempt to collect that source. | Start/finish, status, completeness, accepted/rejected/change counters, bounded error samples. |
 | `opportunities` | A lasting identity for a vacancy that can eventually group several postings. | Canonical ID. Phase 1 creates one opportunity per new posting. |
 | `job_postings` | The current normalized representation of one provider posting. | Source/external ID, opportunity ID, title/location/workplace, first/last observation, current snapshot, latest run/provenance. |
@@ -67,7 +67,7 @@ The schema is implemented in [the initial migration](../packages/database/migrat
 | `GET /health` | Report that the API process is alive. |
 | `GET /ready` | Verify database access and required migration fields; return 503 if unavailable. |
 | `GET /jobs` | Return filtered, paginated summaries. |
-| `GET /sources` | Return whole-source counts, health, latest run and completeness, including configured sources with no runs. |
+| `GET /sources` | Return whole-source counts, purpose, health, latest run and completeness, including configured sources with no runs; optional `dataset=REAL|DEMO`. |
 | `GET /jobs/:id` | Return description, source/run context, geography evidence, raw current provenance, and recent history metadata. |
 
 Example:
@@ -232,7 +232,7 @@ Source text is untrusted data. HTML is converted to text, raw payloads remain ev
 
 Filters, page number and selected posting live in the URL, making views reloadable and shareable locally. Inspector tabs are temporary client state. The frontend defaults to six results per page; the API's independent default remains 20. On a narrow screen, choosing a posting reveals its inspector below the list.
 
-Workspace metrics aggregate all sources through GET /sources, rather than counting the current filtered page. Source cards show partial/failed/unrun states. Posting cards label sample data, provider demo data and live sources separately. Geography signals remain separate from career fit; the UI does not invent scores.
+Workspace metrics aggregate sources in the selected dataset through GET /sources, rather than counting the current filtered page. The dashboard defaults to real employer data. Source cards show partial/failed/unrun states. Posting cards label sample data, provider demo data and employer feeds from the stored source purpose. Geography signals remain separate from career fit; the UI does not invent scores.
 
 Next.js adds a server process and framework dependency compared with a static Vite client. In return it provides server-rendered pages and keeps API reads in one server boundary without CORS or client-side request orchestration. Reads use no-store and a five-second timeout. Jobs, source counts and detail are separate requests, so they are not one atomic dashboard snapshot during concurrent ingestion. That is acceptable for the current local browsing workflow; a combined read endpoint is an option if stronger consistency becomes useful.
 

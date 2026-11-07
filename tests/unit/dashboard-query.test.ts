@@ -1,22 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { jobsHref, parseFilters, sourceLabel } from '../../apps/web/src/lib/presentation.js';
+import { jobsHref, parseFilters, sourceBrowseHref, sourceLabel } from '../../apps/web/src/lib/presentation.js';
 
 describe('dashboard URL state', () => {
-  it('labels provider demos using provider identity as well as site name', () => {
-    expect(sourceLabel({ provider: 'LEVER', site: 'leverdemo', mode: 'LIVE' })).toBe('Provider demo');
-    expect(sourceLabel({ provider: 'GREENHOUSE', site: 'leverdemo', mode: 'LIVE' })).toBe('Live source');
-    expect(sourceLabel({ provider: 'GREENHOUSE', site: 'fixture-orbit', mode: 'FIXTURE' })).toBe('Sample data');
+  it('labels sources from their stored purpose rather than site names or collection mode', () => {
+    expect(sourceLabel({ purpose: 'PROVIDER_DEMO' })).toBe('Provider demo');
+    expect(sourceLabel({ purpose: 'EMPLOYER' })).toBe('Employer feed');
+    expect(sourceLabel({ purpose: 'SAMPLE' })).toBe('Sample data');
+  });
+  it('defaults to real employer data and maps dataset choices to the API', () => {
+    expect(parseFilters({})).toMatchObject({ query: { dataset: 'REAL' }, filters: { dataset: 'real' }, sourcesQuery: { dataset: 'REAL' } });
+    expect(parseFilters({ dataset: 'demo' })).toMatchObject({ query: { dataset: 'DEMO' }, sourcesQuery: { dataset: 'DEMO' } });
+    const all = parseFilters({ dataset: 'all' });
+    expect(all.query).not.toHaveProperty('dataset');
+    expect(all.sourcesQuery).toEqual({});
   });
   it('maps a relative observation window to the API without sending UI-only selection fields', () => {
     const result = parseFilters({ freshness: '7', title: 'Backend', job: '5cde694d-a1bf-4a08-8143-ea617fd34484' }, new Date('2026-10-21T12:00:00Z'));
-    expect(result.query).toEqual({ page: 1, limit: 6, title: 'Backend', observedSince: '2026-10-14T12:00:00.000Z' });
+    expect(result.query).toEqual({ page: 1, limit: 6, title: 'Backend', dataset: 'REAL', observedSince: '2026-10-14T12:00:00.000Z' });
     expect(result.selectedId).toBe('5cde694d-a1bf-4a08-8143-ea617fd34484');
   });
-  it.each([{ page: '0' }, { mode: 'fake' }, { title: ['One', 'Two'] }, { job: '../private' }, { unknown: '1' }, { freshness: '999' }])('rejects malformed URL state %s', (params) => {
+  it.each([{ page: '0' }, { dataset: 'fake' }, { dataset: 'REAL' }, { mode: 'LIVE' }, { title: ['One', 'Two'] }, { job: '../private' }, { unknown: '1' }, { freshness: '999' }])('rejects malformed URL state %s', (params) => {
     expect(() => parseFilters(params)).toThrow();
   });
-  it('preserves filters and encodes literal text while changing pagination/selection', () => {
-    const { filters } = parseFilters({ title: 'Go & Node', mode: 'LIVE' });
-    expect(jobsHref(filters, { page: 2, job: 'id' })).toBe('/?title=Go+%26+Node&mode=LIVE&page=2&job=id');
+  it('preserves filters and encodes literal text while changing pagination/selection, omitting the default dataset', () => {
+    expect(jobsHref(parseFilters({ title: 'Go & Node', dataset: 'demo' }).filters, { page: 2, job: 'id' })).toBe('/?title=Go+%26+Node&dataset=demo&page=2&job=id');
+    expect(jobsHref(parseFilters({ title: 'Go' }).filters)).toBe('/?title=Go');
+  });
+  it('browses demonstration sources inside the demo dataset', () => {
+    expect(sourceBrowseHref({ id: 'a', purpose: 'EMPLOYER' })).toBe('/?source=a');
+    expect(sourceBrowseHref({ id: 'b', purpose: 'SAMPLE' })).toBe('/?source=b&dataset=demo');
+    expect(sourceBrowseHref({ id: 'c', purpose: 'PROVIDER_DEMO' })).toBe('/?source=c&dataset=demo');
   });
 });

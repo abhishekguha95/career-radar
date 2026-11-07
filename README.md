@@ -30,7 +30,7 @@ npm run backend
 npm run frontend
 ```
 
-The dashboard shows stored jobs, title/location/workplace/data-type/observation-date filters, pagination, posting details, geography evidence, version history and source health. Refresh reloads stored data; collecting jobs remains an explicit CLI command. Sample jobs are labeled **Sample data**; records fetched from Lever's demo site are labeled **Provider demo**.
+The dashboard shows stored jobs, title/location/workplace/dataset/observation-date filters, pagination, posting details, geography evidence, version history and source health. Refresh reloads stored data; collecting jobs remains an explicit CLI command. The dashboard opens on **Real employer jobs**; choose **Demo data** for samples and provider demos, or **All stored data**. Overview totals follow the same choice. Each source has a stored purpose: **Employer feed**, **Provider demo** or **Sample data**.
 
 `npm run demo` imports three fictional postings from [baseline.json](fixtures/lever/baseline.json), simulating two Lever response pages without a network request. Repeating it reports three unchanged postings without duplicates. It is optional when using real employer sources. Baseline observation dates are fixed; a narrow observation-date filter may hide these samples.
 
@@ -58,7 +58,7 @@ $jobId = $jobs.data[0].id
 | `GET /sources` | Source-wide posting/remote counts, health, latest run state and completeness; includes sources with no runs. |
 | `GET /jobs/:id` | Full description, source/run metadata, geography evidence, latest fetch provenance, current raw source payload, and metadata for up to 20 preserved versions. |
 
-List filters: `title`, `source` (source UUID), `location` (primary or additional locations), `observedSince` (ISO timestamp with timezone), `workplace=REMOTE|HYBRID|ON_SITE|UNKNOWN`, and `mode=FIXTURE|LIVE`. Pagination: `page` defaults to 1, `limit` to 20 (maximum 100). Filters combine with AND; title/location are literal case-insensitive substrings. Unknown or malformed parameters return 400.
+List filters: `title`, `source` (source UUID), `location` (primary or additional locations), `observedSince` (ISO timestamp with timezone), `workplace=REMOTE|HYBRID|ON_SITE|UNKNOWN`, `mode=FIXTURE|LIVE`, and `dataset=REAL|DEMO` (REAL = employer feeds; DEMO = samples and provider demos; omitted = all). `GET /sources` accepts the same `dataset`. Pagination: `page` defaults to 1, `limit` to 20 (maximum 100). Filters combine with AND; title/location are literal case-insensitive substrings. Unknown or malformed parameters return 400.
 
 Examples: `/jobs?title=Backend&workplace=REMOTE&mode=FIXTURE`, `/jobs?location=India`, `/jobs?observedSince=2026-10-20T00%3A00%3A00Z`. Freshness means last observed, not newly posted. Lists return `{data, pagination}`; details return `{data}`; errors return `{error:{code,message,requestId,details?}}`. Each request receives an `X-Request-Id` header.
 
@@ -93,7 +93,7 @@ Greenhouse posting IDs are independent of internal job IDs. Supplied `first_publ
 
 Ashby job IDs identify postings. Its `publishedAt` is the latest publication, so it is stored as the source-updated time and the original posting date stays unknown. Ashby-supplied workplace (`OnSite`/`Hybrid`/`Remote`) and employment type are mapped; country stays null because Ashby supplies country names, and the structured address and any published compensation remain in the raw snapshot. Unlisted (direct-link-only) jobs are skipped.
 
-Open **Sources**, choose the employer, and use **Browse postings** for an exact-source view. This excludes demonstration sources from that job list; overview cards still describe the whole workspace. LIVE means network collection, not a guarantee of vacancy authenticity or eligibility. Existing demos are preserved. Optional provider demonstration: `npm run ingest -- --site leverdemo --employer "Lever Demo" --max-pages 1 --page-size 10` intentionally reports PARTIAL when its page is full.
+Open **Sources**, choose the employer, and use **Browse postings** for an exact-source view. LIVE means network collection, not a guarantee of vacancy authenticity or eligibility; purpose, not mode, separates real employer data from demonstrations. Fixture sources are always sample data. New live sources default to employer feeds; mark a provider demonstration explicitly with `--purpose provider-demo`. An existing source is never silently reclassified: a conflicting `--purpose` fails with `SOURCE_PURPOSE_MISMATCH`, and omitting it keeps the stored purpose. Optional provider demonstration: `npm run ingest -- --site leverdemo --employer "Lever Demo" --max-pages 1 --page-size 10 --purpose provider-demo` intentionally reports PARTIAL when its page is full.
 
 The fictional [Greenhouse fixture](fixtures/greenhouse/baseline.json) is available with `npm run ingest -- --fixture fixtures/greenhouse/baseline.json`; it is not needed to collect real employer data. Daily cadence is recorded in the roadmap; a scheduler, profile matching, ranking and briefing-history suppression are not yet implemented.
 

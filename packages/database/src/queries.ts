@@ -1,4 +1,4 @@
-import type { EligibilitySignal, JobsQuery, NormalizedJob, Provenance } from '@career-radar/contracts';
+import type { Dataset, EligibilitySignal, JobsQuery, NormalizedJob, Provenance, SourcesQuery } from '@career-radar/contracts';
 import type { Pool, PoolClient } from 'pg';
 
 interface JobRow<T> {
@@ -9,7 +9,7 @@ interface JobRow<T> {
   last_seen_at: Date;
   external_status: string;
   last_provenance: Provenance;
-  source: { id: string; provider: string; region: string; site: string; mode: string; health: string; lastSuccessfulRunAt: string | null };
+  source: { id: string; provider: string; region: string; site: string; mode: string; purpose: string; health: string; lastSuccessfulRunAt: string | null };
   run: { id: string; status: string; complete: boolean; startedAt: string; finishedAt: string | null };
   assessment: EligibilitySignal | null;
 }
@@ -25,7 +25,7 @@ const joins = `FROM job_postings p
   ) a ON true`;
 
 const columns = `p.id,p.opportunity_id,p.first_seen_at,p.last_seen_at,p.external_status,p.last_provenance,
-  jsonb_build_object('id',s.id,'provider',s.provider,'region',s.region,'site',s.site,'mode',s.mode,
+  jsonb_build_object('id',s.id,'provider',s.provider,'region',s.region,'site',s.site,'mode',s.mode,'purpose',s.purpose,
     'health',s.health,'lastSuccessfulRunAt',s.last_success_at) AS source,
   jsonb_build_object('id',r.id,'status',r.status,'complete',r.complete,'startedAt',r.started_at,'finishedAt',r.finished_at) AS run,
   a.signal AS assessment`;
@@ -55,6 +55,9 @@ async function readTransaction<T>(pool: Pool, operation: (client: PoolClient) =>
   finally { client.release(); }
 }
 
+// Constant SQL fragments keyed by validated values; never interpolate request text.
+const datasetCondition: Record<Dataset, string> = { REAL: "s.purpose='EMPLOYER'", DEMO: "s.purpose IN ('PROVIDER_DEMO','SAMPLE')" };
+
 function literalPattern(value: string): string {
   return `%${value.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
 }
@@ -62,11 +65,12 @@ function literalPattern(value: string): string {
 export class JobsReader {
   constructor(private readonly pool: Pool) {}
 
-  async sources() {
+  async sources(query: SourcesQuery = {}) {
+    const where = query.dataset ? `WHERE ${datasetCondition[query.dataset]}` : '';
     const result = await this.pool.query<{
-      id: string; provider: string; region: string; site: string; mode: string; employer: string; health: string;
+      id: string; provider: string; region: string; site: string; mode: string; purpose: string; employer: string; health: string;
       last_success_at: Date | null; job_count: number; remote_count: number; latest_run: JobRow<never>['run'] | null;
-    }>(`SELECT s.id,s.provider,s.region,s.site,s.mode,s.employer,s.health,s.last_success_at,
+    }>(`SELECT s.id,s.provider,s.region,s.site,s.mode,s.purpose,s.employer,s.health,s.last_success_at,
       count(p.id)::integer AS job_count,
       count(p.id) FILTER (WHERE p.workplace='REMOTE')::integer AS remote_count,
       latest.run AS latest_run
@@ -75,9 +79,10 @@ export class JobsReader {
         SELECT jsonb_build_object('id',r.id,'status',r.status,'complete',r.complete,'startedAt',r.started_at,'finishedAt',r.finished_at) AS run
         FROM ingestion_runs r WHERE r.source_id=s.id ORDER BY r.started_at DESC,r.id DESC LIMIT 1
       ) latest ON true
+      ${where}
       GROUP BY s.id,latest.run ORDER BY s.employer,s.mode,s.id`);
     return { data: result.rows.map((row) => ({
-      id: row.id, provider: row.provider, region: row.region, site: row.site, mode: row.mode, employer: row.employer,
+      id: row.id, provider: row.provider, region: row.region, site: row.site, mode: row.mode, purpose: row.purpose, employer: row.employer,
       health: row.health, lastSuccessfulRunAt: row.last_success_at?.toISOString() ?? null,
       jobCount: row.job_count, remoteCount: row.remote_count, latestRun: row.latest_run,
     })) };
@@ -96,6 +101,7 @@ export class JobsReader {
     if (query.observedSince) conditions.push(`p.last_seen_at >= ${add(query.observedSince)}::timestamptz`);
     if (query.workplace) conditions.push(`p.workplace=${add(query.workplace)}`);
     if (query.mode) conditions.push(`s.mode=${add(query.mode)}`);
+    if (query.dataset) conditions.push(datasetCondition[query.dataset]);
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     return readTransaction(this.pool, async (client) => {
       const count = await client.query<{ total: string }>(`SELECT count(*) AS total FROM job_postings p JOIN job_sources s ON s.id=p.source_id ${where}`, values);
