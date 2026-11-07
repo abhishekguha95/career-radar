@@ -185,7 +185,7 @@ Two existing tests used `ASHBY` as their unsupported-provider example and now us
 - `npm test`: **151 tests in 6 files passed**. Dashboard cases cover purpose-based labels, the real default, dataset mapping to the API, rejection of unknown/legacy (`mode`) URL values, URL omission of the default, and demo browse links.
 - `npm run test:integration`: **59 PostgreSQL tests in 6 files passed**, including 4 source-purpose cases: dataset-scoped jobs and source counts, 400 for invalid values, refusal to reclassify an existing source, retention of the stored purpose when omitted, and runtime/database constraints keeping fixtures as SAMPLE.
 - `npm run db:migrate` applied the migration to the development database: 20 sources EMPLOYER, `leverdemo` PROVIDER_DEMO, the Lever fixture SAMPLE.
-- `npm run test:ui`: **not run to completion.** The owner's own `npm run frontend` (port 3000) and `npm run backend` (port 3001) were running; Next.js allows one dev server per app directory, so the test frontend could not start. The owner's processes were not stopped. Browser assertions were updated for the real-data default and a new real-versus-demo case added; they remain unverified until rerun.
+- `npm run test:ui`: **12 desktop/mobile browser tests passed**, including the new case that opens on real employer data, excludes demonstrations from the list and its totals, and switches to all data. The first attempt was blocked because the owner's own dev servers occupied the Next.js app directory; it passed after the owner stopped them.
 
 ## Backend reload in development
 
