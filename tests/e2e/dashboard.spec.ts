@@ -157,3 +157,19 @@ test('can keep postings with unspecified workplace when filtering for remote rol
   await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Workplace', exact: true })).toHaveValue('REMOTE,UNKNOWN');
 });
+
+test('marks postings absent from the latest complete collection without hiding them', async ({ page }) => {
+  await page.goto('/?dataset=demo');
+  await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
+  const absent = page.getByRole('link', { name: 'View Distributed Systems Engineer at Northstar Fictional Systems', exact: true });
+  await expect(absent).toContainText('Not seen in latest collection');
+  await expect(absent).toContainText('First seen');
+  await page.getByRole('combobox', { name: 'Listing', exact: true }).selectOption('not-seen');
+  await expect(page).toHaveURL(/listing=not-seen/);
+  await expect(page.getByRole('heading', { name: '1 opportunity', exact: true })).toBeVisible();
+  await absent.click();
+  await expect(page.getByLabel('Posting details').getByRole('heading', { name: 'Distributed Systems Engineer', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Posting details')).toContainText('this is not proof of closure');
+  await page.getByRole('combobox', { name: 'Listing', exact: true }).selectOption('current');
+  await expect(page.getByRole('heading', { name: '5 opportunities', exact: true })).toBeVisible();
+});

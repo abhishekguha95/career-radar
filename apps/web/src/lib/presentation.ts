@@ -7,14 +7,23 @@ export type PageParams = Record<string, string | string[] | undefined>;
 export const datasetOptions = { real: 'Real employer jobs', demo: 'Demo data', all: 'All stored data' } as const;
 export type DatasetOption = keyof typeof datasetOptions;
 const apiDataset: Record<DatasetOption, Dataset | undefined> = { real: 'REAL', demo: 'DEMO', all: undefined };
-export interface Filters { title: string; location: string; workplace: string; dataset: DatasetOption; market: string; sponsorship: string; source: string; freshness: string; page: number; limit: number }
-const knownKeys = new Set(['title', 'location', 'workplace', 'dataset', 'market', 'sponsorship', 'source', 'freshness', 'page', 'limit', 'job']);
+// Everything stored stays visible by default; absence from the latest complete collection is a hint, not closure (D027).
+export const listingOptions = { all: 'All stored postings', current: 'Seen in latest collection', 'not-seen': 'Not seen in latest collection' } as const;
+type ListingOption = keyof typeof listingOptions;
+const apiListing: Record<ListingOption, 'CURRENT' | 'NOT_SEEN' | undefined> = { all: undefined, current: 'CURRENT', 'not-seen': 'NOT_SEEN' };
+// New = first collected in the window; changed = new or content changed in the window. Reobservation alone never counts.
+export const freshnessOptions = { 'new-1': 'New in 24 hours', 'new-7': 'New in 7 days', 'new-30': 'New in 30 days', 'changed-7': 'New or changed in 7 days', 'changed-30': 'New or changed in 30 days' } as const;
+export interface Filters { title: string; location: string; workplace: string; dataset: DatasetOption; listing: ListingOption; market: string; sponsorship: string; source: string; freshness: string; page: number; limit: number }
+const knownKeys = new Set(['title', 'location', 'workplace', 'dataset', 'listing', 'market', 'sponsorship', 'source', 'freshness', 'page', 'limit', 'job']);
 
 export function parseFilters(params: PageParams, now = new Date()) {
   for (const [key, value] of Object.entries(params)) if (!knownKeys.has(key) || Array.isArray(value)) throw new Error('Unsupported or repeated filter');
   const value = (key: string) => typeof params[key] === 'string' ? params[key].trim() : '';
   const freshness = value('freshness');
-  if (freshness && !['1', '7', '30'].includes(freshness)) throw new Error('Invalid freshness window');
+  if (freshness && !Object.hasOwn(freshnessOptions, freshness)) throw new Error('Invalid freshness window');
+  const listingValue = value('listing') || 'all';
+  if (!Object.hasOwn(listingOptions, listingValue)) throw new Error('Invalid listing state');
+  const listing = listingValue as ListingOption;
   const datasetValue = value('dataset') || 'real';
   if (!Object.hasOwn(datasetOptions, datasetValue)) throw new Error('Invalid dataset');
   const dataset = datasetValue as DatasetOption;
@@ -22,11 +31,16 @@ export function parseFilters(params: PageParams, now = new Date()) {
   for (const key of ['title', 'location', 'workplace', 'market', 'sponsorship', 'source']) if (value(key)) input[key] = value(key);
   const datasetQuery = apiDataset[dataset];
   if (datasetQuery) input.dataset = datasetQuery;
-  if (freshness) input.observedSince = new Date(now.getTime() - Number(freshness) * 86_400_000).toISOString();
+  if (freshness) {
+    const [kind, days] = freshness.split('-') as ['new' | 'changed', string];
+    input[kind === 'new' ? 'firstSeenSince' : 'changedSince'] = new Date(now.getTime() - Number(days) * 86_400_000).toISOString();
+  }
+  const listingQuery = apiListing[listing];
+  if (listingQuery) input.listing = listingQuery;
   const query = jobsQuerySchema.parse(input);
   const selectedId = value('job');
   if (selectedId && !z.uuid().safeParse(selectedId).success) throw new Error('Invalid posting selection');
-  const filters: Filters = { title: query.title ?? '', location: query.location ?? '', workplace: query.workplace?.join(',') ?? '', dataset, market: query.market ?? '', sponsorship: query.sponsorship ?? '', source: query.source ?? '', freshness, page: query.page, limit: query.limit };
+  const filters: Filters = { title: query.title ?? '', location: query.location ?? '', workplace: query.workplace?.join(',') ?? '', dataset, listing, market: query.market ?? '', sponsorship: query.sponsorship ?? '', source: query.source ?? '', freshness, page: query.page, limit: query.limit };
   const sourcesQuery: SourcesQuery = datasetQuery ? { dataset: datasetQuery } : {};
   return { query, filters, selectedId, sourcesQuery };
 }
@@ -35,12 +49,23 @@ export function jobsHref(filters: Filters, changes: Partial<Filters & { job: str
   const values = { ...filters, ...changes };
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) {
-    if (value === '' || (key === 'page' && value === 1) || (key === 'limit' && value === 6) || (key === 'dataset' && value === 'real')) continue;
+    if (value === '' || (key === 'page' && value === 1) || (key === 'limit' && value === 6) || (key === 'dataset' && value === 'real') || (key === 'listing' && value === 'all')) continue;
     params.set(key, String(value));
   }
   return params.size ? `/?${params}` : '/';
 }
 
+// Cards show when content last changed, not when it was last re-collected.
+export function changeLabel(job: Pick<JobSummary, 'revision' | 'firstSeenAt' | 'contentChangedAt'>, now: string): string {
+  return job.revision > 1 ? `Updated ${observedAgo(job.contentChangedAt, now)}` : `First seen ${observedAgo(job.firstSeenAt, now)}`;
+}
+export function observationSignal(job: Pick<JobSummary, 'observation'>) {
+  return {
+    SEEN_IN_LATEST_COMPLETE: { label: 'Seen in latest collection', tone: 'positive', informative: false, detail: 'Present in the source’s latest complete, successful collection.' },
+    NOT_SEEN_IN_LATEST_COMPLETE: { label: 'Not seen in latest collection', tone: 'caution', informative: true, detail: 'Absent from the source’s latest complete, successful collection. It may have closed or been unlisted; this is not proof of closure.' },
+    NO_COMPLETE_COLLECTION: { label: 'No complete collection yet', tone: 'neutral', informative: false, detail: 'The source has no complete, successful collection, so absence cannot be judged.' },
+  }[job.observation.state];
+}
 export function formatDate(value: string | null): string {
   return value ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value)) : 'Not provided';
 }

@@ -19,8 +19,8 @@ Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5
 
 | # | Item | Why | Size | Status |
 |---|---|---|---|---|
-| 7 | Observation state "Not seen in latest complete collection" with last-seen date; postings keep PUBLISHED and history | 134 postings look current but were absent from their feed's latest complete run | M | |
-| 8 | Distinguish new, materially changed and merely reobserved postings | A daily run must not make unchanged roles look new | S | |
+| 7 | Observation state "Not seen in latest complete collection" with last-seen date; postings keep PUBLISHED and history | 134 postings look current but were absent from their feed's latest complete run | M | Done (D027) |
+| 8 | Distinguish new, materially changed and merely reobserved postings | A daily run must not make unchanged roles look new | S | Done (D027) |
 | 9 | Scheduled collection: Windows scheduled task at 07:00 IST running all feeds, then `--reassess` | No active scheduler; freshness depends on regular runs | S | |
 | 10 | Feed-health warnings: failed, partial, or sharply shrunken feeds | Board moves and breakages go unnoticed | S | |
 | 11 | Documented local backup and restore | Required before storing personal workflow notes; history cannot be refetched | S | |

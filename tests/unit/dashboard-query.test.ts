@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jobsHref, marketSignal, parseFilters, sourceBrowseHref, sourceLabel, sponsorshipSignal } from '../../apps/web/src/lib/presentation.js';
+import { changeLabel, jobsHref, marketSignal, parseFilters, sourceBrowseHref, sourceLabel, sponsorshipSignal } from '../../apps/web/src/lib/presentation.js';
 
 describe('dashboard URL state', () => {
   it('labels sources from their stored purpose rather than site names or collection mode', () => {
@@ -15,11 +15,12 @@ describe('dashboard URL state', () => {
     expect(all.sourcesQuery).toEqual({});
   });
   it('maps a relative observation window to the API without sending UI-only selection fields', () => {
-    const result = parseFilters({ freshness: '7', title: 'Backend', job: '5cde694d-a1bf-4a08-8143-ea617fd34484' }, new Date('2026-10-21T12:00:00Z'));
-    expect(result.query).toEqual({ page: 1, limit: 6, title: 'Backend', dataset: 'REAL', observedSince: '2026-10-14T12:00:00.000Z' });
+    const result = parseFilters({ freshness: 'new-7', title: 'Backend', job: '5cde694d-a1bf-4a08-8143-ea617fd34484' }, new Date('2026-10-21T12:00:00Z'));
+    expect(result.query).toEqual({ page: 1, limit: 6, title: 'Backend', dataset: 'REAL', firstSeenSince: '2026-10-14T12:00:00.000Z' });
+    expect(parseFilters({ freshness: 'changed-30' }, new Date('2026-10-31T00:00:00Z')).query).toMatchObject({ changedSince: '2026-10-01T00:00:00.000Z' });
     expect(result.selectedId).toBe('5cde694d-a1bf-4a08-8143-ea617fd34484');
   });
-  it.each([{ page: '0' }, { dataset: 'fake' }, { dataset: 'REAL' }, { mode: 'LIVE' }, { title: ['One', 'Two'] }, { job: '../private' }, { unknown: '1' }, { freshness: '999' }])('rejects malformed URL state %s', (params) => {
+  it.each([{ page: '0' }, { dataset: 'fake' }, { dataset: 'REAL' }, { mode: 'LIVE' }, { title: ['One', 'Two'] }, { job: '../private' }, { unknown: '1' }, { freshness: '999' }, { freshness: '7' }, { listing: 'closed' }])('rejects malformed URL state %s', (params) => {
     expect(() => parseFilters(params)).toThrow();
   });
   it('preserves filters and encodes literal text while changing pagination/selection, omitting the default dataset', () => {
@@ -50,6 +51,17 @@ describe('dashboard URL state', () => {
   it('passes workplace sets in canonical order so the select keeps its value', () => {
     expect(parseFilters({ workplace: 'UNKNOWN,REMOTE' })).toMatchObject({ query: { workplace: ['REMOTE', 'UNKNOWN'] }, filters: { workplace: 'REMOTE,UNKNOWN' } });
     expect(() => parseFilters({ workplace: 'REMOTE,ANYWHERE' })).toThrow();
+  });
+  it('shows every stored posting by default and maps listing choices', () => {
+    expect(parseFilters({}).query).not.toHaveProperty('listing');
+    expect(parseFilters({ listing: 'current' }).query).toMatchObject({ listing: 'CURRENT' });
+    expect(parseFilters({ listing: 'not-seen' }).query).toMatchObject({ listing: 'NOT_SEEN' });
+    expect(jobsHref(parseFilters({ listing: 'all' }).filters)).toBe('/');
+  });
+  it('labels content changes rather than re-collection', () => {
+    const now = '2026-11-08T00:00:00.000Z';
+    expect(changeLabel({ revision: 1, firstSeenAt: '2026-11-06T00:00:00.000Z', contentChangedAt: '2026-11-06T00:00:00.000Z' }, now)).toBe('First seen 2d ago');
+    expect(changeLabel({ revision: 3, firstSeenAt: '2026-10-01T00:00:00.000Z', contentChangedAt: '2026-11-07T00:00:00.000Z' }, now)).toBe('Updated 1d ago');
   });
   it('browses demonstration sources inside the demo dataset', () => {
     expect(sourceBrowseHref({ id: 'a', purpose: 'EMPLOYER' })).toBe('/?source=a');

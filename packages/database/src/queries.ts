@@ -7,6 +7,9 @@ interface JobRow<T> {
   normalized: T;
   first_seen_at: Date;
   last_seen_at: Date;
+  content_changed_at: Date;
+  revision: number;
+  observation: { state: string; latestCompleteCollectionAt: string | null };
   external_status: string;
   last_provenance: Provenance;
   source: { id: string; provider: string; region: string; site: string; mode: string; purpose: string; health: string; lastSuccessfulRunAt: string | null };
@@ -24,12 +27,20 @@ function latestAssessment(context: 'INDIA_REMOTE' | 'EUROPE_SPONSORSHIP'): strin
     ORDER BY e.checked_at DESC,e.classifier_version DESC LIMIT 1`;
 }
 
+// The source's latest complete, successful run. PARTIAL/FAILED/ABORTED runs never establish absence.
+const latestComplete = `SELECT rc.id,rc.started_at,rc.finished_at FROM ingestion_runs rc
+  WHERE rc.source_id=p.source_id AND rc.status='SUCCEEDED' AND rc.complete ORDER BY rc.started_at DESC,rc.id DESC LIMIT 1`;
+// Not seen: the posting's last observing run started before that run. Run start times only, never source/fixture times.
+const notSeen = `EXISTS (SELECT 1 FROM ingestion_runs lr, LATERAL (${latestComplete}) lc WHERE lr.id=p.last_run_id AND lr.started_at<lc.started_at)`;
+
 const latestMarkets = `(SELECT m.markets FROM location_market_assessments m WHERE m.snapshot_id=p.current_snapshot_id
   ORDER BY m.checked_at DESC,m.classifier_version DESC LIMIT 1)`;
 
 const joins = `FROM job_postings p
   JOIN job_sources s ON s.id=p.source_id
   JOIN ingestion_runs r ON r.id=p.last_run_id
+  JOIN job_snapshots cs ON cs.id=p.current_snapshot_id
+  LEFT JOIN LATERAL (${latestComplete}) lc ON true
   LEFT JOIN LATERAL (${latestAssessment('INDIA_REMOTE')}) a ON true
   LEFT JOIN LATERAL (${latestAssessment('EUROPE_SPONSORSHIP')}) sp ON true
   LEFT JOIN LATERAL (SELECT jsonb_build_object('context','LOCATION_MARKET','markets',to_jsonb(m.markets),'countries',to_jsonb(m.countries),
@@ -41,7 +52,11 @@ const columns = `p.id,p.opportunity_id,p.first_seen_at,p.last_seen_at,p.external
   jsonb_build_object('id',s.id,'provider',s.provider,'region',s.region,'site',s.site,'mode',s.mode,'purpose',s.purpose,
     'health',s.health,'lastSuccessfulRunAt',s.last_success_at) AS source,
   jsonb_build_object('id',r.id,'status',r.status,'complete',r.complete,'startedAt',r.started_at,'finishedAt',r.finished_at) AS run,
-  a.signal AS assessment, sp.signal AS sponsorship, mk.signal AS market`;
+  a.signal AS assessment, sp.signal AS sponsorship, mk.signal AS market,
+  cs.observed_at AS content_changed_at, cs.revision,
+  jsonb_build_object('state',CASE WHEN lc.id IS NULL THEN 'NO_COMPLETE_COLLECTION'
+      WHEN r.started_at<lc.started_at THEN 'NOT_SEEN_IN_LATEST_COMPLETE' ELSE 'SEEN_IN_LATEST_COMPLETE' END,
+    'latestCompleteCollectionAt',lc.finished_at) AS observation`;
 
 function present<T>(row: JobRow<T>) {
   return {
@@ -50,6 +65,9 @@ function present<T>(row: JobRow<T>) {
     opportunityId: row.opportunity_id,
     firstSeenAt: row.first_seen_at.toISOString(),
     lastSeenAt: row.last_seen_at.toISOString(),
+    contentChangedAt: row.content_changed_at.toISOString(),
+    revision: row.revision,
+    observation: row.observation,
     externalStatus: row.external_status,
     source: row.source,
     latestRun: row.run,
@@ -84,10 +102,11 @@ export class JobsReader {
     const where = query.dataset ? `WHERE ${datasetCondition[query.dataset]}` : '';
     const result = await this.pool.query<{
       id: string; provider: string; region: string; site: string; mode: string; purpose: string; employer: string; health: string;
-      last_success_at: Date | null; job_count: number; remote_count: number; latest_run: JobRow<never>['run'] | null;
+      last_success_at: Date | null; job_count: number; remote_count: number; not_seen_count: number; latest_run: JobRow<never>['run'] | null;
     }>(`SELECT s.id,s.provider,s.region,s.site,s.mode,s.purpose,s.employer,s.health,s.last_success_at,
       count(p.id)::integer AS job_count,
       count(p.id) FILTER (WHERE p.workplace='REMOTE')::integer AS remote_count,
+      count(p.id) FILTER (WHERE ${notSeen})::integer AS not_seen_count,
       latest.run AS latest_run
       FROM job_sources s LEFT JOIN job_postings p ON p.source_id=s.id
       LEFT JOIN LATERAL (
@@ -99,7 +118,7 @@ export class JobsReader {
     return { data: result.rows.map((row) => ({
       id: row.id, provider: row.provider, region: row.region, site: row.site, mode: row.mode, purpose: row.purpose, employer: row.employer,
       health: row.health, lastSuccessfulRunAt: row.last_success_at?.toISOString() ?? null,
-      jobCount: row.job_count, remoteCount: row.remote_count, latestRun: row.latest_run,
+      jobCount: row.job_count, remoteCount: row.remote_count, notSeenCount: row.not_seen_count, latestRun: row.latest_run,
     })) };
   }
 
@@ -114,6 +133,9 @@ export class JobsReader {
       conditions.push(`(p.location ILIKE ${parameter} OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(p.normalized->'allLocations') loc(value) WHERE loc.value ILIKE ${parameter}))`);
     }
     if (query.observedSince) conditions.push(`p.last_seen_at >= ${add(query.observedSince)}::timestamptz`);
+    if (query.firstSeenSince) conditions.push(`p.first_seen_at >= ${add(query.firstSeenSince)}::timestamptz`);
+    if (query.changedSince) conditions.push(`(SELECT c.observed_at FROM job_snapshots c WHERE c.id=p.current_snapshot_id) >= ${add(query.changedSince)}::timestamptz`);
+    if (query.listing) conditions.push(query.listing === 'NOT_SEEN' ? notSeen : `NOT ${notSeen}`);
     if (query.workplace) conditions.push(`p.workplace=ANY(${add(query.workplace)}::text[])`);
     if (query.mode) conditions.push(`s.mode=${add(query.mode)}`);
     if (query.dataset) conditions.push(datasetCondition[query.dataset]);

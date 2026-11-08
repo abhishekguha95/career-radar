@@ -130,6 +130,11 @@ export const jobsQuerySchema = z.object({
   source: z.uuid().optional(),
   location: z.string().trim().min(1).max(200).optional(),
   observedSince: z.iso.datetime({ offset: true }).optional(),
+  // First collected by Career Radar since; content (current version) recorded since, which includes new postings.
+  firstSeenSince: z.iso.datetime({ offset: true }).optional(),
+  changedSince: z.iso.datetime({ offset: true }).optional(),
+  // CURRENT excludes postings absent from their source's latest complete, successful collection.
+  listing: z.enum(['CURRENT', 'NOT_SEEN']).optional(),
   // One value or a comma-separated set, e.g. REMOTE,UNKNOWN to keep postings whose source gives no workplace.
   workplace: z.string().max(40).transform((value, context) => {
     const parts = value.split(',');
@@ -177,13 +182,18 @@ const provenanceWireSchema = z.object({
   requestUrl: z.string(), observedAt: timestamp, mappingVersion: z.string(),
   mode: z.enum(['FIXTURE', 'LIVE']), page: z.number().int().nonnegative(),
 });
+// Derived from run history at read time; absence from one complete collection is a hint, never closure.
+const observationWireSchema = z.object({
+  state: z.enum(['SEEN_IN_LATEST_COMPLETE', 'NOT_SEEN_IN_LATEST_COMPLETE', 'NO_COMPLETE_COLLECTION']),
+  latestCompleteCollectionAt: timestamp.nullable(),
+});
 export const jobSummarySchema = z.object({
   id: z.uuid(), opportunityId: z.uuid(), externalId: z.string(), employer: z.string(), title: z.string(),
   location: z.string().nullable(), allLocations: z.array(z.string()), country: z.string().nullable(),
   workplace: workplaceSchema, workplaceRaw: z.string().nullable(),
   employmentType: z.enum(['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERNSHIP', 'TEMPORARY', 'UNKNOWN']), employmentTypeRaw: z.string().nullable(),
   canonicalUrl: safeWebUrl, applyUrl: safeWebUrl.nullable(), postedAt: timestamp.nullable(), sourceUpdatedAt: timestamp.nullable(),
-  firstSeenAt: timestamp, lastSeenAt: timestamp, externalStatus: z.enum(['PUBLISHED', 'UNKNOWN', 'CLOSED']),
+  firstSeenAt: timestamp, lastSeenAt: timestamp, contentChangedAt: timestamp, revision: z.number().int().positive(), observation: observationWireSchema, externalStatus: z.enum(['PUBLISHED', 'UNKNOWN', 'CLOSED']),
   source: sourceViewSchema, latestRun: latestRunSchema, eligibility: eligibilityWireSchema.nullable(),
   sponsorship: sponsorshipWireSchema.nullable(), market: marketWireSchema.nullable(),
 });
@@ -201,7 +211,7 @@ export const jobDetailSchema = jobSummarySchema.extend({
 });
 export const jobDetailResponseSchema = z.object({ data: jobDetailSchema });
 export const sourceStatusSchema = sourceViewSchema.safeExtend({
-  employer: z.string(), jobCount: z.number().int().nonnegative(), remoteCount: z.number().int().nonnegative(),
+  employer: z.string(), jobCount: z.number().int().nonnegative(), remoteCount: z.number().int().nonnegative(), notSeenCount: z.number().int().nonnegative(),
   latestRun: latestRunSchema.nullable(),
 });
 export const sourcesResponseSchema = z.object({ data: z.array(sourceStatusSchema) });
