@@ -29,7 +29,7 @@ Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5
 
 | # | Item | Why | Size | Status |
 |---|---|---|---|---|
-| 12 | Owner-reviewed labeled set (~40 real postings, growing): fit, stretch, blockers, market, sponsorship, workplace | Measures every classifier before ranking | M | |
+| 12 | Owner-reviewed labeled set (~40 real postings, growing): fit, stretch, blockers, market, sponsorship, workplace | Measures every classifier before ranking | M | In review: 40 postings on a private review page (see LABELING) |
 | 13 | Metrics: useful jobs in top ten, missed relevant roles, wrong eligibility signals, review time, follow-up completion | Shows whether extra sophistication earns its cost | S | |
 
 ## P3 — Profile-driven shortlisting
