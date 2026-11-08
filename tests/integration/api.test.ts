@@ -24,12 +24,18 @@ describe('read-only HTTP API backed by PostgreSQL', () => {
     expect((await request(app.getHttpServer()).get('/health').expect(200)).body).toEqual({ status: 'ok', service: 'career-radar', phase: 1 });
     expect((await request(app.getHttpServer()).get('/ready').expect(200)).body).toEqual({ status: 'ready', database: 'ok' });
     const query = db.pool.query.bind(db.pool);
+    // A missing later migration makes the API not ready, even though older tables exist.
+    const latest = (await db.pool.query<{ id: number; name: string; run_on: Date }>('SELECT id,name,run_on FROM pgmigrations ORDER BY id DESC LIMIT 1')).rows[0]!;
     try {
-      await db.pool.query(`ALTER TABLE job_postings RENAME COLUMN last_provenance TO hidden_provenance`);
+      await db.pool.query('DELETE FROM pgmigrations WHERE id=$1', [latest.id]);
       await request(app.getHttpServer()).get('/health').expect(200);
       const response = await request(app.getHttpServer()).get('/ready').expect(503);
       expect(response.body.error.code).toBe('DATABASE_NOT_READY');
       expect(response.headers['x-request-id']).toBe(response.body.error.requestId);
+    } finally { await query('INSERT INTO pgmigrations (id,name,run_on) VALUES ($1,$2,$3)', [latest.id, latest.name, latest.run_on]); }
+    await request(app.getHttpServer()).get('/ready').expect(200);
+    try {
+      await db.pool.query(`ALTER TABLE job_postings RENAME COLUMN last_provenance TO hidden_provenance`);
       const unavailable = await request(app.getHttpServer()).get('/jobs').expect(500);
       expect(unavailable.body.error.code).toBe('INTERNAL_ERROR');
       expect(JSON.stringify(unavailable.body)).not.toContain('hidden_provenance');
@@ -49,7 +55,7 @@ describe('read-only HTTP API backed by PostgreSQL', () => {
   });
 
   it.each([
-    ['title=Senior', 1], ['location=India', 1], ['workplace=REMOTE', 3], ['workplace=HYBRID', 0],
+    ['title=Senior', 1], ['location=India', 1], ['workplace=REMOTE', 3], ['workplace=HYBRID', 0], ['workplace=HYBRID,UNKNOWN', 0], ['workplace=UNKNOWN,REMOTE', 3],
     ['mode=LIVE', 0], ['observedSince=2026-10-21T00%3A00%3A00Z', 0], ['title=%25', 0], ["title=%27%20OR%201%3D1%20--", 0],
   ])('filters %s', async (query, total) => {
     expect((await request(app.getHttpServer()).get(`/jobs?${query}`).expect(200)).body.pagination.total).toBe(total);
@@ -60,7 +66,7 @@ describe('read-only HTTP API backed by PostgreSQL', () => {
     expect((await request(app.getHttpServer()).get(`/jobs?source=${randomUUID()}`).expect(200)).body.pagination.total).toBe(0);
   });
 
-  it.each(['limit=101', 'page=0', 'page=1&page=2', 'workplace=remote', 'source=lever', 'observedSince=yesterday', 'unexpected=value'])('rejects invalid query %s predictably', async (query) => {
+  it.each(['limit=101', 'page=0', 'page=1&page=2', 'workplace=remote', 'workplace=REMOTE,', 'workplace=REMOTE,ANYWHERE', 'source=lever', 'observedSince=yesterday', 'unexpected=value'])('rejects invalid query %s predictably', async (query) => {
     const response = await request(app.getHttpServer()).get(`/jobs?${query}`).expect(400);
     expect(response.body.error).toMatchObject({ code: 'INVALID_QUERY', message: 'Query parameters failed validation' });
     expect(response.body.error.requestId).toBe(response.headers['x-request-id']);

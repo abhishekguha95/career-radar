@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jobsHref, marketSignal, parseFilters, sourceBrowseHref, sourceLabel } from '../../apps/web/src/lib/presentation.js';
+import { jobsHref, marketSignal, parseFilters, sourceBrowseHref, sourceLabel, sponsorshipSignal } from '../../apps/web/src/lib/presentation.js';
 
 describe('dashboard URL state', () => {
   it('labels sources from their stored purpose rather than site names or collection mode', () => {
@@ -34,6 +34,22 @@ describe('dashboard URL state', () => {
     expect(marketSignal({ market: { ...market, markets: ['INDIA', 'EUROPE'] } }).label).toBe('India · UK & Europe');
     expect(marketSignal({ market: { ...market, markets: [] } }).label).toBe('Market unknown');
     expect(marketSignal({ market: null }).label).toBe('Market not assessed');
+  });
+  it.each([
+    ['OFFERED', [], 'Sponsorship offered', true],
+    ['NOT_OFFERED', [], 'No sponsorship / right to work required', true],
+    ['UNKNOWN', ['CONFLICTING_SPONSORSHIP_EVIDENCE'], 'Conflicting sponsorship statements', true],
+    ['UNKNOWN', ['DESTINATION_SCOPED_SPONSORSHIP'], 'Sponsorship for some locations only', true],
+    ['UNKNOWN', ['RELOCATION_WITHOUT_SPONSORSHIP_STATEMENT'], 'Relocation help, visa not stated', true],
+    ['UNKNOWN', ['NO_EXPLICIT_SPONSORSHIP_EVIDENCE'], 'Sponsorship not stated', false],
+  ] as const)('labels sponsorship %s %s distinctly', (result, reasonCodes, label, informative) => {
+    const sponsorship = { context: 'EUROPE_SPONSORSHIP' as const, result, reasonCodes: [...reasonCodes], evidence: [], classifierVersion: 'v', disclaimer: 'd' };
+    expect(sponsorshipSignal({ sponsorship })).toMatchObject({ label, informative });
+    expect(sponsorshipSignal({ sponsorship: null })).toMatchObject({ informative: false });
+  });
+  it('passes workplace sets in canonical order so the select keeps its value', () => {
+    expect(parseFilters({ workplace: 'UNKNOWN,REMOTE' })).toMatchObject({ query: { workplace: ['REMOTE', 'UNKNOWN'] }, filters: { workplace: 'REMOTE,UNKNOWN' } });
+    expect(() => parseFilters({ workplace: 'REMOTE,ANYWHERE' })).toThrow();
   });
   it('browses demonstration sources inside the demo dataset', () => {
     expect(sourceBrowseHref({ id: 'a', purpose: 'EMPLOYER' })).toBe('/?source=a');

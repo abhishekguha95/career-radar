@@ -9,11 +9,11 @@ Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5
 | # | Item | Why | Size | Status |
 |---|---|---|---|---|
 | 1 | Market classifier: an explicit country in a place constrains its cities ("London, Canada" → Canada only; "Dublin, California, United States" → US only) | Wrong market labels | S | Done: `location-market-v2` |
-| 2 | Sponsorship labels by reason: conflicting, destination-scoped and relocation-only distinct from "not stated" | Different follow-up actions | S | |
-| 3 | Show only informative signals on cards; India-remote is UNKNOWN for every real posting | Uniform badges carry no information | S | |
-| 4 | "Or unspecified" workplace filtering; later an evidence-backed workplace interpretation that keeps the source value | Remote currently hides all 806 Greenhouse postings | S, then M | |
-| 5 | Readiness checks that every migration is applied | Readiness passes with later migrations missing | S | |
-| 6 | Reconcile ROADMAP (Ashby and dataset separation still listed as pending) | Stale docs | S | |
+| 2 | Sponsorship labels by reason: conflicting, destination-scoped and relocation-only distinct from "not stated" | Different follow-up actions | S | Done |
+| 3 | Show only informative signals on cards; India-remote is UNKNOWN for every real posting | Uniform badges carry no information | S | Done (cards); per-track emphasis waits for track views (#14) |
+| 4 | "Or unspecified" workplace filtering; later an evidence-backed workplace interpretation that keeps the source value | Remote currently hides all 806 Greenhouse postings | S, then M | S done ("or unspecified" options); evidence-backed interpretation open |
+| 5 | Readiness checks that every migration is applied | Readiness passes with later migrations missing | S | Done |
+| 6 | Reconcile ROADMAP (Ashby and dataset separation still listed as pending) | Stale docs | S | Done |
 
 ## P1 — Freshness and dependable collection
 

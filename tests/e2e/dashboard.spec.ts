@@ -133,3 +133,27 @@ test('filters by location market and explains the matched locations', async ({ p
   await page.getByRole('combobox', { name: 'Market', exact: true }).selectOption('UNKNOWN');
   await expect(page.getByRole('heading', { name: '1 opportunity', exact: true })).toBeVisible();
 });
+
+test('shows only informative signals on cards and links the guide to sample data', async ({ page }) => {
+  await page.goto('/?dataset=demo');
+  const supported = page.getByRole('link', { name: 'View Senior Backend Engineer - Platform at Northstar Fictional Systems', exact: true });
+  await expect(supported).toContainText('India remote supported');
+  const unstated = page.getByRole('link', { name: 'View Senior Platform Engineer at Orbit Fictional Systems', exact: true });
+  await expect(unstated).toContainText('UK & Europe');
+  await expect(unstated).not.toContainText('Needs verification');
+  await expect(unstated).not.toContainText('Sponsorship not stated');
+  await page.goto('/guide');
+  await page.getByRole('link', { name: 'Browse sample postings', exact: true }).click();
+  await expect(page).toHaveURL(/dataset=demo/);
+  await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
+});
+
+test('can keep postings with unspecified workplace when filtering for remote roles', async ({ page }) => {
+  await page.goto('/?dataset=demo');
+  await page.getByRole('combobox', { name: 'Workplace', exact: true }).selectOption('REMOTE');
+  await expect(page.getByRole('heading', { name: '3 opportunities', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Workplace', exact: true }).selectOption('REMOTE,UNKNOWN');
+  await expect(page).toHaveURL(/workplace=REMOTE%2CUNKNOWN/);
+  await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Workplace', exact: true })).toHaveValue('REMOTE,UNKNOWN');
+});

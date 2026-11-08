@@ -114,7 +114,7 @@ export class JobsReader {
       conditions.push(`(p.location ILIKE ${parameter} OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(p.normalized->'allLocations') loc(value) WHERE loc.value ILIKE ${parameter}))`);
     }
     if (query.observedSince) conditions.push(`p.last_seen_at >= ${add(query.observedSince)}::timestamptz`);
-    if (query.workplace) conditions.push(`p.workplace=${add(query.workplace)}`);
+    if (query.workplace) conditions.push(`p.workplace=ANY(${add(query.workplace)}::text[])`);
     if (query.mode) conditions.push(`s.mode=${add(query.mode)}`);
     if (query.dataset) conditions.push(datasetCondition[query.dataset]);
     if (query.sponsorship) {

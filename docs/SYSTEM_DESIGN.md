@@ -65,7 +65,7 @@ The schema is implemented in [the initial migration](../packages/database/migrat
 | Endpoint | Responsibility |
 | --- | --- |
 | `GET /health` | Report that the API process is alive. |
-| `GET /ready` | Verify database access and required migration fields; return 503 if unavailable. |
+| `GET /ready` | Verify database access and that every shipped migration is applied; return 503 otherwise. |
 | `GET /jobs` | Return filtered, paginated summaries. |
 | `GET /sources` | Return whole-source counts, purpose, health, latest run and completeness, including configured sources with no runs; optional `dataset=REAL|DEMO`. |
 | `GET /jobs/:id` | Return description, source/run context, geography evidence, raw current provenance, and recent history metadata. |

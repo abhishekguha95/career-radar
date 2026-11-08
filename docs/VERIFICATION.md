@@ -218,6 +218,7 @@ Two existing tests used `ASHBY` as their unsupported-provider example and now us
 Items from [BACKLOG](BACKLOG.md) P0.
 
 - #1 `location-market-v2`: explicit country/state context constrains city matches per listed place. `npm test`: 203 passed (incl. 6 new context cases); market integration tests passed; lint and typecheck passed. Re-running the classifier over the 1,451 stored employer postings changed no market; `--reassess` added a v2 row per current snapshot.
+- #2–#6: sponsorship UNKNOWN labelled by reason (conflicting, location-scoped, relocation-only, not stated); cards show market always and India-remote/sponsorship only when informative; the Guide's sample-data link fixed (it used the retired `mode=FIXTURE` URL, which the dashboard rejects); `workplace` accepts comma-separated sets with "or unspecified" dashboard options; `/ready` requires every shipped migration; ROADMAP reconciled. `npm run build`, `npm run typecheck`, `npm run lint` passed; `npm test`: 210 passed; `npm run test:integration`: 70 passed (incl. readiness failing when the latest migration record is removed, and workplace sets). Live API on the dev database: `/ready` ready; real postings with `workplace=REMOTE` 84, with `REMOTE,UNKNOWN` 1,012. **Not yet run:** `npm run test:ui` (three new browser tests) — blocked because the owner's dev servers occupied the Next app directory; rerun when they are stopped.
 
 ## Limits of the evidence
 

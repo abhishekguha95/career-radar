@@ -55,12 +55,12 @@ $jobId = $jobs.data[0].id
 | Endpoint | Behavior |
 | --- | --- |
 | `GET /health` | Process liveness; works independently of database readiness. |
-| `GET /ready` | Checks database access and required migration fields; returns 503 when unavailable. |
+| `GET /ready` | Checks database access and that every migration shipped with the build is applied; returns 503 otherwise. |
 | `GET /jobs` | List summaries; strict filters and bounded pagination; no raw descriptions in list responses. |
 | `GET /sources` | Source-wide posting/remote counts, health, latest run state and completeness; includes sources with no runs. |
 | `GET /jobs/:id` | Full description, source/run metadata, geography evidence, latest fetch provenance, current raw source payload, and metadata for up to 20 preserved versions. |
 
-List filters: `title`, `source` (source UUID), `location` (primary or additional locations), `observedSince` (ISO timestamp with timezone), `workplace=REMOTE|HYBRID|ON_SITE|UNKNOWN`, `mode=FIXTURE|LIVE`, `sponsorship=OFFERED|INDICATED|NOT_OFFERED|UNKNOWN`, `market=INDIA|EUROPE|OTHER|UNKNOWN`, and `dataset=REAL|DEMO` (REAL = employer feeds; DEMO = samples and provider demos; omitted = all). `GET /sources` accepts the same `dataset`. Pagination: `page` defaults to 1, `limit` to 20 (maximum 100). Filters combine with AND; title/location are literal case-insensitive substrings. Unknown or malformed parameters return 400.
+List filters: `title`, `source` (source UUID), `location` (primary or additional locations), `observedSince` (ISO timestamp with timezone), `workplace=REMOTE|HYBRID|ON_SITE|UNKNOWN` (or a comma-separated set such as `REMOTE,UNKNOWN`), `mode=FIXTURE|LIVE`, `sponsorship=OFFERED|INDICATED|NOT_OFFERED|UNKNOWN`, `market=INDIA|EUROPE|OTHER|UNKNOWN`, and `dataset=REAL|DEMO` (REAL = employer feeds; DEMO = samples and provider demos; omitted = all). `GET /sources` accepts the same `dataset`. Pagination: `page` defaults to 1, `limit` to 20 (maximum 100). Filters combine with AND; title/location are literal case-insensitive substrings. Unknown or malformed parameters return 400.
 
 Examples: `/jobs?title=Backend&workplace=REMOTE&mode=FIXTURE`, `/jobs?location=India`, `/jobs?observedSince=2026-10-20T00%3A00%3A00Z`. Freshness means last observed, not newly posted. Lists return `{data, pagination}`; details return `{data}`; errors return `{error:{code,message,requestId,details?}}`. Each request receives an `X-Request-Id` header.
 
@@ -91,7 +91,7 @@ Use an independently verified employer board/site, not a guessed identifier. Lev
 
 Requests are GET-only with fixed provider hosts, 250 ms pacing, a 10-second timeout per attempt, an 8 MiB response limit, at most three attempts, and at most 100 Lever pages. Long Retry-After values stop collection instead of retrying early. A full Lever page at the page cap is incomplete. Greenhouse validates its jobs envelope against `meta.total` and duplicate posting IDs; a mismatch is explicitly incomplete, with accepted records preserved. Byte/record caps and malformed responses are errors, never successful empty feeds. No application submission endpoint is implemented.
 
-Greenhouse posting IDs are independent of internal job IDs. Supplied `first_published` and `updated_at` remain separate; missing dates stay unknown. Its adapter does not infer country, work model or employment type from title/location text, so those normalized attributes remain UNKNOWN/null. In particular, a `workplace=REMOTE` filter can exclude Greenhouse records whose descriptions discuss remote work. Review the preserved text and narrow geography evidence separately.
+Greenhouse posting IDs are independent of internal job IDs. Supplied `first_published` and `updated_at` remain separate; missing dates stay unknown. Its adapter does not infer country, work model or employment type from title/location text, so those normalized attributes remain UNKNOWN/null. In particular, a `workplace=REMOTE` filter excludes every Greenhouse record; use `workplace=REMOTE,UNKNOWN` ("Remote or unspecified" in the dashboard) to keep them. Review the preserved text and narrow geography evidence separately.
 
 Ashby job IDs identify postings. Its `publishedAt` is the latest publication, so it is stored as the source-updated time and the original posting date stays unknown. Ashby-supplied workplace (`OnSite`/`Hybrid`/`Remote`) and employment type are mapped; country stays null because Ashby supplies country names, and the structured address and any published compensation remain in the raw snapshot. Unlisted (direct-link-only) jobs are skipped.
 

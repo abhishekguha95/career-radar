@@ -26,7 +26,7 @@ export function parseFilters(params: PageParams, now = new Date()) {
   const query = jobsQuerySchema.parse(input);
   const selectedId = value('job');
   if (selectedId && !z.uuid().safeParse(selectedId).success) throw new Error('Invalid posting selection');
-  const filters: Filters = { title: query.title ?? '', location: query.location ?? '', workplace: query.workplace ?? '', dataset, market: query.market ?? '', sponsorship: query.sponsorship ?? '', source: query.source ?? '', freshness, page: query.page, limit: query.limit };
+  const filters: Filters = { title: query.title ?? '', location: query.location ?? '', workplace: query.workplace?.join(',') ?? '', dataset, market: query.market ?? '', sponsorship: query.sponsorship ?? '', source: query.source ?? '', freshness, page: query.page, limit: query.limit };
   const sourcesQuery: SourcesQuery = datasetQuery ? { dataset: datasetQuery } : {};
   return { query, filters, selectedId, sourcesQuery };
 }
@@ -76,14 +76,24 @@ export function marketSignal(job: Pick<JobSummary, 'market'>) {
   if (!job.market.markets.length) return { label: 'Market unknown', tone: 'neutral' };
   return { label: job.market.markets.map((market) => marketOptions[market]).join(' · '), tone: 'neutral' };
 }
+// UNKNOWN covers different situations; unclear wording asks for a different follow-up than silence.
+const unclearSponsorship: Record<string, { label: string; tone: string }> = {
+  CONFLICTING_SPONSORSHIP_EVIDENCE: { label: 'Conflicting sponsorship statements', tone: 'caution' },
+  DESTINATION_SCOPED_SPONSORSHIP: { label: 'Sponsorship for some locations only', tone: 'caution' },
+  RELOCATION_WITHOUT_SPONSORSHIP_STATEMENT: { label: 'Relocation help, visa not stated', tone: 'neutral' },
+};
 export function sponsorshipSignal(job: Pick<JobSummary, 'sponsorship'>) {
-  if (!job.sponsorship) return { label: 'Sponsorship not assessed', tone: 'neutral' };
-  return {
+  if (!job.sponsorship) return { label: 'Sponsorship not assessed', tone: 'neutral', informative: false };
+  if (job.sponsorship.result === 'UNKNOWN') {
+    const unclear = job.sponsorship.reasonCodes.map((code) => unclearSponsorship[code]).find(Boolean);
+    return unclear ? { ...unclear, informative: true } : { label: 'Sponsorship not stated', tone: 'neutral', informative: false };
+  }
+  const stated = {
     OFFERED: { label: 'Sponsorship offered', tone: 'positive' },
     INDICATED: { label: 'Visa support indicated', tone: 'caution' },
     NOT_OFFERED: { label: 'No sponsorship / right to work required', tone: 'negative' },
-    UNKNOWN: { label: 'Sponsorship not stated', tone: 'neutral' },
   }[job.sponsorship.result];
+  return { ...stated, informative: true };
 }
 export function sourceHealth(source: SourceStatus) {
   if (!source.latestRun) return { label: 'Not run yet', tone: 'neutral' };

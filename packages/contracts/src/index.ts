@@ -130,7 +130,12 @@ export const jobsQuerySchema = z.object({
   source: z.uuid().optional(),
   location: z.string().trim().min(1).max(200).optional(),
   observedSince: z.iso.datetime({ offset: true }).optional(),
-  workplace: workplaceSchema.optional(),
+  // One value or a comma-separated set, e.g. REMOTE,UNKNOWN to keep postings whose source gives no workplace.
+  workplace: z.string().max(40).transform((value, context) => {
+    const parts = value.split(',');
+    if (!parts.every((part) => workplaceSchema.safeParse(part).success)) { context.addIssue({ code: 'custom', message: 'Unknown workplace' }); return z.NEVER; }
+    return workplaceSchema.options.filter((option) => parts.includes(option));
+  }).optional(),
   mode: z.enum(['FIXTURE', 'LIVE']).optional(),
   dataset: datasetSchema.optional(),
   sponsorship: z.enum(['OFFERED', 'INDICATED', 'NOT_OFFERED', 'UNKNOWN']).optional(),

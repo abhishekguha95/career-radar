@@ -4,7 +4,7 @@ import { BadRequestException, Catch, ConsoleLogger, Controller, Get, HttpExcepti
 import type { ArgumentsHost, DynamicModule, ExceptionFilter } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { jobsQuerySchema, sourcesQuerySchema } from '@career-radar/contracts';
-import { JobsReader } from '@career-radar/database';
+import { JobsReader, pendingMigrations } from '@career-radar/database';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 
@@ -82,12 +82,8 @@ class HealthController {
   @Get('ready')
   async ready() {
     try {
-      const result = await this.pool.query<{ ready: boolean }>(`SELECT
-        to_regclass('eligibility_assessments') IS NOT NULL AND EXISTS (
-          SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema()
-          AND table_name='job_postings' AND column_name='last_provenance'
-        ) AS ready`);
-      if (result.rows[0]?.ready) return { status: 'ready', database: 'ok' };
+      // Ready only when every migration shipped with this build has been applied.
+      if (!(await pendingMigrations(this.pool)).length) return { status: 'ready', database: 'ok' };
     } catch { /* A stable public error envelope must not expose connection details. */ }
     throw new ServiceUnavailableException({ code: 'DATABASE_NOT_READY', message: 'Database unavailable or migrations missing' });
   }
