@@ -218,7 +218,7 @@ Two existing tests used `ASHBY` as their unsupported-provider example and now us
 Items from [BACKLOG](BACKLOG.md) P0.
 
 - #1 `location-market-v2`: explicit country/state context constrains city matches per listed place. `npm test`: 203 passed (incl. 6 new context cases); market integration tests passed; lint and typecheck passed. Re-running the classifier over the 1,451 stored employer postings changed no market; `--reassess` added a v2 row per current snapshot.
-- #2–#6: sponsorship UNKNOWN labelled by reason (conflicting, location-scoped, relocation-only, not stated); cards show market always and India-remote/sponsorship only when informative; the Guide's sample-data link fixed (it used the retired `mode=FIXTURE` URL, which the dashboard rejects); `workplace` accepts comma-separated sets with "or unspecified" dashboard options; `/ready` requires every shipped migration; ROADMAP reconciled. `npm run build`, `npm run typecheck`, `npm run lint` passed; `npm test`: 210 passed; `npm run test:integration`: 70 passed (incl. readiness failing when the latest migration record is removed, and workplace sets). Live API on the dev database: `/ready` ready; real postings with `workplace=REMOTE` 84, with `REMOTE,UNKNOWN` 1,012. **Not yet run:** `npm run test:ui` (three new browser tests) — blocked because the owner's dev servers occupied the Next app directory; rerun when they are stopped.
+- #2–#6: sponsorship UNKNOWN labelled by reason (conflicting, location-scoped, relocation-only, not stated); cards show market always and India-remote/sponsorship only when informative; the Guide's sample-data link fixed (it used the retired `mode=FIXTURE` URL, which the dashboard rejects); `workplace` accepts comma-separated sets with "or unspecified" dashboard options; `/ready` requires every shipped migration; ROADMAP reconciled. `npm run build`, `npm run typecheck`, `npm run lint` passed; `npm test`: 210 passed; `npm run test:integration`: 70 passed (incl. readiness failing when the latest migration record is removed, and workplace sets). Live API on the dev database: `/ready` ready; real postings with `workplace=REMOTE` 84, with `REMOTE,UNKNOWN` 1,012. `npm run test:ui`: run afterwards, see below.
 
 ## Backlog P1 #7–#8: observation state and change recency (D027)
 
@@ -226,7 +226,7 @@ Items from [BACKLOG](BACKLOG.md) P0.
 
 - `npm run build`, `npm run typecheck`, `npm run lint` passed. `npm test`: 214 passed. `npm run test:integration`: 76 passed, including complete runs marking absence without closing, a later partial run restoring what it saw but never establishing absence, sources without a complete run staying NO_COMPLETE_COLLECTION, listing filters and counts, and new/changed windows.
 - Live API on the dev database: 1,451 real postings; NOT_SEEN 134 (Grafana Labs 59, Wolt 59, Razorpay 16), CURRENT 1,317 — matching the independent review. First seen since 2026-11-01: 1,080 (UK/Europe feeds first collected 2026-11-07).
-- **Not yet run:** `npm run test:ui` (four new browser tests across P0/P1) — the owner's dev servers occupy the Next app directory.
+- `npm run test:ui`: run afterwards, see below.
 
 ## Backlog P1 #9–#11: daily collection, backups and scheduling (D028)
 
@@ -235,7 +235,8 @@ Items from [BACKLOG](BACKLOG.md) P0.
 - `npm run test:integration`: collect-all tests (fictional pages replayed as live, no network) cover skipping provider demos, continuing past a failed source, and a FEED_SHRANK warning without closing postings.
 - `node scripts/backup-db.mjs --verify`: 5.8 MB dump; restored into a scratch database with 1,464 postings; scratch database removed.
 - `node scripts/daily.mjs` (real, GET-only): exit 0 in under 2 minutes; backup written; all 20 employer feeds SUCCEEDED; Wolt 1 updated, others unchanged; reassessment added 0; no warnings.
-- Not run: registering the scheduled task (left to the owner, as it changes the machine), and `npm run test:ui`.
+- Not run: registering the scheduled task (left to the owner, as it changes the machine).
+- `npm run test:ui` after the owner stopped the dev servers: **22 desktop/mobile browser tests passed** (1.6 min), covering P0 and P1 additions: informative-only card badges and the Guide sample link, "Remote or unspecified" workplace, market filter with v2, and not-seen postings marked but not hidden, with listing filter counts. The mobile screenshot shows no horizontal overflow.
 
 ## Limits of the evidence
 
