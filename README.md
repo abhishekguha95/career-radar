@@ -103,7 +103,14 @@ A third independent signal, the **location market** (`location-market-v2`), reco
 
 Open **Sources**, choose the employer, and use **Browse postings** for an exact-source view. LIVE means network collection, not a guarantee of vacancy authenticity or eligibility; purpose, not mode, separates real employer data from demonstrations. Fixture sources are always sample data. New live sources default to employer feeds; mark a provider demonstration explicitly with `--purpose provider-demo`. An existing source is never silently reclassified: a conflicting `--purpose` fails with `SOURCE_PURPOSE_MISMATCH`, and omitting it keeps the stored purpose. Optional provider demonstration: `npm run ingest -- --site leverdemo --employer "Lever Demo" --max-pages 1 --page-size 10 --purpose provider-demo` intentionally reports PARTIAL when its page is full.
 
-The fictional [Greenhouse fixture](fixtures/greenhouse/baseline.json) is available with `npm run ingest -- --fixture fixtures/greenhouse/baseline.json`; it is not needed to collect real employer data. Daily cadence is recorded in the roadmap; a scheduler, profile matching, ranking and briefing-history suppression are not yet implemented.
+The fictional [Greenhouse fixture](fixtures/greenhouse/baseline.json) is available with `npm run ingest -- --fixture fixtures/greenhouse/baseline.json`; it is not needed to collect real employer data. Profile matching, ranking and the daily briefing are not yet implemented.
+
+### Daily collection, backups and scheduling
+
+- `npm run collect:all` collects every stored live employer source one after another (provider demos and samples are skipped), then reassesses. It prints one JSON summary and exits 2 when any feed failed, was partial, or sharply shrank (a successful feed returning under half its previous successful size, from at least 10). One failing feed never stops the others; nothing is closed.
+- `npm run db:backup` writes a custom-format dump to `.local/backups` (Git-ignored) and keeps the newest 14; add `-- --verify` to restore it into a scratch database and count postings. Backups stay on the same disk; copy them elsewhere for protection against disk loss. To restore (replaces current data; stop the backend first): `docker compose exec -T postgres pg_restore -U career_radar -d career_radar --clean --if-exists < .local/backups/<file>.dump`.
+- `npm run daily` starts the database, backs it up, then runs the collection; it logs to `.local/logs/daily-<date>.log` and uses the already built `apps/ingest/dist`, so run `npm run build` after code changes.
+- `powershell -ExecutionPolicy Bypass -File scripts/register-daily-task.ps1` registers a per-user Windows scheduled task (`CareerRadarDaily`) running the daily script at 07:00 local time; missed runs start when the PC is next available. It needs the PC on, you signed in, and Docker Desktop able to start. Remove it with `Unregister-ScheduledTask -TaskName CareerRadarDaily -Confirm:$false`.
 
 ## Checks
 
@@ -124,9 +131,9 @@ TEST_DATABASE_URL must name a dedicated database ending in `_test`. Tests create
 
 A validated private search configuration can be kept in `.local/search-profile.json` (ignored by Git). Run `npm run profile:validate`; see [profile layout and flow](docs/SEARCH_PROFILE.md) and the [fictional example](fixtures/profiles/example.json). It shares candidate/skills/roles across both tracks and keeps location/employment requirements separate. Schema version 2 adds languages, UK/Ireland and other relocation countries, sponsorship-evidence dimensions and flexible relocation pay guides. It currently records preferences only; ingestion, dashboard reads, ranking and scheduling do not consume it.
 
-- No ranking, profile-driven matching/UI, embeddings, LLMs, resume generation, email, applications, deployment, daily scheduler, or ATS connectors beyond Lever, Greenhouse and Ashby.
+- No ranking, profile-driven matching/UI, embeddings, LLMs, resume generation, email, applications, deployment, hosted scheduler, or ATS connectors beyond Lever, Greenhouse and Ashby. Scheduling is a local Windows task you register yourself.
 - Geography rules recognize a small whitelist of explicit statements. Most real descriptions can remain UNKNOWN; no real-job precision/recall benchmark is claimed.
-- No fuzzy cross-source merging or automatic closure. A posting last observed as PUBLISHED can become stale; inspect lastSeenAt and source/run health.
+- No fuzzy cross-source merging or automatic closure. A posting absent from its source's latest complete collection is marked "Not seen in latest collection" but stays PUBLISHED.
 - Offset pagination is internally consistent per response; separate pages can shift during ingestion.
 - Abrupt termination can leave a RUNNING run until the next run for that source marks it ABORTED. Unfinalized counters can underreport committed records.
 - History is append-only through the repository, with no claim of protection from local database administrators. The detail endpoint caps history metadata at 20 versions; older versions remain in PostgreSQL.

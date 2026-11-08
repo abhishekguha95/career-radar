@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { sourceConfigSchema } from '@career-radar/contracts';
 import { assessAll, AshbyAdapter, FixtureAdapter, GreenhouseAdapter, ingest, LeverAdapter, readFixture } from '@career-radar/core';
 import { createPool, JobRepository, loadEnvironment } from '@career-radar/database';
+import { collectAll } from './collect-all.js';
 
 const help = `Career Radar ingestion (GET-only; no application submission)
   pnpm ingest --fixture fixtures/lever/baseline.json
@@ -13,6 +14,7 @@ const help = `Career Radar ingestion (GET-only; no application submission)
   Provider defaults to lever; greenhouse and ashby use only region global.
   Live sources default to --purpose employer; mark provider demos with --purpose provider-demo.
   pnpm ingest --reassess   (offline: adds new signal contexts/versions to stored current postings)
+  pnpm ingest --all        (collects every live employer source, then reassesses; one JSON summary line)
   Optional bounds: --max-pages 1..100; --page-size 1..100 (Lever live only)
   Exit codes: 0 succeeded; 2 partial; 1 failed/input error; 130 interrupted.`;
 
@@ -25,10 +27,21 @@ let pool: ReturnType<typeof createPool> | undefined;
 try {
   const { values } = parseArgs({ options: {
     fixture: { type: 'string' }, site: { type: 'string' }, employer: { type: 'string' }, provider: { type: 'string' },
-    region: { type: 'string' }, purpose: { type: 'string' }, reassess: { type: 'boolean' }, 'max-pages': { type: 'string' }, 'page-size': { type: 'string' }, help: { type: 'boolean' },
+    region: { type: 'string' }, purpose: { type: 'string' }, reassess: { type: 'boolean' }, all: { type: 'boolean' }, 'max-pages': { type: 'string' }, 'page-size': { type: 'string' }, help: { type: 'boolean' },
   }, strict: true, allowPositionals: false });
   if (values.help) console.log(help);
-  else if (values.reassess) {
+  else if (values.all) {
+    if (Object.keys(values).length !== 1) throw new Error('INVALID_INPUT');
+    pool = createPool();
+    const store = new JobRepository(pool);
+    const adapterFor = (source: { provider: string }) => source.provider === 'GREENHOUSE' ? new GreenhouseAdapter({ signal: controller.signal })
+      : source.provider === 'ASHBY' ? new AshbyAdapter({ signal: controller.signal }) : new LeverAdapter({ signal: controller.signal });
+    const sources = await collectAll(store, adapterFor, controller.signal);
+    const reassessment = controller.signal.aborted ? null : await store.reassessCurrent(assessAll);
+    const warnings = sources.flatMap((outcome) => outcome.warnings.map((warning) => `${outcome.employer}: ${warning}`));
+    console.log(JSON.stringify({ event: 'collection_complete', finishedAt: new Date().toISOString(), sources, reassessment, warnings }));
+    process.exitCode = controller.signal.aborted ? 130 : warnings.length ? 2 : 0;
+  } else if (values.reassess) {
     if (Object.keys(values).length !== 1) throw new Error('INVALID_INPUT');
     pool = createPool();
     const result = await new JobRepository(pool).reassessCurrent(assessAll);

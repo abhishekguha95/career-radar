@@ -50,6 +50,20 @@ export class JobRepository {
     return row.id;
   }
 
+  // Live sources to collect on a schedule, from their stored, validated configuration.
+  async liveSources(purpose: LiveSourcePurpose = 'EMPLOYER'): Promise<{ id: string; source: SourceConfig }[]> {
+    const result = await this.pool.query<{ id: string; configuration: unknown }>(`SELECT id,configuration FROM job_sources
+      WHERE mode='LIVE' AND purpose=$1 ORDER BY employer,id`, [purpose]);
+    return result.rows.map((row) => ({ id: row.id, source: sourceConfigSchema.parse(row.configuration) }));
+  }
+
+  // Records fetched by the source's previous successful run, for detecting a sharply shrunken feed.
+  async previousSuccessfulFetched(sourceId: string, excludeRunId: string): Promise<number | null> {
+    const result = await this.pool.query<{ fetched: number }>(`SELECT (counters->>'fetched')::int AS fetched FROM ingestion_runs
+      WHERE source_id=$1 AND id<>$2 AND status='SUCCEEDED' ORDER BY started_at DESC,id DESC LIMIT 1`, [sourceId, excludeRunId]);
+    return result.rows[0]?.fetched ?? null;
+  }
+
   async acquireSource(sourceId: string): Promise<() => Promise<void>> {
     const client = await this.pool.connect();
     try {

@@ -228,6 +228,15 @@ Items from [BACKLOG](BACKLOG.md) P0.
 - Live API on the dev database: 1,451 real postings; NOT_SEEN 134 (Grafana Labs 59, Wolt 59, Razorpay 16), CURRENT 1,317 — matching the independent review. First seen since 2026-11-01: 1,080 (UK/Europe feeds first collected 2026-11-07).
 - **Not yet run:** `npm run test:ui` (four new browser tests across P0/P1) — the owner's dev servers occupy the Next app directory.
 
+## Backlog P1 #9–#11: daily collection, backups and scheduling (D028)
+
+2026-11-08. Adds `apps/ingest/src/collect-all.ts` (`ingest --all`), `scripts/backup-db.mjs`, `scripts/daily.mjs`, `scripts/register-daily-task.ps1` and npm aliases `collect:all`, `db:backup`, `daily`.
+
+- `npm run test:integration`: collect-all tests (fictional pages replayed as live, no network) cover skipping provider demos, continuing past a failed source, and a FEED_SHRANK warning without closing postings.
+- `node scripts/backup-db.mjs --verify`: 5.8 MB dump; restored into a scratch database with 1,464 postings; scratch database removed.
+- `node scripts/daily.mjs` (real, GET-only): exit 0 in under 2 minutes; backup written; all 20 employer feeds SUCCEEDED; Wolt 1 updated, others unchanged; reassessment added 0; no warnings.
+- Not run: registering the scheduled task (left to the owner, as it changes the machine), and `npm run test:ui`.
+
 ## Limits of the evidence
 
 2026-10-22 Phase 3A research: eight-employer coverage matrix added in EMPLOYER_COVERAGE.md, with unresolved integrations recorded rather than guessed. Bounded read-only GETs to the employer-linked Greenhouse feeds returned Grafana 143/143 records (2,239,464 bytes), Razorpay 26/26 (378,269 bytes), and Wolt 202/202 (2,394,562 bytes). No database import, raw posting artifact, new dependency or application change in this research increment. Diff whitespace checks passed; application checks were not rerun for these research documents. Scheduler/ranking behavior remains unimplemented.
