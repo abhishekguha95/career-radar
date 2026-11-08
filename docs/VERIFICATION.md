@@ -213,6 +213,12 @@ Two existing tests used `ASHBY` as their unsupported-provider example and now us
 - `npm run test:ui`: **16 desktop/mobile browser tests passed**, including the market filter and evidence section; no horizontal overflow on mobile.
 - `npm run db:migrate` applied the migration; `node apps/ingest/dist/main.js --reassess` covered 1,464 current snapshots and added 1,611 assessments (one market each, plus sponsorship for 147 earlier snapshots that lacked it). Stored employer postings now match the dry run above.
 
+## Backlog P0 fixes (2026-11-08)
+
+Items from [BACKLOG](BACKLOG.md) P0.
+
+- #1 `location-market-v2`: explicit country/state context constrains city matches per listed place. `npm test`: 203 passed (incl. 6 new context cases); market integration tests passed; lint and typecheck passed. Re-running the classifier over the 1,451 stored employer postings changed no market; `--reassess` added a v2 row per current snapshot.
+
 ## Limits of the evidence
 
 2026-10-22 Phase 3A research: eight-employer coverage matrix added in EMPLOYER_COVERAGE.md, with unresolved integrations recorded rather than guessed. Bounded read-only GETs to the employer-linked Greenhouse feeds returned Grafana 143/143 records (2,239,464 bytes), Razorpay 26/26 (378,269 bytes), and Wolt 202/202 (2,394,562 bytes). No database import, raw posting artifact, new dependency or application change in this research increment. Diff whitespace checks passed; application checks were not rerun for these research documents. Scheduler/ranking behavior remains unimplemented.

@@ -1,0 +1,86 @@
+# Backlog
+
+Compiled 2026-11-08 from an owner-requested whole-application review plus an independent detailed review. Ordered by priority. Sizes: S ≈ a day or less, M ≈ a few days, L longer. Significant items still need a DECISIONS entry before implementation.
+
+Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5; P6 coverage in parallel when convenient; P7 UI items land with the features they depend on.
+
+## P0 — Fix misleading output
+
+| # | Item | Why | Size | Status |
+|---|---|---|---|---|
+| 1 | Market classifier: an explicit country in a place constrains its cities ("London, Canada" → Canada only; "Dublin, California, United States" → US only) | Wrong market labels | S | Done: `location-market-v2` |
+| 2 | Sponsorship labels by reason: conflicting, destination-scoped and relocation-only distinct from "not stated" | Different follow-up actions | S | |
+| 3 | Show only informative signals on cards; India-remote is UNKNOWN for every real posting | Uniform badges carry no information | S | |
+| 4 | "Or unspecified" workplace filtering; later an evidence-backed workplace interpretation that keeps the source value | Remote currently hides all 806 Greenhouse postings | S, then M | |
+| 5 | Readiness checks that every migration is applied | Readiness passes with later migrations missing | S | |
+| 6 | Reconcile ROADMAP (Ashby and dataset separation still listed as pending) | Stale docs | S | |
+
+## P1 — Freshness and dependable collection
+
+| # | Item | Why | Size | Status |
+|---|---|---|---|---|
+| 7 | Observation state "Not seen in latest complete collection" with last-seen date; postings keep PUBLISHED and history | 134 postings look current but were absent from their feed's latest complete run | M | |
+| 8 | Distinguish new, materially changed and merely reobserved postings | A daily run must not make unchanged roles look new | S | |
+| 9 | Scheduled collection: Windows scheduled task at 07:00 IST running all feeds, then `--reassess` | No active scheduler; freshness depends on regular runs | S | |
+| 10 | Feed-health warnings: failed, partial, or sharply shrunken feeds | Board moves and breakages go unnoticed | S | |
+| 11 | Documented local backup and restore | Required before storing personal workflow notes; history cannot be refetched | S | |
+
+## P2 — Evaluation baseline
+
+| # | Item | Why | Size | Status |
+|---|---|---|---|---|
+| 12 | Owner-reviewed labeled set (~40 real postings, growing): fit, stretch, blockers, market, sponsorship, workplace | Measures every classifier before ranking | M | |
+| 13 | Metrics: useful jobs in top ten, missed relevant roles, wrong eligibility signals, review time, follow-up completion | Shows whether extra sophistication earns its cost | S | |
+
+## P3 — Profile-driven shortlisting
+
+| # | Item | Why | Size | Status |
+|---|---|---|---|---|
+| 14 | Track views: India & Global Remote and Europe Relocation, applying the private profile | The validated profile has no effect on results | M | |
+| 15 | Fit signals: role family, seniority, skills match, structured compensation (currency, period, location, missing explicit) | Prerequisites for ranking | M | |
+| 16 | Explainable deterministic prioritization replacing `last_seen_at` ordering: strong / promising-needs-verification / stretch with gaps / blocked with evidence; technical fit, career value and eligibility kept separate | First page currently reflects the last employer collected | L | |
+| 17 | Search: description/skills full-text (PostgreSQL), role synonyms, multiple countries/employers, exclusions, seniority and employment filters | Title search misses most relevant jobs | M | |
+
+## P4 — Review workflow
+
+| # | Item | Why | Size | Status |
+|---|---|---|---|---|
+| 18 | Save, dismiss with reason, needs-verification, undo; personal state separate from posting status | Every visit repeats work | M | |
+| 19 | Dismissal reasons inform matching | Reveals where matching fails | S | |
+| 20 | Manually recorded application events, interview stages, follow-up dates | Later | M | |
+
+## P5 — Morning briefing
+
+| # | Item | Why | Size | Status |
+|---|---|---|---|---|
+| 21 | Daily briefing: ≤10 roles per track with reasons, meaningful changes to reviewed jobs, open verification tasks, coverage failures; limits never discard collected jobs | The radar's purpose | M | |
+
+## P6 — Coverage
+
+| # | Item | Why | Size | Status |
+|---|---|---|---|---|
+| 22 | Target-employer list: support status, last successful check, gaps, relevant-role yield per track | Choose connectors by evidence | S–M | |
+| 23 | Further connectors (Workday, SmartRecruiters, Recruitee, Workable) and India employers, by yield | 70 India-located postings | L | |
+| 24 | Licence cross-check against UK sponsor and Netherlands IND registers | Employer-level sponsorship dimension | M | |
+| 25 | Cross-source duplicate suggestions; merging requires review and preserves identities and history | Repeated roles | M | |
+
+## P7 — Interface
+
+| # | Item | Size | Status |
+|---|---|---|---|
+| 26 | Selectable page size and compact list (6 per page = 242 pages) | S | |
+| 27 | New to review, Saved, Needs verification and Follow-ups views | M (after #18) | |
+| 28 | Cards show match reasons, blockers and disclosed compensation | S (after #15–16) | |
+| 29 | Wider reading view for long descriptions | S | |
+| 30 | Version diffs in History | M | |
+| 31 | Dedicated mobile detail view with an obvious return | S | |
+| 32 | Collection timestamps and coverage warnings beside Refresh | S | |
+
+## P8 — Engineering
+
+| # | Item | Size | Status |
+|---|---|---|---|
+| 33 | CI workflow for existing checks (file only; pushing needs authorization) | S | |
+| 34 | Split long single-line JSX into components | S | |
+| 35 | Move place names and sponsorship phrases into reviewed data files | S | |
+| 36 | Frontend picks up `contracts` changes without restart | S | |

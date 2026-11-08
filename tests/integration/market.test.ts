@@ -53,7 +53,7 @@ describe('location market assessments', () => {
     expect(await titles('&market=UNKNOWN')).toEqual(['unknown']);
     expect(await titles('&market=INDIA&dataset=DEMO')).toEqual(['both', 'india']);
     const both = (await list('&market=INDIA')).data.find((job) => job.externalId === 'both')!;
-    expect(both.market).toMatchObject({ context: 'LOCATION_MARKET', markets: ['INDIA', 'EUROPE'], countries: ['GB', 'IN'], classifierVersion: 'location-market-v1' });
+    expect(both.market).toMatchObject({ context: 'LOCATION_MARKET', markets: ['INDIA', 'EUROPE'], countries: ['GB', 'IN'], classifierVersion: 'location-market-v2' });
     expect(both.market?.evidence).toContainEqual({ field: 'allLocations', text: 'Pune', country: 'IN', market: 'INDIA' });
     expect((await request(app.getHttpServer()).get('/jobs?market=ABROAD').expect(400)).body.error.code).toBe('INVALID_QUERY');
   });

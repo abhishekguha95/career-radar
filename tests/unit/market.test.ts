@@ -23,7 +23,7 @@ describe('location market signal', () => {
     ['Berlin, Germany; India, Bengaluru; United Kingdom', ['INDIA', 'EUROPE'], ['DE', 'GB', 'IN']],
     ['Athens, Greece; Tel Aviv, Israel', ['EUROPE', 'OTHER'], ['GR', 'IL']],
   ])('places %s', (location, markets, countries) => {
-    expect(assess(location)).toMatchObject({ context: 'LOCATION_MARKET', markets, countries, reasonCodes: ['LOCATION_TEXT'], classifierVersion: 'location-market-v1' });
+    expect(assess(location)).toMatchObject({ context: 'LOCATION_MARKET', markets, countries, reasonCodes: ['LOCATION_TEXT'], classifierVersion: 'location-market-v2' });
   });
 
   it('records one evidence item per field and country with the matched text', () => {
@@ -36,6 +36,21 @@ describe('location market signal', () => {
     expect(assess('Cagliari (CA)')).toMatchObject({ markets: ['EUROPE'], countries: ['IT'] });
     expect(assess('Springfield (IN)')).toMatchObject({ markets: [], reasonCodes: ['UNRECOGNIZED_LOCATION'] });
     expect(assess('Arlington, TX')).toMatchObject({ markets: [], countries: [] });
+  });
+
+  it.each([
+    ['London, Canada', ['OTHER'], ['CA']],
+    ['London, Ontario', ['OTHER'], ['CA']],
+    ['Dublin, California, United States', ['OTHER'], ['US']],
+    ['Dublin, California', ['OTHER'], ['US']],
+    ['Paris, Texas', ['OTHER'], ['US']],
+  ])('lets an explicit country or state decide which city is meant: %s', (location, markets, countries) => {
+    expect(assess(location)).toMatchObject({ markets, countries, reasonCodes: ['CITY_CONSTRAINED_BY_COUNTRY', 'LOCATION_TEXT'] });
+  });
+
+  it('applies country context per listed place, not across the whole string', () => {
+    expect(assess('Dublin, Ireland; Toronto, Canada')).toMatchObject({ markets: ['EUROPE', 'OTHER'], countries: ['CA', 'IE'], reasonCodes: ['LOCATION_TEXT'] });
+    expect(assess('Berlin, Vienna, Barcelona')).toMatchObject({ markets: ['EUROPE'], countries: ['AT', 'DE', 'ES'] });
   });
 
   it.each([['Remote'], ['Worldwide'], ['Anywhere (APAC)']])('keeps %s unknown', (location) => {

@@ -1,6 +1,6 @@
 import type { Market, MarketEvidence, MarketSignal, NormalizedRecord } from '@career-radar/contracts';
 
-export const LOCATION_MARKET_CLASSIFIER_VERSION = 'location-market-v1';
+export const LOCATION_MARKET_CLASSIFIER_VERSION = 'location-market-v2';
 const DISCLAIMER = 'Derived from source location fields only. A market is where the source places the role, not where you may legally work or be hired from.';
 
 // UK & Europe: EU, EEA, Switzerland, the UK and other states wholly in Europe. Transcontinental or
@@ -52,6 +52,12 @@ const cities: Record<string, string> = {
   irvine: 'US', charlotte: 'US', baltimore: 'US',
   almaty: 'KZ', astana: 'KZ', 'nur-sultan': 'KZ', tbilisi: 'GE', batumi: 'GE', baku: 'AZ', istanbul: 'TR',
 };
+// States and provinces act as country context ("Dublin, California" is not Ireland). Georgia is omitted: it is also a country.
+const subdivisions: Record<string, string> = {
+  california: 'US', texas: 'US', illinois: 'US', massachusetts: 'US', colorado: 'US', 'north carolina': 'US', 'new jersey': 'US', florida: 'US',
+  oregon: 'US', pennsylvania: 'US', virginia: 'US', ohio: 'US', michigan: 'US', minnesota: 'US', arizona: 'US', utah: 'US',
+  ontario: 'CA', quebec: 'CA', 'british columbia': 'CA', alberta: 'CA', 'new south wales': 'AU',
+};
 // A trailing parenthesized ISO code, as in "Coventry (GB)". CA and IN are excluded: they are also province/state codes.
 const parenthesizedCodes = new Set(['GB', 'UK', 'DE', 'FR', 'IT', 'ES', 'PT', 'NL', 'IE', 'SE', 'DK', 'NO', 'FI', 'PL', 'CZ', 'AT', 'CH', 'BE', 'JP', 'US', 'SG', 'AU']);
 // Matched after noise words such as "remote" are removed.
@@ -61,19 +67,24 @@ const noise = /\b(?:remote|hybrid|office|local|home-based|based|nationwide|onsit
 function key(value: string): string {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(noise, ' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g, '').replace(/\s+/g, ' ').trim();
 }
-function lookup(segment: string): { country: string | null; europeOnly: boolean } | null {
+// COUNTRY: a country name, code or subdivision (explicit context); CITY: a city name; REGION: Europe as a whole.
+interface Match { kind: 'COUNTRY' | 'CITY' | 'REGION'; country: string | null }
+function lookup(segment: string): Match | null {
   const code = /\(([A-Z]{2})\)\s*$/.exec(segment)?.[1];
-  if (code && parenthesizedCodes.has(code)) return { country: code === 'UK' ? 'GB' : code, europeOnly: false };
+  if (code && parenthesizedCodes.has(code)) return { kind: 'COUNTRY', country: code === 'UK' ? 'GB' : code };
   const name = key(segment.replace(/\([^)]*\)/g, ' '));
   if (!name) return null;
-  const country = countryNames[name] ?? cities[name];
-  if (country) return { country, europeOnly: false };
-  return europeRegion.has(name) ? { country: null, europeOnly: true } : null;
+  const country = countryNames[name] ?? subdivisions[name];
+  if (country) return { kind: 'COUNTRY', country };
+  if (cities[name]) return { kind: 'CITY', country: cities[name] };
+  return europeRegion.has(name) ? { kind: 'REGION', country: null } : null;
 }
 
-// Split one place string into candidate names: "Cardiff, London or Remote (UK)" -> Cardiff, London, Remote (UK), UK.
+// One place string may list several places: "Berlin, Germany; London, United Kingdom".
+const subPlaces = (place: string): string[] => place.split(/[;|]/).map((part) => part.trim()).filter(Boolean);
+// Split one place into candidate names: "Cardiff, London or Remote (UK)" -> Cardiff, London, Remote (UK), UK.
 function segments(place: string): string[] {
-  const parts = place.split(/[;,|/]|\s+or\s+|\s+[-–—]\s+/i).map((part) => part.trim()).filter(Boolean);
+  const parts = place.split(/[,/]|\s+or\s+|\s+[-–—]\s+/i).map((part) => part.trim()).filter(Boolean);
   const inner = [...place.matchAll(/\(([^)]{1,60})\)/g)].map((match) => match[1]!.trim());
   return [...parts, ...inner];
 }
@@ -105,20 +116,25 @@ export function assessLocationMarket(record: NormalizedRecord): MarketSignal {
   for (const name of addressCountries(record)) {
     const match = lookup(name);
     if (match?.country) { note('addressCountry', name, match.country, marketOf(match.country)); reasons.add('SOURCE_ADDRESS_COUNTRY'); }
-    else if (match?.europeOnly) { note('addressCountry', name, null, 'EUROPE'); regionOnly = true; }
+    else if (match?.kind === 'REGION') { note('addressCountry', name, null, 'EUROPE'); regionOnly = true; }
   }
   const places = [...new Set([record.job.location, ...record.job.allLocations].filter((value): value is string => Boolean(value?.trim())))].slice(0, 100);
   for (const place of places) {
     const field = place === record.job.location ? 'location' : 'allLocations';
-    let recognized = false;
-    for (const segment of segments(place)) {
-      const match = lookup(segment);
-      if (!match) continue;
-      recognized = true;
-      if (match.country) { note(field, segment, match.country, marketOf(match.country)); reasons.add('LOCATION_TEXT'); }
-      else { note(field, segment, null, 'EUROPE'); regionOnly = true; }
+    for (const subPlace of subPlaces(place)) {
+      const matches = segments(subPlace).map((segment) => ({ segment, match: lookup(segment) }));
+      // An explicit country in the same place decides which city is meant ("London, Canada" is not the UK).
+      const explicit = new Set(matches.filter(({ match }) => match?.kind === 'COUNTRY').map(({ match }) => match!.country));
+      let recognized = false;
+      for (const { segment, match } of matches) {
+        if (!match) continue;
+        recognized = true;
+        if (match.kind === 'CITY' && explicit.size && !explicit.has(match.country)) { reasons.add('CITY_CONSTRAINED_BY_COUNTRY'); continue; }
+        if (match.country) { note(field, segment, match.country, marketOf(match.country)); reasons.add('LOCATION_TEXT'); }
+        else { note(field, segment, null, 'EUROPE'); regionOnly = true; }
+      }
+      if (!recognized) reasons.add('UNRECOGNIZED_LOCATION');
     }
-    if (!recognized) reasons.add('UNRECOGNIZED_LOCATION');
   }
   const countries = [...new Set(evidence.map((item) => item.country).filter((value): value is string => value !== null))].sort();
   const markets = (['INDIA', 'EUROPE', 'OTHER'] as const).filter((market) => evidence.some((item) => item.market === market));

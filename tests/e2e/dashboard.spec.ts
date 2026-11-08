@@ -129,7 +129,7 @@ test('filters by location market and explains the matched locations', async ({ p
   await expect(panel).toContainText('Location market');
   await expect(panel).toContainText('“Stockholm”');
   await expect(panel).toContainText('UK & Europe (SE)');
-  await expect(panel).toContainText('location-market-v1');
+  await expect(panel).toContainText('location-market-v2');
   await page.getByRole('combobox', { name: 'Market', exact: true }).selectOption('UNKNOWN');
   await expect(page.getByRole('heading', { name: '1 opportunity', exact: true })).toBeVisible();
 });
