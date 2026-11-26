@@ -6,7 +6,7 @@ Last updated: 2026-11-27 (last code change: 2026-11-08, `6815bdf`)
 
 ## Next action
 
-1. **Review Claude's batch 2 drafts** (postings 13–22, dashed) on the private review page, then ask for the next batch. Progress: 12 done (10 of them confirmed Claude drafts, 8 accepted unchanged), 10 drafts to review, 18 untouched (BACKLOG #12, see [LABELING](LABELING.md)). This blocks metrics (#13) and all ranking work (P3).
+1. **Review Claude's batch 3 drafts** (postings 23–32, dashed) on the private review page, then ask for the last batch (33–40). Progress: 22 done (20 of them confirmed Claude drafts, 18 accepted unchanged), 10 drafts to review, 8 untouched (BACKLOG #12, see [LABELING](LABELING.md)). This blocks metrics (#13) and all ranking work (P3).
 2. **Register the daily task** (BACKLOG #9). It was never registered, so collection had not run between 2026-11-08 and 2026-11-26. Run `powershell -ExecutionPolicy Bypass -File scripts/register-daily-task.ps1` from the repo.
 
 ## Where things stand
@@ -19,6 +19,7 @@ Last updated: 2026-11-27 (last code change: 2026-11-08, `6815bdf`)
 ## Noticed, not yet acted on
 
 - Employers repost the same role under a new external ID; Monzo did this with both backend roles on 2026-11-25. Exact identity treats each repost as a new posting. This is input for cross-source duplicate suggestions (BACKLOG #25).
+- An employer can reuse a posting ID for a different job. GoCardless turned "Site Reliability Engineer II" into "Senior Site Reliability Engineer (Database Focus)" under the same ID: new title, scope and pay range. Exact identity stores it as revision 2 of the same posting. Labels and "changed" signals tied to the old revision can then describe a job that no longer exists. A title change is a cheap signal worth surfacing.
 - 503 of the 905 previously known postings fetched on 2026-11-26 counted as "changed" after 18 days. In sampled cases the change was only formatting (Zopa), company boilerplate (N26, Tide) or invisible in the description text (Wolt, Intercom). The "materially changed" signal (D027, #8) may need to ignore formatting-only and boilerplate edits.
 - Detector misses found while labelling, now recorded as corrections in labels: India-remote ignores an "India (Remote)" location field and US/Canada residence wording. Sponsorship read a work-from-abroad right-to-work clause as "no sponsorship" (Zopa).
 
@@ -30,7 +31,7 @@ Last updated: 2026-11-27 (last code change: 2026-11-08, `6815bdf`)
 
 ## Recently done
 
-- 2026-11-27: owner reviewed batch 1; Claude drafted batch 2 (postings 13–22).
+- 2026-11-27: owner reviewed batches 1–2; labelling language rule relaxed for Go and Java/Kotlin; Claude drafted batches 2 and 3 (postings 13–32).
 - 2026-11-26: status page; Claude-draft support on the review page; first 10 draft labels with a live check; a fresh collection.
 - 2026-11-08: labelled-set selection (v1, 40 postings); daily collection, backups and the scheduled-task script (D028); observation state (D027); location market v2; P0 dashboard honesty fixes.
 - 2026-11-07: Ashby adapter (D023), real/demo separation (D024), sponsorship signal (D025), UK/Europe coverage study.
