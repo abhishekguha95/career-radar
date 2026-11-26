@@ -38,7 +38,7 @@ Calibration rules the owner set for drafting:
 
 Batch 1 review (2026-11-27): the owner kept 8 of 10 drafts and upgraded two "Not for me" calls. An adjacent infrastructure role with visa support in Germany became "Worth checking". A hands-on IC lead role at a strong employer in a less-preferred Indian city became "Stretch". The rule since then: "Not for me" is kept for hard blockers. Those are non-engineering or pre-sales work, mostly-frontend roles, explicit no-sponsorship or a residence rule excluding India, a stack the rules exclude, junior roles, or requirements far outside the profile. Adjacent roles at good employers go to "Stretch" or "Worth checking".
 
-Batch 1 (2026-11-26) covers postings 1, 3, 5–12. Batch 2 (2026-11-27) covers postings 13–22; the owner accepted all 10. Batch 3 (2026-11-27) covers postings 23–32. A collection run the same day found 6 of the 10 absent from their feeds. Monzo reposted both backend roles under new IDs with near-identical text.
+Batch 1 (2026-11-26) covers postings 1, 3, 5–12. Batch 2 (2026-11-27) covers postings 13–22; the owner accepted all 10. Batch 3 (2026-11-27) covers postings 23–32; the owner accepted all 10. Batch 4 (2026-11-27) covers postings 33–40, completing version 1. A collection run the same day found 6 of the 10 absent from their feeds. Monzo reposted both backend roles under new IDs with near-identical text.
 
 ## Use
 
