@@ -24,6 +24,21 @@ Each label records the posting ID, snapshot ID and revision it was made against.
 
 A posting is done once it has a track and a verdict.
 
+## Claude drafts
+
+The owner asked Claude to draft labels, starting 2026-11-26. Drafts carry `draftBy: "claude"`, `done: false` and a `claudeDraft` record holding the original call, its rationale and a live check of the posting. The review page shows them dashed with the rationale, and they do not count as done. The owner confirms a draft or edits any field. Either action removes `draftBy` and stamps `confirmedFromDraftAt`, while `claudeDraft` is kept so owner–Claude agreement can be measured.
+
+Metrics use only labels without `draftBy`. Otherwise the ranking would be judged by the same model that helps build it.
+
+Calibration rules the owner set for drafting:
+
+- A Europe role that fits but does not mention sponsorship is "Worth checking".
+- A Go-primary backend role without an expert requirement is a Stretch.
+- A Java-, C#- or C++-primary role is "Not for me".
+- Context comes from the private search profile and the owner's professional profile document. That document says: an IC path, not management; frontend and full-stack are poor fits; Staff is a goal, not a current claim.
+
+Batch 1 (2026-11-26) covers postings 1, 3, 5–12. A collection run the same day found 6 of the 10 absent from their feeds. Monzo reposted both backend roles under new IDs with near-identical text.
+
 ## Use
 
 - Detector precision and recall per result, from accepted versus corrected checks.

@@ -6,23 +6,30 @@ Last updated: 2026-11-26 (last code change: 2026-11-08, `6815bdf`)
 
 ## Next action
 
-1. **Finish labelling** the 40-posting set on the private review page (BACKLOG #12, see [LABELING](LABELING.md)). Progress: 2 of 40 done, 1 started, 37 untouched. This blocks metrics (#13) and all ranking work (P3).
-2. **Register the daily task** (BACKLOG #9). It was never registered, so the only collection ran on 2026-11-08 and the data is 18 days old. From an elevated-or-normal PowerShell in the repo: `powershell -ExecutionPolicy Bypass -File scripts/register-daily-task.ps1`. Then run `npm run daily` once to refresh now.
+1. **Review Claude's 10 draft labels** on the private review page (dashed postings). Confirm or change each one, then ask Claude for the next batch. Progress: 2 owner-labelled, 10 Claude drafts, 28 untouched (BACKLOG #12, see [LABELING](LABELING.md)). This blocks metrics (#13) and all ranking work (P3).
+2. **Register the daily task** (BACKLOG #9). It was never registered, so collection had not run between 2026-11-08 and 2026-11-26. Run `powershell -ExecutionPolicy Bypass -File scripts/register-daily-task.ps1` from the repo.
 
 ## Where things stand
 
 - Phases 1–2 done (ingestion, API, dashboard). Phase 3 in progress.
-- 22 real employer sources (Lever, Greenhouse, Ashby), about 1,460 postings, with history, market, sponsorship and observation-state signals. Backlog P0 and P1 done.
+- 22 real employer sources (Lever, Greenhouse, Ashby). The last collection, on 2026-11-26, fetched 1,286 postings on 20 feeds: 381 new, 503 changed, 402 unchanged, no feed warnings. Backlog P0 and P1 are done.
 - Current priority: P2, the evaluation baseline. Then P3 profile-driven shortlisting, P4 review workflow and P5 morning briefing. See [BACKLOG](BACKLOG.md).
-- Known gap: India coverage is thin (70 postings, 7 engineering, no senior backend). This is BACKLOG #22–23.
+- Known gap: India coverage is thin (BACKLOG #22–23).
+
+## Noticed, not yet acted on
+
+- Employers repost the same role under a new external ID; Monzo did this with both backend roles on 2026-11-25. Exact identity treats each repost as a new posting. This is input for cross-source duplicate suggestions (BACKLOG #25).
+- 503 of the 905 previously known postings fetched on 2026-11-26 counted as "changed" after 18 days. In sampled cases the change was only formatting (Zopa) or company boilerplate (N26, Tide). The "materially changed" signal (D027, #8) may need to ignore formatting-only and boilerplate edits.
+- Detector misses found while labelling, now recorded as corrections in labels: India-remote ignores an "India (Remote)" location field and US/Canada residence wording. Sponsorship read a work-from-abroad right-to-work clause as "no sponsorship" (Zopa).
 
 ## How to resume
 
-- Start: `npm run db:start`, then `npm run backend` and `npm run frontend` in separate terminals.
+- Start: `npm run db:start`, then `npm run backend` and `npm run frontend` in separate terminals. Docker Desktop must be running.
 - Refresh data manually: `npm run daily` (backup, collect all feeds, reassess; logs in `.local/logs/`).
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
 
+- 2026-11-26: status page; Claude-draft support on the review page; first 10 draft labels with a live check; a fresh collection.
 - 2026-11-08: labelled-set selection (v1, 40 postings); daily collection, backups and the scheduled-task script (D028); observation state (D027); location market v2; P0 dashboard honesty fixes.
 - 2026-11-07: Ashby adapter (D023), real/demo separation (D024), sponsorship signal (D025), UK/Europe coverage study.
