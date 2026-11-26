@@ -33,8 +33,7 @@ Metrics use only labels without `draftBy`. Otherwise the ranking would be judged
 Calibration rules the owner set for drafting:
 
 - A Europe role that fits but does not mention sponsorship is "Worth checking".
-- A Go-primary backend role without an expert requirement is a Stretch.
-- A Java-, C#- or C++-primary role is "Not for me".
+- Languages (revised 2026-11-27). A Go, Java, Kotlin or C# role with strong IC scope or credible visa support stays in play. It is "Worth checking" when the employer hires language-agnostically, and a Stretch when the posting demands years in that language. Without either enabler it is a Stretch for Go and "Not for me" for Java, Kotlin or C#. C++-primary roles remain "Not for me". The owner's reasons: AI-assisted development lowers the cost of switching languages, and Go is in their long-term plan.
 - Context comes from the private search profile and the owner's professional profile document. That document says: an IC path, not management; frontend and full-stack are poor fits; Staff is a goal, not a current claim.
 
 Batch 1 review (2026-11-27): the owner kept 8 of 10 drafts and upgraded two "Not for me" calls. An adjacent infrastructure role with visa support in Germany became "Worth checking". A hands-on IC lead role at a strong employer in a less-preferred Indian city became "Stretch". The rule since then: "Not for me" is kept for hard blockers. Those are non-engineering or pre-sales work, mostly-frontend roles, explicit no-sponsorship or a residence rule excluding India, a stack the rules exclude, junior roles, or requirements far outside the profile. Adjacent roles at good employers go to "Stretch" or "Worth checking".
