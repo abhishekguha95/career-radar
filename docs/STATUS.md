@@ -6,8 +6,8 @@ Last updated: 2026-11-27 (last code change: 2026-11-08, `6815bdf`)
 
 ## Next action
 
-1. **Review Claude's batch 4 drafts** (postings 33–40, dashed) on the private review page. That completes labelled set v1: 32 done (30 confirmed Claude drafts, 28 accepted unchanged), 8 drafts to review (BACKLOG #12, see [LABELING](LABELING.md)).
-2. **Then BACKLOG #13, metrics.** Discuss the metric definitions with Claude before implementing them (AGENTS.md). The labels will score the detectors first, then the P3 shortlisting baseline.
+1. **BACKLOG #13, metrics.** Labelled set v1 is complete: 40 of 40 labelled, 35 of 38 Claude drafts accepted unchanged. Discuss the metric definitions with Claude before implementing them (AGENTS.md). The labels will score the detectors first, then the P3 shortlisting baseline.
+2. **Applications (outside the app).** Roles found by the labelled set are tracked in private Claude Docs, not in Git, because they hold personal data. Roadmap Phase 5 and BACKLOG #20 will draw on that experience.
 3. **Register the daily task** (BACKLOG #9). It was never registered, so collection had not run between 2026-11-08 and 2026-11-26. Run `powershell -ExecutionPolicy Bypass -File scripts/register-daily-task.ps1` from the repo.
 
 ## Where things stand
@@ -32,7 +32,7 @@ Last updated: 2026-11-27 (last code change: 2026-11-08, `6815bdf`)
 
 ## Recently done
 
-- 2026-11-27: owner reviewed batches 1–3 (28 of 30 drafts accepted unchanged); Claude drafted batch 4 (33–40); labelling language rule relaxed for Go and Java/Kotlin; Claude drafted batches 2 and 3 (postings 13–32).
+- 2026-11-27: labelled set v1 completed (owner reviewed all four batches); first application wave started in private docs; labelling language rule relaxed for Go and Java/Kotlin; Claude drafted batches 2 and 3 (postings 13–32).
 - 2026-11-26: status page; Claude-draft support on the review page; first 10 draft labels with a live check; a fresh collection.
 - 2026-11-08: labelled-set selection (v1, 40 postings); daily collection, backups and the scheduled-task script (D028); observation state (D027); location market v2; P0 dashboard honesty fixes.
 - 2026-11-07: Ashby adapter (D023), real/demo separation (D024), sponsorship signal (D025), UK/Europe coverage study.
