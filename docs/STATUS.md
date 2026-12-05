@@ -2,13 +2,12 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-11-27 (last code change: 2026-11-08, `6815bdf`)
+Last updated: 2026-12-06 (last code change: 2026-11-08, `6815bdf`)
 
 ## Next action
 
 1. **Applications, waiting on the owner.** The owner is reviewing the first role's tailored CV bullets and adding their own interview stories in a private Claude Doc. Once they confirm, Claude builds the remaining three prep pages from the same base. Applications are tracked in private Claude Docs, not in Git, because they hold personal data. Claude's memory has the links; ask Claude "where are we on applications". Roadmap Phase 5 and BACKLOG #20 will draw on this experience.
-2. **BACKLOG #13, metrics.** Labelled set v1 is complete: 40 of 40 labelled, 35 of 38 Claude drafts accepted unchanged. Discuss the metric definitions with Claude before implementing them (AGENTS.md). The labels will score the detectors first, then the P3 shortlisting baseline.
-3. **Register the daily task** (BACKLOG #9). It was never registered, so collection had not run between 2026-11-08 and 2026-11-26. Run `powershell -ExecutionPolicy Bypass -File scripts/register-daily-task.ps1` from the repo.
+2. **BACKLOG #13, metrics.** Labelled set v1 is complete: 40 of 40 labelled, 35 of 38 Claude drafts accepted unchanged. Claude proposed definitions on 2026-12-06 (detector results split into correct, unknown-when-known and confidently wrong; shortlist recall in the top 10 and 25 per track after P3; review time and follow-up completion deferred to P4/P5; evaluation on the frozen seed text). Waiting on the owner to agree before implementing (AGENTS.md). The labels will score the detectors first, then the P3 shortlisting baseline.
 
 ## Where things stand
 
@@ -27,11 +26,12 @@ Last updated: 2026-11-27 (last code change: 2026-11-08, `6815bdf`)
 ## How to resume
 
 - Start: `npm run db:start`, then `npm run backend` and `npm run frontend` in separate terminals. Docker Desktop must be running.
-- Refresh data manually: `npm run daily` (backup, collect all feeds, reassess; logs in `.local/logs/`).
+- Collection is on demand (owner decision, 2026-12-06; no scheduled task): `npm run daily` backs up, collects all feeds and reassesses; logs in `.local/logs/`. The last run was 2026-11-26.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
 
+- 2026-12-06: daily scheduling postponed; collection stays on demand (D028 update). Metrics definitions proposed.
 - 2026-11-27: labelled set v1 completed (owner reviewed all four batches); first application wave started in private docs (a tracker plus the first of four role prep pages); notice period recorded in the private profile; labelling language rule relaxed for Go and Java/Kotlin; Claude drafted batches 2 and 3 (postings 13–32).
 - 2026-11-26: status page; Claude-draft support on the review page; first 10 draft labels with a live check; a fresh collection.
 - 2026-11-08: labelled-set selection (v1, 40 postings); daily collection, backups and the scheduled-task script (D028); observation state (D027); location market v2; P0 dashboard honesty fixes.
