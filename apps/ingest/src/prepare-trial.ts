@@ -6,6 +6,13 @@ import { createPool, createTrial, loadEnvironment, trialPool } from '@career-rad
 import type { TrialSelection } from '@career-radar/database';
 
 loadEnvironment();
+const args = process.argv.slice(2);
+if (args.some(arg => arg !== '--replace-unreviewed')) {
+  console.error(JSON.stringify({ event: 'trial_error', code: 'UNKNOWN_ARGUMENT', usage: 'trial:prepare [--replace-unreviewed]' }));
+  process.exit(2);
+}
+// Replaces trials with no recorded decision, for example after a fresh collection. Reviewed trials are kept.
+const replaceUnreviewed = args.includes('--replace-unreviewed');
 const pool = createPool();
 try {
   const { profile, profileVersion } = await readSearchProfile('.local/search-profile.json');
@@ -24,7 +31,7 @@ try {
     coverage.set(candidate.employer, counts);
   }
   console.log(JSON.stringify({ event: 'india_coverage', employers: Object.fromEntries(coverage) }));
-  const { baseline, ranked, poolSize } = trialLists(candidates.filter(row => !ids.has(row.id) && !row.seenInTrial), profile);
+  const { baseline, ranked, poolSize, destinationSize, duplicateCopies } = trialLists(candidates.filter(row => !ids.has(row.id) && !row.seenInTrial), profile);
   const selected = new Map<string, TrialSelection>();
   baseline.forEach((row, index) => selected.set(row.snapshotId, { snapshotId: row.snapshotId, baselineRank: index+1, shortlistRank: null, reasons: [] }));
   ranked.forEach(({candidate, reasons}, index) => selected.set(candidate.snapshotId, {
@@ -35,8 +42,10 @@ try {
     const other = randomInt(index + 1);
     [items[index], items[other]] = [items[other]!, items[index]!];
   }
-  const result = await createTrial(pool, { profileVersion, matcherVersion, poolSize, lastCollectedAt: candidates[0]?.lastSeenAt ?? new Date(0), items });
-  console.log(JSON.stringify({ event: 'trial_ready', ...result, page: '/trial' }));
+  const result = await createTrial(pool, { profileVersion, matcherVersion, poolSize, lastCollectedAt: candidates[0]?.lastSeenAt ?? new Date(0), items },
+    { replaceUnreviewed });
+  console.log(JSON.stringify({ event: 'trial_ready', ...result, matcherVersion, destinationSize, duplicateCopies, poolSize, items: items.length,
+    overlap: items.filter(item => item.baselineRank !== null && item.shortlistRank !== null).length, page: '/trial' }));
 } catch (error) {
   const code = error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : 'TRIAL_PREPARE_FAILED';
   console.error(JSON.stringify({ event: 'trial_error', code }));

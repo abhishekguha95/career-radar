@@ -2,7 +2,7 @@ import request from 'supertest';
 import { expect, it } from 'vitest';
 import { createApi } from '../../apps/api/src/app.js';
 import { readFixture, FixtureAdapter, ingest } from '../../packages/core/src/index.js';
-import { createTrial, JobRepository, trialPool } from '../../packages/database/src/index.js';
+import { createTrial, JobRepository, recordTrialDecision, trialPool } from '../../packages/database/src/index.js';
 import { testDatabase } from './helpers.js';
 
 it('freezes one resumable blind trial and records each judgement on the selected revision', async () => {
@@ -40,4 +40,36 @@ it('freezes one resumable blind trial and records each judgement on the selected
     await decide(1,'VERIFY',4).expect(200);
     expect(await read()).toMatchObject({complete:true,items:[{shortlistRank:2,decision:'SAVE'},{baselineRank:2,decision:'VERIFY'}]});
   } finally { await app.close(); await db.close(); }
+});
+
+it('replaces only a trial without decisions and then treats its postings as untrialled', async () => {
+  const db = await testDatabase();
+  try {
+    const store = new JobRepository(db.pool);
+    const fixture = await readFixture('fixtures/lever/baseline.json');
+    const replay = new FixtureAdapter(fixture);
+    await ingest({ source: fixture.source, mode: 'LIVE', store, adapter: {
+      normalize: replay.normalize,
+      async fetchPage(source, page) {
+        const batch = await replay.fetchPage(source,page);
+        return { ...batch, provenance: { ...batch.provenance, mode: 'LIVE' } };
+      },
+    } });
+    const current = await trialPool(db.pool);
+    expect(current.length).toBeGreaterThanOrEqual(3);
+    expect(current[0]).toHaveProperty('postedAt');
+    const input = (rows: typeof current) => ({ profileVersion: 'fixture', matcherVersion: 'v2', poolSize: current.length,
+      lastCollectedAt: current[0]!.lastSeenAt, items: rows.map((row,i) => ({ snapshotId: row.snapshotId, baselineRank: i+1, shortlistRank: null, reasons: [] })) });
+    const first = await createTrial(db.pool, input(current.slice(0,2)));
+    expect((await trialPool(db.pool)).some(row => row.seenInTrial)).toBe(false);
+    const second = await createTrial(db.pool, input(current.slice(0,3)), { replaceUnreviewed: true });
+    expect(second.created).toBe(true);
+    expect(second.id).not.toBe(first.id);
+    expect((await db.pool.query('SELECT id FROM shortlist_trials')).rows).toEqual([{ id: second.id }]);
+    expect(await recordTrialDecision(db.pool, first.id, current[0]!.snapshotId, 'SAVE', 1)).toBe(false);
+    expect(await recordTrialDecision(db.pool, second.id, current[0]!.snapshotId, 'SAVE', 1)).toBe(true);
+    // One recorded judgement keeps the trial: replacement resumes it instead.
+    expect(await createTrial(db.pool, input(current.slice(1,2)), { replaceUnreviewed: true })).toEqual({ id: second.id, created: false });
+    expect((await trialPool(db.pool)).filter(row => row.seenInTrial)).toHaveLength(3);
+  } finally { await db.close(); }
 });

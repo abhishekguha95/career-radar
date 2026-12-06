@@ -5,15 +5,18 @@ import type { Pool } from 'pg';
 interface TrialPoolRow {
   id: string; snapshotId: string; title: string; employer: string; description: string | null;
   countries: string[]; sponsorship: string | null; indiaRemote: string | null; lastSeenAt: Date;
-  seenInTrial: boolean;
+  postedAt: string | null; firstSeenAt: Date; seenInTrial: boolean;
 }
 
 // Select only employer postings observed at or after a complete successful run. The same pool feeds both lists.
+// A posting counts as already trialled only once its trial has a decision; an unreviewed trial can be replaced.
 export async function trialPool(pool: Pool) {
   const result = await pool.query<TrialPoolRow>(`SELECT p.id,p.current_snapshot_id AS "snapshotId",p.title,p.employer,
-    p.normalized->>'description' AS description,p.last_seen_at AS "lastSeenAt",coalesce(m.countries,'{}') AS countries,
+    p.normalized->>'description' AS description,p.last_seen_at AS "lastSeenAt",
+    p.normalized->>'postedAt' AS "postedAt",p.first_seen_at AS "firstSeenAt",coalesce(m.countries,'{}') AS countries,
     sp.result AS sponsorship,ir.result AS "indiaRemote",EXISTS (
       SELECT 1 FROM job_snapshots old JOIN shortlist_trial_items ti ON ti.snapshot_id=old.id WHERE old.posting_id=p.id
+        AND EXISTS (SELECT 1 FROM shortlist_trial_items d WHERE d.trial_id=ti.trial_id AND d.decision IS NOT NULL)
     ) AS "seenInTrial"
     FROM job_postings p JOIN job_sources s ON s.id=p.source_id
     JOIN ingestion_runs r ON r.id=p.last_run_id
@@ -36,11 +39,21 @@ export interface TrialSelection {
 
 export async function createTrial(pool: Pool, input: {
   profileVersion: string; matcherVersion: string; poolSize: number; lastCollectedAt: Date; items: TrialSelection[];
-}) {
+}, options: { replaceUnreviewed?: boolean } = {}) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query("SELECT pg_advisory_xact_lock(hashtext('career-radar:trial-prepare'))");
+    // Replace only trials without a single decision. Any recorded judgement keeps its trial open for resumption.
+    if (options.replaceUnreviewed) {
+      // Lock every item first so a concurrent review write either commits before this check or finds its row gone.
+      const rows = (await client.query<{id: string; decided: boolean}>(`SELECT trial_id AS id,decision IS NOT NULL AS decided
+        FROM shortlist_trial_items FOR UPDATE`)).rows;
+      const decided = new Set(rows.filter(row => row.decided).map(row => row.id));
+      const unreviewed = [...new Set(rows.map(row => row.id))].filter(id => !decided.has(id));
+      await client.query('DELETE FROM shortlist_trial_items WHERE trial_id=ANY($1::uuid[])', [unreviewed]);
+      await client.query('DELETE FROM shortlist_trials WHERE id=ANY($1::uuid[])', [unreviewed]);
+    }
     const open = await client.query<{id: string}>('SELECT trial_id AS id FROM shortlist_trial_items WHERE decision IS NULL LIMIT 1');
     if (open.rows[0]) {
       await client.query('COMMIT');

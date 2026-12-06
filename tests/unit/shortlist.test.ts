@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
 import { searchProfileSchema } from '../../packages/contracts/src/index.js';
-import { assessEuropeCandidate, trialLists } from '../../packages/core/src/shortlist.js';
+import { assessEuropeCandidate, roleFit, skillMentioned, trialLists } from '../../packages/core/src/shortlist.js';
 import type { TrialCandidate } from '../../packages/core/src/shortlist.js';
 
 const profile = searchProfileSchema.parse(JSON.parse(await readFile('fixtures/profiles/example.json','utf8')));
@@ -10,12 +10,52 @@ const base: TrialCandidate = {
   employer: 'Fictional Co', countries: [profile.tracks.europeRelocation.countryPriorityTiers[0]![0]!], indiaRemote: null, sponsorship: null,
 };
 
-it('compares the same destination pool and retains a technically relevant role with missing sponsorship', () => {
-  const unrelated = { ...base, id: 'two', title: 'Office Manager' };
-  const refused = { ...base, id: 'three', sponsorship: 'NOT_OFFERED' };
-  const result = trialLists([unrelated,refused,base,{...base,countries:['IN']}],profile);
-  expect(result.poolSize).toBe(3);
-  expect(result.baseline[0]).toBe(unrelated);
-  expect(result.ranked.map(row => row.candidate.id)).toEqual(['one']);
+it('orders the same eligible roles newest first for the baseline and by profile evidence for the shortlist', () => {
+  const unrelated = { ...base, id: 'two', snapshotId: 'b', title: 'Office Manager', postedAt: '2026-12-01T00:00:00Z' };
+  const refused = { ...base, id: 'three', snapshotId: 'c', sponsorship: 'NOT_OFFERED' };
+  const newer = { ...base, id: 'four', snapshotId: 'd', title: 'Backend Engineer, Payments', description: 'Fictional text only.', postedAt: '2026-11-30T00:00:00Z' };
+  const older = { ...base, postedAt: null, firstSeenAt: new Date('2026-11-01T00:00:00Z') };
+  const result = trialLists([unrelated, refused, older, newer, { ...base, id: 'five', countries: ['IN'] }], profile);
+  expect(result.destinationSize).toBe(4);
+  expect(result.poolSize).toBe(2);
+  expect(result.baseline.map(row => row.id)).toEqual(['four', 'one']);
+  expect(result.ranked.map(row => row.candidate.id)).toEqual(['one', 'four']);
   expect(assessEuropeCandidate(base, profile)?.reasons.join(' ')).toContain('PostgreSQL');
+});
+
+it('counts skill names that are ordinary words only in their technical spelling', () => {
+  expect(skillMentioned('Services are written in Go and Kotlin.', 'Go')).toBe(true);
+  expect(skillMentioned('Experience with Golang.', 'Go')).toBe(true);
+  expect(skillMentioned('Work with our Go-to-market team, go beyond and plan the go-live.', 'Go')).toBe(false);
+  expect(skillMentioned('Design RESTful APIs.', 'REST')).toBe(true);
+  expect(skillMentioned('Work with the rest of the team.', 'REST')).toBe(false);
+  expect(skillMentioned('Node.js, Express, PostgreSQL', 'Express')).toBe(true);
+  expect(skillMentioned('Express interest; we accept American Express, too.', 'Express')).toBe(false);
+  expect(skillMentioned('We use PostgreSQL.', 'postgresql')).toBe(true);
+});
+
+it('applies the owner title rules and reads role families from the role, not the team name', () => {
+  expect(roleFit('Backend Engineer - Data Platform', profile)).toBe('target');
+  expect(roleFit('Staff Backend Engineer', profile)).toBe('stretch');
+  expect(roleFit('Backend Engineer (Go)', profile)).toBe('stretch');
+  expect(roleFit('Data Engineer - Backend Platform', profile)).toBeNull();
+  expect(roleFit('Senior C# Backend Engineer', profile)).toBeNull();
+  expect(roleFit('Backend Engineer (Full-Stack)', profile)).toBeNull();
+  expect(roleFit('Graduate Backend Engineer', profile)).toBeNull();
+});
+
+it('keeps a Java or Kotlin role only with a sponsorship statement, as a stretch', () => {
+  const jvm = { ...base, title: 'Backend Engineer (Kotlin)' };
+  expect(assessEuropeCandidate(jvm, profile)).toBeNull();
+  expect(assessEuropeCandidate({ ...jvm, sponsorship: 'INDICATED' }, profile)?.reasons[0]).toContain('stretch');
+});
+
+it('treats per-country copies and same-title reposts as one card, keeping the preferred destination', () => {
+  const [first, second] = profile.tracks.europeRelocation.countryPriorityTiers.map(tier => tier[0]!);
+  const preferred = { ...base, id: 'uk', snapshotId: 'u', title: 'Backend Engineer | First | Remote', countries: [first!] };
+  const copy = { ...base, id: 'de', snapshotId: 'g', title: 'Backend Engineer | Second | Remote', countries: [second!], postedAt: '2026-12-01T00:00:00Z' };
+  const result = trialLists([copy, preferred, { ...base, id: 'other', employer: 'Another Fictional Co' }], profile);
+  expect(result.duplicateCopies).toBe(1);
+  expect(result.ranked.map(row => row.candidate.id)).toEqual(['uk', 'other']);
+  expect(result.baseline.map(row => row.id)).not.toContain('de');
 });
