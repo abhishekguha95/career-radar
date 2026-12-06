@@ -32,7 +32,7 @@ function MatchCard({ match }: { match: EuropeMatch }) {
       <div><h2>{match.title}</h2><p>{match.employer} · {match.location ?? 'Location not provided'}</p></div>
       {review && <span className={`badge badge-${review[1]}`}>{review[0]}{match.review?.origin === 'TRIAL' ? ' in trial' : ''}</span>}
     </div>
-    <KeyFacts facts={match.facts} />
+    <KeyFacts facts={match.facts} licence={match.employerLicence} />
     <details className="match-posting"><summary>Full posting</summary><div className="trial-description">{match.description || 'No description supplied.'}</div></details>
     <div className="match-footer">
       <MatchActions match={match} />

@@ -5,7 +5,7 @@ import request from 'supertest';
 import { expect, it } from 'vitest';
 import { createApi } from '../../apps/api/src/app.js';
 import { FixtureAdapter, ingest, readFixture } from '../../packages/core/src/index.js';
-import { createTrial, JobRepository, recordTrialDecision } from '../../packages/database/src/index.js';
+import { createTrial, JobRepository, recordTrialDecision, storeRegisterSnapshot } from '../../packages/database/src/index.js';
 import { testDatabase } from './helpers.js';
 
 // A fictional reviewed profile whose Europe destination and target role match the Greenhouse fixture's Stockholm posting.
@@ -24,6 +24,7 @@ it('lists eligible Europe roles with facts and keeps an append-only review per p
   const app = await createApi(db.pool);
   const directory = await mkdtemp(join(tmpdir(), 'career-radar-profile-'));
   const previous = process.env.CAREER_RADAR_PROFILE;
+  const previousMapping = process.env.CAREER_RADAR_SPONSOR_MAPPING;
   try {
     const store = new JobRepository(db.pool);
     const fixture = await readFixture('fixtures/greenhouse/baseline.json');
@@ -52,6 +53,23 @@ it('lists eligible Europe roles with facts and keeps an append-only review per p
     expect(match).toMatchObject({ title: 'Senior Platform Engineer', review: null, canonicalUrl: 'https://jobs.example.com/orbit/102',
       facts: { countries: ['FI', 'SE'], sponsorship: { result: 'UNKNOWN' } } });
     expect(match.description).toContain('Relocation assistance may be available.');
+    // D038: no UK location, so no employer licence line.
+    expect(match.employerLicence).toBeNull();
+
+    // A UK location with a fictional mapping and register: the licence shows beside, not instead of, the posting statement.
+    const mappingPath = join(directory, 'mapping.json');
+    await writeFile(mappingPath, JSON.stringify({ schemaVersion: 1, employers: [
+      { employer: match.employer, registerNames: ['Orbit Fictional Systems Ltd'], status: 'PROPOSED' }] }));
+    process.env.CAREER_RADAR_SPONSOR_MAPPING = mappingPath;
+    await db.pool.query("UPDATE location_market_assessments SET countries=countries||'{GB}' WHERE snapshot_id=$1", [match.snapshotId]);
+    expect((await list()).matches[0].employerLicence).toMatchObject({ status: 'NO_REGISTER', mapping: 'PROPOSED' });
+    await storeRegisterSnapshot(db.pool, { publishedOn: '2026-12-04', sourceUrl: 'https://assets.publishing.service.gov.uk/media/x/r.csv',
+      sha256: 'a'.repeat(64), rowCount: 10, keys: ['orbit fictional systems ltd'], rows: [{ key: 'orbit fictional systems ltd',
+        name: 'Orbit Fictional Systems Ltd', town: 'London', county: null, typeRating: 'Worker (A rating)', route: 'Skilled Worker' }] });
+    expect((await list()).matches[0]).toMatchObject({ facts: { sponsorship: { result: 'UNKNOWN' } }, employerLicence: {
+      status: 'LISTED', registerDate: '2026-12-04', organisations: [{ name: 'Orbit Fictional Systems Ltd', routes: ['Skilled Worker'] }] } });
+    await writeFile(mappingPath, '{"schemaVersion":1,"employers":"broken"}');
+    expect((await list()).matches[0].employerLicence).toMatchObject({ status: 'NOT_MAPPED' });
 
     // A trial judgement shows until the owner decides in the view.
     const trial = await createTrial(db.pool, { profileVersion: 'fixture', matcherVersion: 'v1', poolSize: 1, lastCollectedAt: new Date(),
@@ -78,6 +96,7 @@ it('lists eligible Europe roles with facts and keeps an append-only review per p
     expect(history.rows.map(row => row.decision)).toEqual(['SAVE', 'DISMISS', null]);
   } finally {
     if (previous === undefined) delete process.env.CAREER_RADAR_PROFILE; else process.env.CAREER_RADAR_PROFILE = previous;
+    if (previousMapping === undefined) delete process.env.CAREER_RADAR_SPONSOR_MAPPING; else process.env.CAREER_RADAR_SPONSOR_MAPPING = previousMapping;
     await rm(directory, { recursive: true, force: true });
     await app.close();
     await db.close();

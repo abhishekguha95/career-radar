@@ -15,7 +15,7 @@ Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5
 | #18–19 | Blind trial judgments persist per snapshot. Europe matches (D037) add Save, Needs verification, Dismiss and Undo per posting with append-only history. Reasons, feedback and the same actions on other views remain open. |
 | #21–23 | On-demand collection. India employer yield and source research first. Briefing and scheduling remain later work. |
 
-See [decisions D029–D037](DECISIONS.md) and [current verification](STATUS.md).
+See [decisions D029–D038](DECISIONS.md) and [current verification](STATUS.md).
 
 ## P0 — Fix misleading output
 
@@ -74,7 +74,7 @@ See [decisions D029–D037](DECISIONS.md) and [current verification](STATUS.md).
 |---|---|---|---|---|
 | 22 | Target-employer list: support status, last successful check, gaps, relevant-role yield per track | Choose connectors by evidence | S–M | |
 | 23 | Further connectors (Workday, SmartRecruiters, Recruitee, Workable) and India employers, by yield | 70 India-located postings | L | |
-| 24 | Licence cross-check against UK sponsor and Netherlands IND registers | Employer-level sponsorship dimension | M | |
+| 24 | Licence cross-check against UK sponsor and Netherlands IND registers | Employer-level sponsorship dimension | M | UK done (D038); Netherlands waits for a Dutch role |
 | 25 | Cross-source duplicate suggestions; merging requires review and preserves identities and history | Repeated roles | M | |
 
 ## P7 — Interface

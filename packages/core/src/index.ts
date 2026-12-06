@@ -10,4 +10,5 @@ export * from './eligibility.js';
 export * from './search-profile.js';
 export * from './shortlist.js';
 export * from './posting-facts.js';
+export * from './sponsor-register.js';
 export * from './evaluation.js';

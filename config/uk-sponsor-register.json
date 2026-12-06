@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "employers": [
+    { "employer": "Checkout.com", "registerNames": ["CHECKOUT LTD"], "status": "PROPOSED", "note": "Only London entry named Checkout; the Wimbledon one is unrelated." },
+    { "employer": "Cleo", "registerNames": ["Cleo AI Ltd"], "status": "PROPOSED" },
+    { "employer": "GoCardless", "registerNames": ["GoCardless Limited"], "status": "PROPOSED" },
+    { "employer": "Grafana Labs", "registerNames": ["Grafana Labs Ltd"], "status": "PROPOSED" },
+    { "employer": "Intercom", "registerNames": ["Intercom Software UK Limited"], "status": "PROPOSED" },
+    { "employer": "Monzo", "registerNames": ["Monzo Bank Ltd"], "status": "PROPOSED" },
+    { "employer": "N26", "registerNames": [], "status": "PROPOSED", "note": "No entry found on 2026-12-04." },
+    { "employer": "Octopus Energy", "registerNames": ["Octopus Energy Limited", "Kraken Technologies Limited"], "status": "PROPOSED", "note": "Kraken Technologies is Octopus Energy's technology company and may be the hiring entity for engineering roles." },
+    { "employer": "Paddle", "registerNames": ["Paddle.com Market Limited"], "status": "PROPOSED" },
+    { "employer": "Pleo", "registerNames": ["Pleo Technologies Limited", "Pleo Technologies Ltd"], "status": "PROPOSED" },
+    { "employer": "Razorpay", "registerNames": [], "status": "PROPOSED", "note": "No entry found on 2026-12-04." },
+    { "employer": "Snyk", "registerNames": ["Snyk Limited"], "status": "PROPOSED" },
+    { "employer": "Spotify", "registerNames": ["Spotify Limited"], "status": "PROPOSED" },
+    { "employer": "Synthesia", "registerNames": ["Synthesia Limited"], "status": "PROPOSED" },
+    { "employer": "Thought Machine", "registerNames": ["Thought Machine Group Limited"], "status": "PROPOSED" },
+    { "employer": "Tide", "registerNames": ["Tide Platform Ltd"], "status": "PROPOSED" },
+    { "employer": "TrueLayer", "registerNames": ["TrueLayer Limited", "TrueLayer Services Limited"], "status": "PROPOSED" },
+    { "employer": "Wayflyer", "registerNames": ["Wayflyer UK Limited"], "status": "PROPOSED" },
+    { "employer": "Wolt", "registerNames": ["Wolt Development UK Ltd"], "status": "PROPOSED", "note": "Doordash Technologies UK Ltd is also listed; Wolt is owned by DoorDash." },
+    { "employer": "Zopa", "registerNames": ["Zopa Bank Limited"], "status": "PROPOSED" }
+  ]
+}

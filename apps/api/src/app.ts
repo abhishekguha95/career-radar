@@ -5,9 +5,9 @@ import type { ArgumentsHost, DynamicModule, ExceptionFilter } from '@nestjs/comm
 import { NestFactory } from '@nestjs/core';
 import { europeMatchesResponseSchema, jobsQuerySchema, matchReviewAction, reviewDecision, safeWebUrl, sourcesQuerySchema } from '@career-radar/contracts';
 import type { EuropeMatchesResponse } from '@career-radar/contracts';
-import { assessEuropeCandidate, europeMatches, postingFacts, readSearchProfile } from '@career-radar/core';
+import { assessEuropeCandidate, europeMatches, postingFacts, readSearchProfile, readSponsorMapping, registerKey, ukLicence } from '@career-radar/core';
 import { ConflictException, ForbiddenException, Headers, Put } from '@nestjs/common';
-import { postingDetails, postingReviews, readTrial, recordPostingReview, recordTrialDecision, trialPool } from '@career-radar/database';
+import { postingDetails, postingReviews, readTrial, recordPostingReview, recordTrialDecision, registerStatus, trialPool } from '@career-radar/database';
 import { JobsReader, pendingMigrations } from '@career-radar/database';
 import type { Pool } from 'pg';
 import { z } from 'zod';
@@ -127,10 +127,17 @@ class EuropeMatchesController {
     const { destinationSize, duplicateCopies, roles } = europeMatches(scanned.map(row => ({ ...row, ...details.get(row.id) })), profile);
     const reviews = await postingReviews(this.pool, roles.map(role => role.id));
     const latest = scanned.reduce<Date | null>((max, row) => !max || row.lastSeenAt > max ? row.lastSeenAt : max, null);
+    // D038: the employer's UK sponsor licence, from the hand-reviewed mapping and the latest stored register.
+    const mapping = await readSponsorMapping(process.env.CAREER_RADAR_SPONSOR_MAPPING ?? 'config/uk-sponsor-register.json').catch(() => {
+      console.error(JSON.stringify({ level: 'error', code: 'SPONSOR_MAPPING_INVALID' }));
+      return null;
+    });
+    const register = mapping ? await registerStatus(this.pool, mapping.employers.flatMap(entry => entry.registerNames.map(registerKey))) : null;
     return europeMatchesResponseSchema.parse({ profile: 'READY', collectedAt: latest?.toISOString() ?? null, destinationSize, duplicateCopies,
       matches: roles.map(role => ({ postingId: role.id, snapshotId: role.snapshotId, title: role.title, employer: role.employer,
         location: role.location, description: role.description, review: reviews.get(role.id) ?? null, facts: postingFacts(role, profile),
-        canonicalUrl: safeWebUrl.safeParse(role.canonicalUrl).success ? role.canonicalUrl : null })) });
+        canonicalUrl: safeWebUrl.safeParse(role.canonicalUrl).success ? role.canonicalUrl : null,
+        employerLicence: ukLicence({ employer: role.employer, countries: role.countries }, mapping, register) })) });
   }
 
   @Put(':posting/:snapshot/:action')

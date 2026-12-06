@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { employerLicenceSchema } from './sponsor-register.js';
 import { postingFactsSchema, reviewDecision } from './trial.js';
 import { safeWebUrl } from './web-url.js';
 
@@ -11,6 +12,8 @@ export const matchReviewSchema = z.object({
 export const europeMatchSchema = z.object({
   postingId: z.uuid(), snapshotId: z.uuid(), title: z.string(), employer: z.string(), location: z.string().nullable(),
   canonicalUrl: safeWebUrl.nullable(), description: z.string().nullable(), facts: postingFactsSchema, review: matchReviewSchema.nullable(),
+  // D038: for roles with a UK location only; null elsewhere.
+  employerLicence: employerLicenceSchema.nullable(),
 });
 export const europeMatchesResponseSchema = z.object({
   profile: z.enum(['READY', 'MISSING', 'UNREVIEWED', 'INVALID']),

@@ -6,6 +6,7 @@ export { safeWebUrl } from './web-url.js';
 export * from './search-profile.js';
 export * from './trial.js';
 export * from './matches.js';
+export * from './sponsor-register.js';
 
 export const activeDetectorVersions = {
   INDIA_REMOTE: 'india-remote-v2',

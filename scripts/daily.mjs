@@ -1,4 +1,5 @@
-// Daily run: start the database, back it up, collect every live employer source, then reassess.
+// Daily run: start the database, back it up, collect every live employer source, then reassess, then refresh the
+// UK sponsor register (D038); a failed register download keeps the last good one.
 // Writes one log file per day under the Git-ignored .local/logs. Exit codes: 0 ok; 2 collected with
 // warnings (failed, partial or shrunken feeds); 1 could not run (database, backup or build missing).
 import { spawn } from 'node:child_process';
@@ -28,6 +29,7 @@ for (const [name, command, args, fatal] of [
   ['database', 'docker', ['compose', 'up', '-d', '--wait'], true],
   ['backup', process.execPath, ['scripts/backup-db.mjs'], true],
   ['collect', process.execPath, ['apps/ingest/dist/main.js', '--all'], false],
+  ['sponsors', process.execPath, ['apps/ingest/dist/refresh-sponsors.js'], false],
 ]) {
   const code = await step(name, command, args);
   if (code !== 0) {

@@ -2,11 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-07 (Europe matches reviewed; UK sponsor register checked)
+Last updated: 2026-12-07 (UK sponsor licence on Europe cards)
 
 ## Next action
 
-1. **Decide on an employer-level UK sponsorship signal (proposed D038).** All 36 Europe matches are reviewed: 35 useful (23 Save, 12 Needs verification), 1 dismissed. Sponsorship is unstated in 31 of the 35 useful postings, and 22 of those are UK roles; 10 of the 12 Needs verification roles are in the UK. A check on 2026-12-07 against the GOV.UK register of licensed sponsors (published 2026-12-04, 142,600 rows) found a plausible A-rated Skilled Worker entry for 18 of the 20 tracked employers. N26 and Razorpay had none. Name matching alone is unreliable ("Checkout", "Tide" also match unrelated companies), so Claude proposes a reviewed employer-to-register mapping. The licence would show as an employer fact beside the posting's own sponsorship statement, never replacing it. Open questions for the owner: fetch the file from the fixed GOV.UK address on demand, or import a file the owner downloads.
+1. **Confirm the employer register mapping** in `config/uk-sponsor-register.json` (D038). Each tracked employer's UK sponsor register names are PROPOSED; cards say so until confirmed. Least certain: Checkout.com as "CHECKOUT LTD", Octopus Energy including Kraken Technologies, Wolt as Wolt Development UK Ltd (Doordash Technologies UK Ltd is also listed). Tell Claude which entries to confirm or change.
 2. Optional, two minutes: on the labelled-set review page, the label for Grafana "Senior Backend Engineer - Databases - Analytics | Canada | Remote" (made 2026-11-08) has reason tags that conflict with its untouched India-remote check. If the check should read INELIGIBLE, mark it, then ask Claude to re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 3. Then BACKLOG P3. India has no suitable role in current feeds, so new India employer sources (#22–23) remain the main coverage gap.
 
@@ -31,11 +31,12 @@ Last updated: 2026-12-07 (Europe matches reviewed; UK sponsor register checked)
 ## How to resume
 
 - Start: `npm run db:start`, then `npm run backend` and `npm run frontend` in separate terminals. Docker Desktop must be running.
-- Collection is on demand (owner decision, 2026-12-06; no scheduled task): `npm run daily` backs up, collects all feeds and reassesses; logs in `.local/logs/`. The last run was 2026-12-06.
+- Collection is on demand (owner decision, 2026-12-06; no scheduled task): `npm run daily` backs up, collects all feeds, reassesses and refreshes the UK sponsor register; logs in `.local/logs/`. The last run was 2026-12-06.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
 
+- 2026-12-07: UK roles on Europe matches show the employer's GOV.UK sponsor licence (D038). `npm run sponsors:refresh` stored the 2026-12-04 register; all 21 mapped names are listed, so all 27 UK matches show a licensed employer.
 - 2026-12-07: the owner reviewed the remaining 20 Europe matches (11 Save, 9 Needs verification). The GOV.UK sponsor register was checked against tracked employers for the D038 proposal.
 - 2026-12-07: Europe matches page (D037): every role passing the Europe filter, newest first, with key facts and Save, Needs verification, Dismiss and Undo. The trial found profile ordering no better than newest first (10 of 10 useful against 9 of 10).
 - 2026-12-07: the owner completed the Europe trial (16 of 16 judged).

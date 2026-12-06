@@ -13,6 +13,7 @@
     "backend:once": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/api... --workspace-concurrency=1 build && node apps/api/dist/main.js",
     "frontend": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/contracts build && npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/web dev",
     "trial:prepare": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/prepare-trial.js",
+    "sponsors:refresh": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/refresh-sponsors.js",
     "demo": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/main.js --fixture fixtures/lever/baseline.json",
     "build": "npm exec --yes --package=pnpm@12.14.0 -- pnpm -r --workspace-concurrency=1 build",
     "typecheck": "npm exec --yes --package=pnpm@12.14.0 -- pnpm -r --workspace-concurrency=1 typecheck && tsc -p tsconfig.json --noEmit",

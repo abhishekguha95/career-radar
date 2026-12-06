@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { PostingFacts } from '@career-radar/contracts';
+import type { EmployerLicence, PostingFacts } from '@career-radar/contracts';
 
 const regions = new Intl.DisplayNames(['en'], { type: 'region' });
 const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -16,6 +16,28 @@ const sponsorship = {
   UNKNOWN: ['Not stated in the posting', 'neutral'],
 } as const;
 
+const registerLink = 'https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers';
+
+// D038: an employer fact from the GOV.UK register, shown apart from the posting's own statement.
+function Licence({ licence }: { licence: EmployerLicence }) {
+  const on = licence.registerDate ? ` of ${dates.format(new Date(licence.registerDate))}` : '';
+  const unconfirmed = licence.mapping === 'PROPOSED' && <small>The employer's register name is a proposed match, not yet confirmed.</small>;
+  if (licence.status === 'LISTED') return <>
+    <span className="badge badge-positive">Licensed UK sponsor</span>
+    {licence.organisations.map(item => <small key={item.name}>{item.name}{item.town ? `, ${item.town}` : ''}: {item.ratings.join(', ')}. Routes: {item.routes.join('; ')}.</small>)}
+    <small>On the <a href={registerLink} target="_blank" rel="noopener noreferrer">GOV.UK register</a>{on}. A licence lets the employer sponsor; the role must still qualify.</small>
+    {unconfirmed}
+  </>;
+  if (licence.status === 'NOT_LISTED') return <>
+    <span className="badge badge-caution">Not on the register{on}</span>
+    {licence.lastListedOn && <small>Last listed on the register of {dates.format(new Date(licence.lastListedOn))}.</small>}
+    {licence.organisations.length === 0 && !licence.lastListedOn && <small>No register entry is known for this employer.</small>}
+    {unconfirmed}
+  </>;
+  if (licence.status === 'NOT_MAPPED') return <span className="fact-muted">No register name recorded for this employer</span>;
+  return <span className="fact-muted">Register not downloaded yet. Run <code>npm run sponsors:refresh</code>.</span>;
+}
+
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return <div className="fact-row"><dt>{label}</dt><dd>{children}</dd></div>;
 }
@@ -30,7 +52,7 @@ function Quotes({ values, empty }: { values: string[]; empty: string }) {
 }
 
 // The same facts for every card. They point into the posting; the description below is the evidence.
-export function KeyFacts({ facts }: { facts: PostingFacts }) {
+export function KeyFacts({ facts, licence }: { facts: PostingFacts; licence?: EmployerLicence | null }) {
   const [label, tone] = sponsorship[facts.sponsorship.result];
   const posted = facts.postedAt ? dates.format(new Date(facts.postedAt))
     : `Not stated${facts.firstSeenAt ? ` · first seen ${dates.format(new Date(facts.firstSeenAt))}` : ''}`;
@@ -43,11 +65,12 @@ export function KeyFacts({ facts }: { facts: PostingFacts }) {
       <Row label="Posted">{posted}</Row>
       <Row label="Visa sponsorship"><span className={`badge badge-${tone}`}>{label}</span>
         {facts.sponsorship.evidence.map(text => <q key={text} className="fact-quote">{text}</q>)}</Row>
+      {licence && <Row label="UK sponsor licence"><Licence licence={licence} /></Row>}
       <Row label="Your production skills"><Chips values={facts.skills} empty="None of your listed production skills named" /></Row>
       <Row label="Your growth interests"><Chips values={facts.growth} empty="None named" /></Row>
       <Row label="Pay"><Quotes values={facts.pay} empty="Not stated" /></Row>
       <Row label="Other languages"><Quotes values={facts.language} empty="No other-language requirement found" /></Row>
     </dl>
-    <p className="fact-note">Found by fixed rules in the posting text. Confirm in the description below.</p>
+    <p className="fact-note">Found by fixed rules in the posting text. Confirm in the description below.{licence ? ' The licence comes from the employer register, not the posting.' : ''}</p>
   </section>;
 }
