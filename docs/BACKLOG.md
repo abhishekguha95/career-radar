@@ -8,7 +8,7 @@ Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5
 
 | Earlier review | Current scope |
 |---|---|
-| #12–13 | All 40 examples owner-reviewed. Detectors scored on frozen snapshots against the confirmed export on 2026-12-07; counts in [LABELING](LABELING.md). Shortlist metrics wait for the trial. |
+| #12–13 | All 40 examples owner-reviewed. Detectors scored on frozen snapshots against the confirmed export on 2026-12-07; counts in [LABELING](LABELING.md). The Europe trial is complete; its counts are in VERIFICATION (2026-12-07). |
 | Known detector misses | India-remote v2 and Europe sponsorship v2 implemented with fictional regression cases. Frozen prediction deltas and accuracy are recorded separately. |
 | #15, #14, #16 | Europe comparison only (D035): owner title rules, production skill mentions, growth interests, country tiers and sponsorship, against newest first on the same roles. Full seniority, pay, India track and ranked categories remain open. |
 | #17 | Description and skills search remains open. Reading description text for ranking does not implement user search. |

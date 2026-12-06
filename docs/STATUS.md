@@ -2,13 +2,13 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-07 (trial rebuilt on fresh data, detectors scored)
+Last updated: 2026-12-07 (Europe trial complete; facts panel on trial cards)
 
 ## Next action
 
-1. **Review the Europe shortlist trial** at `/trial` (start the app as below). Restarted 2026-12-07 with a key-facts panel on every card (D036): 16 blinded cards from 33 distinct matching roles in the 2026-12-06 collection, 0 decisions. Choose Save, Needs verification or Dismiss on each; both orderings and their counts appear after the last card. Prepared under D035: both lists use the same roles, one ordered by profile evidence and one newest first.
+1. **Decide what the trial result means (D035 revisit).** The trial is complete: newest first 10 of 10 useful, profile order 9 of 10, 15 of 16 cards useful overall (counts in VERIFICATION). The filter did the work; ordering by profile skills did not beat recency. Claude's proposal: record D037, keep the filter, and replace the trial with a permanent Europe matches view showing all 33 matching roles newest first with the key facts. Then work on sponsorship: it was unknown on 14 of 16 cards.
 2. Optional, two minutes: on the labelled-set review page, the label for Grafana "Senior Backend Engineer - Databases - Analytics | Canada | Remote" (made 2026-11-08) has reason tags that conflict with its untouched India-remote check. If the check should read INELIGIBLE, mark it, then ask Claude to re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
-3. After the trial: decide whether profile ordering earns its place (D035 revisit condition), then BACKLOG P3. India has no suitable role in current feeds, so new India employer sources (#22–23) remain the main coverage gap.
+3. Then BACKLOG P3. India has no suitable role in current feeds, so new India employer sources (#22–23) remain the main coverage gap.
 
 ## Where things stand
 
@@ -31,11 +31,12 @@ Last updated: 2026-12-07 (trial rebuilt on fresh data, detectors scored)
 ## How to resume
 
 - Start: `npm run db:start`, then `npm run backend` and `npm run frontend` in separate terminals. Docker Desktop must be running.
-- Collection is on demand (owner decision, 2026-12-06; no scheduled task): `npm run daily` backs up, collects all feeds and reassesses; logs in `.local/logs/`. The last run was 2026-11-26.
+- Collection is on demand (owner decision, 2026-12-06; no scheduled task): `npm run daily` backs up, collects all feeds and reassesses; logs in `.local/logs/`. The last run was 2026-12-06.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
 
+- 2026-12-07: the owner completed the Europe trial (16 of 16 judged).
 - 2026-12-07: trial cards show key facts from fixed rules: country, work model, posting date, sponsorship sentence, profile skills named, pay and language lines (D036). At the owner's request the trial restarted with the same 16 cards after a backup; the 3 earlier decisions were cleared.
 - 2026-12-07: took over the midpoint work and committed it in five parts. Upgraded Next.js to 16.4.6 for published advisories; build and browser tests pass. Exported the confirmed labels and scored the detectors. Fresh collection. Rebuilt the trial (D035): same roles in both lists, newest-first baseline, owner title rules, ambiguous skill words, per-country copies merged, replacement only while no decision exists. Then, on the owner's answer, mobile roles are excluded like frontend, while backend work for a mobile or sales product is kept (matcher v4); the prepared trial is unaffected.
 - 2026-12-06: D029–D034 recorded; added the frozen scorer, narrow detector fixes, Europe trial, and India coverage counts. Reassessed 1,845 snapshots offline; 40 frozen examples verified, 5 India-remote and 4 sponsorship outputs changed. Backed up and migrated PostgreSQL. Lint, strict typecheck, 218 unit tests and 80 integration tests passed. Browser and full build checks blocked as above. See VERIFICATION.
