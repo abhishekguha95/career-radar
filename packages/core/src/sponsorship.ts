@@ -1,6 +1,8 @@
 import type { EligibilityEvidence, NormalizedRecord, SponsorshipSignal } from '@career-radar/contracts';
 
-export const EUROPE_SPONSORSHIP_CLASSIFIER_VERSION = 'europe-sponsorship-v1';
+import { activeDetectorVersions } from '@career-radar/contracts';
+
+export const EUROPE_SPONSORSHIP_CLASSIFIER_VERSION = activeDetectorVersions.EUROPE_SPONSORSHIP;
 const DISCLAIMER = 'Posting-level sponsorship statement only. It does not establish a legal visa route, employer licence or registration, salary threshold, or willingness to hire applicants from India; verify with official sources.';
 
 // Complete statements observed in reviewed employer postings. Keyword matches are deliberately avoided:
@@ -24,7 +26,7 @@ const noSponsorshipRules = [
 const rightToWorkRules = [
   /^you (?:have|must have|will need) (?:the|a valid) right to work in [a-z][a-z ]+(?:,? and (?:you're|you are|are) already located in the country)?$/,
   /^availability and the right to work in [a-z][a-z ]+$/,
-  /^subject to having the right to work in the country of (?:choice|employment)$/,
+  /^subject to having the right to work in the country of employment$/,
   /^(?:please note that )?this role requires candidates to (?:possess|have) a valid right to work in [a-z][a-z ]+$/,
   /^(?:please note: )?(?:we can hire .+ but )?you will need to be physically based in the country of your choice with a valid right to work$/,
 ];

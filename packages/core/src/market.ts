@@ -1,6 +1,8 @@
 import type { Market, MarketEvidence, MarketSignal, NormalizedRecord } from '@career-radar/contracts';
 
-export const LOCATION_MARKET_CLASSIFIER_VERSION = 'location-market-v2';
+import { activeDetectorVersions } from '@career-radar/contracts';
+
+export const LOCATION_MARKET_CLASSIFIER_VERSION = activeDetectorVersions.LOCATION_MARKET;
 const DISCLAIMER = 'Derived from source location fields only. A market is where the source places the role, not where you may legally work or be hired from.';
 
 // UK & Europe: EU, EEA, Switzerland, the UK and other states wholly in Europe. Transcontinental or

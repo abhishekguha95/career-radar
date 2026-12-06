@@ -1,6 +1,8 @@
 import type { EligibilityEvidence, EligibilitySignal, NormalizedRecord } from '@career-radar/contracts';
 
-export const INDIA_REMOTE_CLASSIFIER_VERSION = 'india-remote-v1';
+import { activeDetectorVersions } from '@career-radar/contracts';
+
+export const INDIA_REMOTE_CLASSIFIER_VERSION = activeDetectorVersions.INDIA_REMOTE;
 const DISCLAIMER = 'Source-reported residence/remote-work signal only. Work authorization, sponsorship, and overall application eligibility require verification.';
 
 // Deliberately recognize a few complete statements rather than combine keywords.
@@ -33,6 +35,23 @@ export function assessIndiaRemote(record: NormalizedRecord): EligibilitySignal {
     };
     if (permissionRules.some((rule) => rule.test(normalized))) permissions.push(evidence);
     if (exclusionRules.some((rule) => rule.test(normalized))) exclusions.push(evidence);
+  }
+  // An explicit ATS location is evidence for this role. Require agreement across listed places.
+  const location = record.job.location?.trim() ?? '';
+  const places = [location, ...record.job.allLocations.map(place => place.trim())];
+  const indiaLocation = places.every(place => /^India\s*\(Remote\)$/i.test(place));
+  const americanLocation = places.every(place => /^(?:United States|Canada)\s*\(Remote\)$/i.test(place));
+  const locationEvidence: EligibilityEvidence = { text: location, field: 'location',
+    start: (record.job.location ?? '').indexOf(location), end: (record.job.location ?? '').indexOf(location) + location.length,
+    sourceUrl: record.job.canonicalUrl, observedAt: record.provenance.observedAt };
+  if (indiaLocation && (!record.job.country || record.job.country === 'IN')) permissions.push(locationEvidence);
+  if (indiaLocation || (americanLocation && (!record.job.country || ['US','CA'].includes(record.job.country)))) {
+    const scope = /(?:^|(?<=[.!?\n]))\s*(This is a remote position\.\s*We are (?:looking for|seeking) candidates in (?:the )?US and Canada\.|This is a remote opportunity, and we would be interested in applicants located in the US or Canada\.)/i.exec(text);
+    if (scope?.[1]) {
+      const start = scope.index + scope[0].indexOf(scope[1]);
+      if (americanLocation) exclusions.push(locationEvidence);
+      exclusions.push({ ...locationEvidence, field: 'description', text: scope[1], start, end: start + scope[1].length });
+    }
   }
   const evidence = [...permissions, ...exclusions];
   let result: EligibilitySignal['result'] = 'UNKNOWN';

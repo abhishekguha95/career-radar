@@ -2,6 +2,12 @@ import { z } from 'zod';
 
 export * from './search-profile.js';
 
+export const activeDetectorVersions = {
+  INDIA_REMOTE: 'india-remote-v2',
+  EUROPE_SPONSORSHIP: 'europe-sponsorship-v2',
+  LOCATION_MARKET: 'location-market-v2',
+} as const;
+
 export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE', 'ASHBY']);
 // EMPLOYER is real-search data; PROVIDER_DEMO and SAMPLE are demonstrations, whatever their collection mode.
 export const sourcePurposeSchema = z.enum(['EMPLOYER', 'PROVIDER_DEMO', 'SAMPLE']);

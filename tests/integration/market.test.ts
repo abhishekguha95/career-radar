@@ -58,6 +58,16 @@ describe('location market assessments', () => {
     expect((await request(app.getHttpServer()).get('/jobs?market=ABROAD').expect(400)).body.error.code).toBe('INVALID_QUERY');
   });
 
+  it('uses the active version for display and filtering when another version was checked later', async () => {
+    await db.pool.query(`INSERT INTO location_market_assessments
+      (snapshot_id,markets,countries,reason_codes,evidence,classifier_version,disclaimer,checked_at)
+      SELECT current_snapshot_id,ARRAY['OTHER'],ARRAY['US'],'[]','[]','experimental-v99','unused',now() + interval '1 year'
+      FROM job_postings WHERE external_id='india'`);
+    expect(await titles('&market=INDIA')).toContain('india');
+    expect(await titles('&market=OTHER')).not.toContain('india');
+    expect((await list('')).data.find(job => job.externalId === 'india')?.market?.classifierVersion).toBe('location-market-v2');
+  });
+
   it('enforces the market vocabulary and country codes in PostgreSQL', async () => {
     const snapshot = (await db.pool.query('SELECT current_snapshot_id AS id FROM job_postings LIMIT 1')).rows[0].id;
     const insert = (markets: string[], countries: string[], version: string) => db.pool.query(`INSERT INTO location_market_assessments

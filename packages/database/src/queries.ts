@@ -1,5 +1,6 @@
 import type { Dataset, EligibilitySignal, JobsQuery, MarketSignal, SponsorshipSignal, NormalizedJob, Provenance, SourcesQuery } from '@career-radar/contracts';
 import type { Pool, PoolClient } from 'pg';
+import { activeDetectorVersions } from '@career-radar/contracts';
 
 interface JobRow<T> {
   id: string;
@@ -24,7 +25,7 @@ function latestAssessment(context: 'INDIA_REMOTE' | 'EUROPE_SPONSORSHIP'): strin
   return `SELECT jsonb_build_object('context',e.context,'result',e.result,'reasonCodes',e.reason_codes,
       'evidence',e.evidence,'classifierVersion',e.classifier_version,'disclaimer',e.disclaimer) AS signal
     FROM eligibility_assessments e WHERE e.snapshot_id=p.current_snapshot_id AND e.context='${context}'
-    ORDER BY e.checked_at DESC,e.classifier_version DESC LIMIT 1`;
+    AND e.classifier_version='${activeDetectorVersions[context]}'`;
 }
 
 // The source's latest complete, successful run. PARTIAL/FAILED/ABORTED runs never establish absence.
@@ -34,7 +35,7 @@ const latestComplete = `SELECT rc.id,rc.started_at,rc.finished_at FROM ingestion
 const notSeen = `EXISTS (SELECT 1 FROM ingestion_runs lr, LATERAL (${latestComplete}) lc WHERE lr.id=p.last_run_id AND lr.started_at<lc.started_at)`;
 
 const latestMarkets = `(SELECT m.markets FROM location_market_assessments m WHERE m.snapshot_id=p.current_snapshot_id
-  ORDER BY m.checked_at DESC,m.classifier_version DESC LIMIT 1)`;
+  AND m.classifier_version='${activeDetectorVersions.LOCATION_MARKET}')`;
 
 const joins = `FROM job_postings p
   JOIN job_sources s ON s.id=p.source_id
@@ -46,7 +47,7 @@ const joins = `FROM job_postings p
   LEFT JOIN LATERAL (SELECT jsonb_build_object('context','LOCATION_MARKET','markets',to_jsonb(m.markets),'countries',to_jsonb(m.countries),
       'reasonCodes',m.reason_codes,'evidence',m.evidence,'classifierVersion',m.classifier_version,'disclaimer',m.disclaimer) AS signal
     FROM location_market_assessments m WHERE m.snapshot_id=p.current_snapshot_id
-    ORDER BY m.checked_at DESC,m.classifier_version DESC LIMIT 1) mk ON true`;
+    AND m.classifier_version='${activeDetectorVersions.LOCATION_MARKET}') mk ON true`;
 
 const columns = `p.id,p.opportunity_id,p.first_seen_at,p.last_seen_at,p.external_status,p.last_provenance,
   jsonb_build_object('id',s.id,'provider',s.provider,'region',s.region,'site',s.site,'mode',s.mode,'purpose',s.purpose,
@@ -141,7 +142,7 @@ export class JobsReader {
     if (query.dataset) conditions.push(datasetCondition[query.dataset]);
     if (query.sponsorship) {
       conditions.push(`(SELECT e.result FROM eligibility_assessments e WHERE e.snapshot_id=p.current_snapshot_id AND e.context='EUROPE_SPONSORSHIP'
-        ORDER BY e.checked_at DESC,e.classifier_version DESC LIMIT 1)=${add(query.sponsorship)}`);
+        AND e.classifier_version='${activeDetectorVersions.EUROPE_SPONSORSHIP}')=${add(query.sponsorship)}`);
     }
     // Unknown includes postings not yet assessed and those whose locations name no recognized place.
     if (query.market === 'UNKNOWN') conditions.push(`coalesce(cardinality(${latestMarkets}),0)=0`);

@@ -31,7 +31,7 @@ describe('narrow India-remote geography signal', () => {
     'This role is open to remote applicants residing in India.',
     'We can hire remotely in India for this role.',
   ])('recognizes explicit source permission: %s', (text) => {
-    expect(assessIndiaRemote(record(text))).toMatchObject({ result: 'ELIGIBLE', context: 'INDIA_REMOTE', classifierVersion: 'india-remote-v1', reasonCodes: ['EXPLICIT_INDIA_REMOTE_PERMISSION'] });
+    expect(assessIndiaRemote(record(text))).toMatchObject({ result: 'ELIGIBLE', context: 'INDIA_REMOTE', classifierVersion: 'india-remote-v2', reasonCodes: ['EXPLICIT_INDIA_REMOTE_PERMISSION'] });
   });
 
   it.each([
@@ -42,6 +42,19 @@ describe('narrow India-remote geography signal', () => {
     'Remote work from India is not permitted for this role.',
   ])('recognizes explicit residence exclusion: %s', (text) => {
     expect(assessIndiaRemote(record(text)).result).toBe('INELIGIBLE');
+  });
+
+  it('uses explicit remote locations and requires corroboration for US/Canada recruiting language', () => {
+    const example = record('This is a remote position. We are seeking candidates in US and Canada.');
+    const at = (location: string) => ({ ...example, job: { ...example.job, country: null, location, allLocations: [location] } });
+    expect(assessIndiaRemote(at('Canada (Remote)')).result).toBe('INELIGIBLE');
+    expect(assessIndiaRemote(at('Worldwide')).result).toBe('UNKNOWN');
+    const india = at('India (Remote)');
+    expect(assessIndiaRemote(india).result).toBe('UNKNOWN');
+    india.job.description = 'Build services.';
+    expect(assessIndiaRemote(india)).toMatchObject({ result: 'ELIGIBLE', evidence: [{ field: 'location', text: 'India (Remote)' }] });
+    india.job.allLocations.push('Canada (Remote)');
+    expect(assessIndiaRemote(india).result).toBe('UNKNOWN');
   });
 
   it('keeps precise source offsets and observation evidence', () => {

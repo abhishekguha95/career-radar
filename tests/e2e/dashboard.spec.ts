@@ -110,7 +110,7 @@ test('filters by sponsorship statement and shows it separately from the India-re
   await expect(panel).toContainText('India-remote geography signal');
   await expect(panel).toContainText('Europe sponsorship statement');
   await expect(panel).toContainText('Sponsorship not stated');
-  await expect(panel).toContainText('europe-sponsorship-v1');
+  await expect(panel).toContainText('europe-sponsorship-v2');
 });
 
 test('filters by location market and explains the matched locations', async ({ page }) => {

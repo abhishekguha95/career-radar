@@ -79,7 +79,7 @@ describe('read-only HTTP API backed by PostgreSQL', () => {
     const job = response.body.data;
     expect(jobDetailResponseSchema.safeParse(response.body).success).toBe(true);
     expect(jobDetailResponseSchema.safeParse({ data: { ...job, canonicalUrl: 'javascript:alert(1)' } }).success).toBe(false);
-    expect(job).toMatchObject({ externalId: 'backend-001', source: { mode: 'FIXTURE' }, eligibility: { context: 'INDIA_REMOTE', result: 'ELIGIBLE', classifierVersion: 'india-remote-v1' } });
+    expect(job).toMatchObject({ externalId: 'backend-001', source: { mode: 'FIXTURE' }, eligibility: { context: 'INDIA_REMOTE', result: 'ELIGIBLE', classifierVersion: 'india-remote-v2' } });
     expect(job.provenance.currentSnapshot.raw.id).toBe('backend-001');
     expect(job.provenance.currentSnapshot.mappingVersion).toBe('lever-v1');
     expect(job.provenance.latestObservation.observedAt).toBe('2026-10-20T10:00:00.000Z');

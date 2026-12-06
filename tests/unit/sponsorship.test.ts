@@ -17,7 +17,7 @@ describe('Europe sponsorship statement signal', () => {
     'London | GBP 90,000 | ✅ Visa sponsorship & relocation available',
   ])('recognizes explicit sponsorship: %s', (text) => {
     const signal = assess(`Build payment services.\n${text}`);
-    expect(signal).toMatchObject({ context: 'EUROPE_SPONSORSHIP', result: 'OFFERED', reasonCodes: ['EXPLICIT_SPONSORSHIP_OFFERED'], classifierVersion: 'europe-sponsorship-v1' });
+    expect(signal).toMatchObject({ context: 'EUROPE_SPONSORSHIP', result: 'OFFERED', reasonCodes: ['EXPLICIT_SPONSORSHIP_OFFERED'], classifierVersion: 'europe-sponsorship-v2' });
     expect(signal.evidence).toHaveLength(1);
   });
 
@@ -37,7 +37,7 @@ describe('Europe sponsorship statement signal', () => {
     ['We are not able to sponsor a visa for this role', ['EXPLICIT_NO_SPONSORSHIP']],
     ['Visa sponsorship: We are unable to offer visa sponsorship for this role.', ['EXPLICIT_NO_SPONSORSHIP']],
     ['* You have the right to work in Germany', ['EXISTING_RIGHT_TO_WORK_REQUIRED']],
-    ['*Subject to having the right to work in the country of choice', ['EXISTING_RIGHT_TO_WORK_REQUIRED']],
+    ['Subject to having the right to work in the country of employment.', ['EXISTING_RIGHT_TO_WORK_REQUIRED']],
     ['Please note: We can hire on a hybrid set-up in any listed location but you will need to be physically based in the country of your choice with a valid right to work.', ['EXISTING_RIGHT_TO_WORK_REQUIRED']],
     ['Please note that this role requires candidates to possess a valid right to work in Ireland. We are unable to provide work visa sponsorship for this position in accordance with local rules.', ['EXPLICIT_NO_SPONSORSHIP', 'EXISTING_RIGHT_TO_WORK_REQUIRED']],
   ])('recognizes explicit non-support: %s', (text, reasonCodes) => {
@@ -46,6 +46,7 @@ describe('Europe sponsorship statement signal', () => {
 
   it.each([
     [undefined, 'NO_EXPLICIT_SPONSORSHIP_EVIDENCE'],
+    ['Work from abroad for 15 days. *Subject to having the right to work in the country of choice', 'NO_EXPLICIT_SPONSORSHIP_EVIDENCE'],
     ['Familiarity with Visa and Mastercard interchange rules is helpful.', 'NO_EXPLICIT_SPONSORSHIP_EVIDENCE'],
     ['Make progress visible to executive sponsors.', 'NO_EXPLICIT_SPONSORSHIP_EVIDENCE'],
     ['Mentor and sponsor senior engineers.', 'NO_EXPLICIT_SPONSORSHIP_EVIDENCE'],
