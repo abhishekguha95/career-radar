@@ -238,6 +238,15 @@ Items from [BACKLOG](BACKLOG.md) P0.
 - Not run: registering the scheduled task (left to the owner, as it changes the machine).
 - `npm run test:ui` after the owner stopped the dev servers: **22 desktop/mobile browser tests passed** (1.6 min), covering P0 and P1 additions: informative-only card badges and the Guide sample link, "Remote or unspecified" workplace, market filter with v2, and not-seen postings marked but not hidden, with listing filter counts. The mobile screenshot shows no horizontal overflow.
 
+## Midpoint Europe trial (2026-12-06)
+
+- `npm run lint`, `npm run typecheck`, `npm test` (218 passed) and `npm run test:integration` (80 passed) verified the checkpoint. The trial integration case exercises a fictional live response, sample exclusion, idempotent preparation and writes, blind reads, origin rejection and final reveal.
+- `npm run db:backup` wrote an 8,407,867-byte dump. `npm run db:migrate` applied the trial migration. Offline reassessment added 3,690 versioned assessments across 1,845 snapshots. The original revisions and detector rows remain available.
+- `node apps/ingest/dist/evaluate.js` verified 40 frozen snapshot identities and texts. 5 India-remote and 4 sponsorship predictions changed; market and workplace changed on zero examples. The confirmed export was unavailable. These are deltas, with accuracy pending.
+- `node apps/ingest/dist/prepare-trial.js` created a Europe comparison using the November 26 stored collection. Reading the trial confirmed 649 pool members, 20 distinct selected snapshots, zero decisions, and hidden ranks/reasons. Twenty employers had current records in the India yield report; 57 postings were India-located or explicitly India-remote, one had a target/stretch title.
+- `npm run build` compiled the new route and passed Next's TypeScript stage, then returned exit 1 with a security advisory for installed Next.js 16.4.2. `npm run test:ui` prepared a fictional trial and started the API; Next dev returned the same advisory before Playwright could start. Desktop/mobile behavior and a complete production build are unverified. A framework upgrade needs its own compatibility check.
+- Review time measures visible time on the final visit to each card. With up to 20 judged union members, pooled recall at ten is measurable. Full-corpus recall, recall at 25, follow-up completion, independently measured per-list session time and India shortlist quality remain unevaluated.
+
 ## Limits of the evidence
 
 2026-10-22 Phase 3A research: eight-employer coverage matrix added in EMPLOYER_COVERAGE.md, with unresolved integrations recorded rather than guessed. Bounded read-only GETs to the employer-linked Greenhouse feeds returned Grafana 143/143 records (2,239,464 bytes), Razorpay 26/26 (378,269 bytes), and Wolt 202/202 (2,394,562 bytes). No database import, raw posting artifact, new dependency or application change in this research increment. Diff whitespace checks passed; application checks were not rerun for these research documents. Scheduler/ranking behavior remains unimplemented.

@@ -2,6 +2,22 @@
 
 Plan approved 2026-10-21. Record changes here with supporting evidence; do not treat tool preferences as permanent constraints.
 
+## Midpoint decisions, 2026-12-06
+
+The owner authorized proceeding with the midpoint review. Each decision below can be revised independently.
+
+| ID | Choice and evidence | Cost, alternative and revisit condition |
+|---|---|---|
+| D029 | Use one explicit active classifier version per context for display, filtering and trial preparation. Reassessment can share an observation timestamp with older versions. | A version bump needs an offline reassessment. Expose missing active rows as unassessed. Revisit if concurrent production versions are needed. |
+| D030 | Use the 40 frozen snapshot labels for calibration. Count correct, unknown-when-known, and wrong asserted values, including false exclusions. Run a separate Europe comparison on the union of each ordering's first ten, excluding calibration postings. Count saves and verification decisions separately and report pooled recall only with its denominator. | A blind owner review takes up to 20 decisions. Revisit sampling when a track has too few useful examples or near-identical reposts dominate. Draft agreement is a workflow statistic. |
+| D031 | Pilot a deterministic Europe shortlist using role, skills, growth, destination and role-specific sponsorship evidence. Compare with last observation on the same geographic pool. Freeze membership, order, snapshot and versions in PostgreSQL. Show identical source text in shuffled order before revealing the result. | Two small trial tables and local review actions buy reproducibility and resumption. Persisting every match or adding model scoring would cost more. Revisit after inspecting useful roles, missed roles and review time. |
+| D032 | Move India employer coverage forward alongside the Europe trial. Count current India-located or explicitly India-remote postings and plausible role titles per existing employer. Prioritize employer-linked supported boards with target roles before adding a provider. | Title yield is a discovery proxy. Revisit connectors when multiple priority employers with suitable roles are unreachable. |
+| D033 | Keep exact snapshot history. Bind each trial decision to the snapshot read. For future repeat suppression, compare title, work location, disclosed pay and role-specific support with the reviewed revision and explain what changed. | The latest collection counted 503 revisions, including formatting and boilerplate. Start with explicit field differences. Revisit description-only change detection on labelled pairs before automating resurfacing. |
+
+D034 (2026-12-06). For the reported detector misses, v2 accepts the complete structured location “India (Remote)” with agreeing listed places. US/Canada recruiting language requires corroborating remote location metadata or yields a conflict with explicit India location. The “country of choice” benefit footnote is insufficient evidence of hiring policy. The “country of employment” rule remains. An alternative was a broad country-name or right-to-work keyword rule, which would turn optional travel benefits into hiring exclusions. Preserve v1, report changed predictions separately from accuracy, and revisit these narrow rules against confirmed corrections. One abstention on US/Canada text with qualifying context remains deliberate for this trial.
+
+## Earlier decisions
+
 | Decision | Choice and rationale | Alternative / revisit condition |
 | --- | --- | --- |
 | D001: boundaries | TypeScript modular monolith; NestJS API and separate CLI share modules. Explicit validation and DI; ingestion does not block HTTP requests. | Fastify alone is smaller; Next.js route handlers reduce app count. Revisit if Nest ceremony outweighs module/testing value. |

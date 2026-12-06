@@ -40,6 +40,14 @@ PostgreSQL binds only to 127.0.0.1:54329. Compose uses disposable local credenti
 
 The frontend reads the API on the server using a private loopback origin, defaulting to API_PORT or 3001. Set CAREER_RADAR_API_ORIGIN in .env if needed. No browser CORS configuration or public database URL is needed. The frontend dev port defaults to 3000 (override with the process PORT environment variable).
 
+## Europe shortlist trial
+
+Run `npm run db:migrate` and `npm run trial:prepare` with the reviewed private profile and v1 selection manifest in place. Preparation uses current stored employer snapshots and resumes an unfinished trial. The terminal reports India employer coverage counts. Open **Shortlist trial** in the dashboard to review up to twenty shuffled roles, the union of two lists of up to ten each. Choose Save, Needs verification or Dismiss. Each first judgment is final within the blind comparison. A completed trial reveals the orderings, profile-match reasons, useful roles in the judged pool and time spent viewing each list’s cards. Refreshing an unfinished card restarts that card’s visible-time estimate.
+
+The same local API now serves `GET /trial` and accepts a loopback-only review write from the dashboard's server action. PostgreSQL backups include trial decisions. Review history can be reopened with `/trial?id=<trial-uuid>`. The browser reads the frozen source text even if the posting later changes.
+
+Run `npm run metrics` to verify the 40 evaluation snapshots and count prediction changes. With a confirmed export, `npm run metrics -- .local/labels/confirmed-v1.json` also scores original and active predictions. See [label input and scoring](docs/LABELING.md).
+
 ## Query the API (second PowerShell terminal)
 
 ```powershell

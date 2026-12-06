@@ -2,6 +2,12 @@
 
 Research date: 2026-10-22, Asia/Kolkata. This is a small source-coverage study for the India & Global Remote and Europe Relocation tracks, not a shortlist or a claim of candidate eligibility. An accessible feed does not establish that every record is a current vacancy, that a role is relevant, or that sponsorship is offered. Counts describe the responses observed, not the whole hiring market.
 
+## India follow-up, 2026-12-06
+
+The employer's own open positions page listed senior backend and API platform engineering titles in Bangalore. This makes Postman a priority for verifying an employer-linked feed. Its application integration and role-specific permission for remote work still need verification. [Postman openings](https://www.postman.com/company/careers/open-positions/)
+
+Trial preparation prints two current counts for each represented employer: India location or explicit India-remote evidence, then the subset with a target/stretch title. Compare those counts across collections when selecting the next employer. Employers without current observed postings are outside this report.
+
 ## Employer/source matrix
 
 | Employer / official starting page | Research track and rationale | Provider / verified board | Outcome and remaining gap |

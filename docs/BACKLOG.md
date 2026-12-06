@@ -4,6 +4,19 @@ Compiled 2026-11-08 from an owner-requested whole-application review plus an ind
 
 Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5; P6 coverage in parallel when convenient; P7 UI items land with the features they depend on.
 
+## Midpoint checkpoint (2026-12-06)
+
+| Earlier review | Current scope |
+|---|---|
+| #12–13 | All 40 examples owner-reviewed. Score frozen snapshots using confirmed exported answers. Track counts and false exclusions per detector. |
+| Known detector misses | India-remote v2 and Europe sponsorship v2 implemented with fictional regression cases. Frozen prediction deltas and accuracy are recorded separately. |
+| #15, #14, #16 | Europe comparison only. Title family, production skill mentions, growth interests, country tiers and sponsorship. Full seniority, pay, India track and ranked categories remain open. |
+| #17 | Description and skills search remains open. Reading description text for ranking does not implement user search. |
+| #18–19 | Blind trial judgments persist per snapshot. General save/dismiss, reasons, undo and feedback remain open. |
+| #21–23 | On-demand collection. India employer yield and source research first. Briefing and scheduling remain later work. |
+
+See [decisions D029–D034](DECISIONS.md) and [current verification](STATUS.md).
+
 ## P0 — Fix misleading output
 
 | # | Item | Why | Size | Status |
@@ -29,7 +42,7 @@ Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5
 
 | # | Item | Why | Size | Status |
 |---|---|---|---|---|
-| 12 | Owner-reviewed labeled set (~40 real postings, growing): fit, stretch, blockers, market, sponsorship, workplace | Measures every classifier before ranking | M | In review: 40 postings on a private review page (see LABELING) |
+| 12 | Owner-reviewed labeled set (~40 real postings, growing): fit, stretch, blockers, market, sponsorship, workplace | Measures every classifier before ranking | M | Done for v1: 40 confirmed in private review page (see LABELING) |
 | 13 | Metrics: useful jobs in top ten, missed relevant roles, wrong eligibility signals, review time, follow-up completion | Shows whether extra sophistication earns its cost | S | |
 
 ## P3 — Profile-driven shortlisting

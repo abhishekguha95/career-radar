@@ -2,17 +2,19 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-06 (last code change: 2026-11-08, `6815bdf`)
+Last updated: 2026-12-06 (Europe trial checkpoint)
 
 ## Next action
 
-1. **BACKLOG #13, metrics.** Labelled set v1 is complete: 40 of 40 labelled, 35 of 38 Claude drafts accepted unchanged. Claude proposed definitions on 2026-12-06 (detector results split into correct, unknown-when-known and confidently wrong; shortlist recall in the top 10 and 25 per track after P3; review time and follow-up completion deferred to P4/P5; evaluation on the frozen seed text). Waiting on the owner to agree before implementing (AGENTS.md). The labels will score the detectors first, then the P3 shortlisting baseline.
+1. **Verify the browser workflow before expanding scope.** The installed Next.js 16.4.2 build and dev commands exited on a package security advisory. Review a compatible patched version, then rerun `npm run build` and `npm run test:ui` (includes a fictional trial).
+2. The prepared Europe trial at `/trial` contains 20 blinded snapshots from a pool of 649 using the November 26 collection. All 20 await owner review. The comparison can resume after restarting the app.
+3. Supply the private confirmed-label export described in LABELING, then run `npm run metrics -- .local/labels/confirmed-v1.json` to score #13. The 40 frozen inputs and old/new predictions are verified. Keep accuracy pending until the confirmed answers are joined.
 
 ## Where things stand
 
 - Phases 1–2 done (ingestion, API, dashboard). Phase 3 in progress.
 - 22 real employer sources (Lever, Greenhouse, Ashby). The last collection, on 2026-11-26, fetched 1,286 postings on 20 feeds: 381 new, 503 changed, 402 unchanged, no feed warnings. Backlog P0 and P1 are done.
-- Current priority: P2, the evaluation baseline. Then P3 profile-driven shortlisting, P4 review workflow and P5 morning briefing. See [BACKLOG](BACKLOG.md).
+- Current scope: frozen evaluation and one blind Europe trial. India employer coverage runs alongside it. Full track views, pay, search, general review workflow and briefing stay in the backlog.
 - Known gap: India coverage is thin (BACKLOG #22–23).
 - Good openings found during the search are handled separately from app work until the app reaches a stable level (owner decision, 2026-12-06). They are tracked only in private Claude Docs, never in Git; ask Claude "where are we on applications".
 
@@ -21,7 +23,7 @@ Last updated: 2026-12-06 (last code change: 2026-11-08, `6815bdf`)
 - Employers repost the same role under a new external ID; Monzo did this with both backend roles on 2026-11-25. Exact identity treats each repost as a new posting. This is input for cross-source duplicate suggestions (BACKLOG #25).
 - An employer can reuse a posting ID for a different job. GoCardless turned "Site Reliability Engineer II" into "Senior Site Reliability Engineer (Database Focus)" under the same ID: new title, scope and pay range. Exact identity stores it as revision 2 of the same posting. Labels and "changed" signals tied to the old revision can then describe a job that no longer exists. A title change is a cheap signal worth surfacing.
 - 503 of the 905 previously known postings fetched on 2026-11-26 counted as "changed" after 18 days. In sampled cases the change was only formatting (Zopa), company boilerplate (N26, Tide) or invisible in the description text (Wolt, Intercom). The "materially changed" signal (D027, #8) may need to ignore formatting-only and boilerplate edits.
-- Detector misses found while labelling, now recorded as corrections in labels: India-remote ignores an "India (Remote)" location field and US/Canada residence wording. Sponsorship read a work-from-abroad right-to-work clause as "no sponsorship" (Zopa).
+- Detector v2 handles the observed India location, corroborated US/Canada recruiting wording and ambiguous right-to-work benefit footnote. One US/Canada seed still abstains under the existing qualifying-context rule. Confirmed labels are needed to quantify error changes.
 
 ## How to resume
 
@@ -31,6 +33,8 @@ Last updated: 2026-12-06 (last code change: 2026-11-08, `6815bdf`)
 
 ## Recently done
 
+- 2026-12-06: D029–D034 recorded; added the frozen scorer, narrow detector fixes, Europe trial, and India coverage counts. Reassessed 1,845 snapshots offline; 40 frozen examples verified, 5 India-remote and 4 sponsorship outputs changed. Backed up and migrated PostgreSQL. Lint, strict typecheck, 218 unit tests and 80 integration tests passed. Browser and full build checks blocked as above. See VERIFICATION.
+- 2026-12-06: reviewed product direction and architecture against the implementation. Proposed moving a small shortlist trial and India employer coverage forward, distinguishing source revisions from review-worthy changes, and explicitly selecting detector versions for evaluation and display.
 - 2026-12-06: daily scheduling postponed; collection stays on demand (D028 update). Metrics definitions proposed. Applications split out of app work and tracked only in Claude Docs.
 - 2026-11-27: labelled set v1 completed (owner reviewed all four batches); first application wave started in private docs (a tracker plus the first of four role prep pages); notice period recorded in the private profile; labelling language rule relaxed for Go and Java/Kotlin; Claude drafted batches 2 and 3 (postings 13–32).
 - 2026-11-26: status page; Claude-draft support on the review page; first 10 draft labels with a live check; a fresh collection.

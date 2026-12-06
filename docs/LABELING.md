@@ -40,6 +40,12 @@ Batch 1 review (2026-11-27): the owner kept 8 of 10 drafts and upgraded two "Not
 
 Batch 1 (2026-11-26) covers postings 1, 3, 5–12. Batch 2 (2026-11-27) covers postings 13–22; the owner accepted all 10. Batch 3 (2026-11-27) covers postings 23–32; the owner accepted all 10. Batch 4 (2026-11-27) covers postings 33–40, completing version 1. The owner kept 7 of 8; an enterprise IT/security role at Staff level moved from Stretch to Not for me. In total, 35 of 38 drafts were accepted unchanged. A collection run the same day found 6 of the 10 absent from their feeds. Monzo reposted both backend roles under new IDs with near-identical text.
 
+## Confirmed detector export
+
+The scorer accepts a private JSON array containing 40 unique matches to the frozen set. Each record has `postingId`, `snapshotId`, `confirmed: true` and an `expected` object with `market` (array), `indiaRemote`, `sponsorship` and `workplace` (single values). Use the existing detector vocabulary; unknown market is `["UNKNOWN"]`. Export final reviewed values, applying accepted seed values only where a confirmed review accepted them. Exclude draft records and free-text notes. Keep this file in the Git-ignored directory.
+
+`npm run metrics` verifies the seed against the exact stored revision and counts changes. Pass the confirmed export path to score original and active detector values. Each prediction is correct, unknown when the expected result was known, or a wrong assertion. False exclusion counts the subset of wrong assertions of INELIGIBLE or NOT_OFFERED. Market comparison uses exact set equality. Scores are counts on the selected calibration set.
+
 ## Use
 
 - Detector precision and recall per result, from accepted versus corrected checks.

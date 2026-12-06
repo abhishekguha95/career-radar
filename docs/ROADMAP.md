@@ -12,6 +12,10 @@ Phase 1 plan approved 2026-10-21. Work proceeds in independently verified commit
 | 5 | Application events and evidence-backed document drafts | Every generated claim traces to approved candidate evidence; human approval retained |
 | 6 | Deployment and operational hardening | Reviewed security, monitoring, backups, source-health and cost controls |
 
+## Midpoint implementation (2026-12-06)
+
+Phase 3 now includes a frozen evaluation runner and a Europe-only blind shortlist comparison. The pilot advances a small part of the review workflow. Full track views, pay, search, repeat handling and briefing remain separate increments. Decisions D029–D034, current verification and pending browser checks are in [DECISIONS](DECISIONS.md), [VERIFICATION](VERIFICATION.md) and [STATUS](STATUS.md).
+
 ## Phase 1 increments
 1. Workspace, local PostgreSQL, contracts, and project memory.
 2. Lever adapter, normalization, bounded fetching, fictional fixtures, and unit tests.
