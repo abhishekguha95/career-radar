@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export * from './search-profile.js';
+export * from './trial.js';
 
 export const activeDetectorVersions = {
   INDIA_REMOTE: 'india-remote-v2',

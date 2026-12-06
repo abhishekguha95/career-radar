@@ -1,0 +1,8 @@
+.trial-view { max-width: 64rem; min-width: 0; }
+.trial-card { margin: 1rem 0; padding: clamp(1rem, 3vw, 2rem); border: 1px solid #cad5cf; border-radius: .75rem; background: white; }
+.trial-card summary { cursor: pointer; }
+.trial-description { margin: 1.25rem 0; max-width: 76ch; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.trial-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.trial-scroll { max-width: 100%; overflow-x: auto; }
+.trial-table { border-collapse: collapse; width: 100%; background: white; }
+.trial-table th, .trial-table td { padding: .75rem; text-align: left; border-bottom: 1px solid #cad5cf; }

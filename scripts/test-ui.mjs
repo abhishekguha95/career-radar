@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createPool, JobRepository, loadEnvironment, migrate } from '../packages/database/dist/index.js';
+import { createPool, createTrial, JobRepository, loadEnvironment, migrate } from '../packages/database/dist/index.js';
 import { FixtureAdapter, ingest, readFixture } from '../packages/core/dist/index.js';
 
 loadEnvironment();
@@ -21,6 +21,9 @@ try {
   const greenhouse = await readFixture('fixtures/greenhouse/baseline.json');
   await ingest({ source: greenhouse.source, adapter: new FixtureAdapter(greenhouse), mode: 'FIXTURE', store });
   await store.upsertSource({ provider: 'LEVER', region: 'eu', site: 'fixture-not-run', employer: 'Waiting Fictional Source' }, 'LIVE');
+  const selected = (await pool.query('SELECT current_snapshot_id AS id,last_seen_at FROM job_postings ORDER BY id LIMIT 1')).rows[0];
+  await createTrial(pool, { profileVersion: 'fictional', matcherVersion: 'fixture-v1', poolSize: 1, lastCollectedAt: selected.last_seen_at,
+    items: [{ snapshotId: selected.id, baselineRank: 1, shortlistRank: 1, reasons: ['Fictional reason'] }] });
   const url = new URL(databaseUrl);
   url.searchParams.set('options', `-c search_path=${schema},public`);
   const code = await new Promise((resolve, reject) => {

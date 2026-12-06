@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { BadRequestException, Catch, ConsoleLogger, Controller, Get, HttpException, Inject, Injectable, Module, NotFoundException, Param, Query, ServiceUnavailableException } from '@nestjs/common';
 import type { ArgumentsHost, DynamicModule, ExceptionFilter } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { jobsQuerySchema, sourcesQuerySchema } from '@career-radar/contracts';
+import { jobsQuerySchema, reviewDecision, sourcesQuerySchema } from '@career-radar/contracts';
+import { ConflictException, ForbiddenException, Headers, Put } from '@nestjs/common';
+import { readTrial, recordTrialDecision } from '@career-radar/database';
 import { JobsReader, pendingMigrations } from '@career-radar/database';
 import type { Pool } from 'pg';
 import { z } from 'zod';
@@ -67,6 +69,36 @@ class JobsController {
   get(@Param('id') id: string) { return this.jobs.get(id); }
 }
 
+@Controller('trial')
+class TrialController {
+  constructor(@Inject(DATABASE) private readonly pool: Pool) {}
+
+  @Get()
+  read(@Query() input: unknown, @Headers('host') host: string) {
+    this.requireLocalHost(host);
+    const query = z.object({ id: z.uuid().optional() }).strict().safeParse(input);
+    if (!query.success) throw new BadRequestException();
+    return readTrial(this.pool, query.data.id);
+  }
+
+  private requireLocalHost(host: string) {
+    if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host)) throw new ForbiddenException();
+  }
+
+  @Put(':id/:snapshot/:decision/:seconds')
+  async decide(@Param() input: unknown, @Headers('host') host: string,
+    @Headers('origin') origin: string | undefined, @Headers('x-career-radar-review') marker: string | undefined) {
+    this.requireLocalHost(host);
+    if (origin || marker !== '1') throw new ForbiddenException();
+    const parsed = z.object({ id: z.uuid(), snapshot: z.uuid(), decision: reviewDecision,
+      seconds: z.string().regex(/^\d{1,5}$/).transform(Number).pipe(z.number().max(86400)) }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException();
+    const { id, snapshot, decision, seconds } = parsed.data;
+    if (!await recordTrialDecision(this.pool, id, snapshot, decision, seconds)) throw new ConflictException();
+    return { recorded: true };
+  }
+}
+
 @Controller('sources')
 class SourcesController {
   constructor(@Inject(JobsService) private readonly jobs: JobsService) {}
@@ -92,7 +124,7 @@ class HealthController {
 @Module({})
 class ApiModule {
   static register(pool: Pool): DynamicModule {
-    return { module: ApiModule, controllers: [HealthController, JobsController, SourcesController], providers: [{ provide: DATABASE, useValue: pool }, JobsService] };
+    return { module: ApiModule, controllers: [HealthController, JobsController, SourcesController, TrialController], providers: [{ provide: DATABASE, useValue: pool }, JobsService] };
   }
 }
 

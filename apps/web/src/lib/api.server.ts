@@ -1,4 +1,4 @@
-import { jobDetailResponseSchema, jobsResponseSchema, sourcesResponseSchema } from '@career-radar/contracts';
+import { jobDetailResponseSchema, jobsResponseSchema, sourcesResponseSchema, trialResponseSchema } from '@career-radar/contracts';
 import type { JobsQuery, SourcesQuery } from '@career-radar/contracts';
 import type { z } from 'zod';
 
@@ -6,7 +6,7 @@ export class ApiReadError extends Error {
   constructor(readonly status: number, readonly requestId: string | null = null) { super('Stored data could not be loaded'); }
 }
 
-function apiOrigin(): string {
+export function apiOrigin(): string {
   const url = new URL(process.env.CAREER_RADAR_API_ORIGIN ?? `http://127.0.0.1:${process.env.API_PORT ?? 3001}`);
   if (!['http:', 'https:'].includes(url.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
     throw new Error('CAREER_RADAR_API_ORIGIN must be a loopback origin');
@@ -22,6 +22,8 @@ async function read<T>(path: string, schema: z.ZodType<T>): Promise<T> {
   try { return schema.parse(await response.json()); }
   catch { throw new ApiReadError(502, response.headers.get('x-request-id')); }
 }
+
+export const readTrial = (id?: string) => read(id ? `/trial?id=${encodeURIComponent(id)}` : '/trial', trialResponseSchema);
 
 export function readJobs(query: JobsQuery) {
   const params = new URLSearchParams();
