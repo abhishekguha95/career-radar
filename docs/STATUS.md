@@ -2,19 +2,19 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-06 (Europe trial checkpoint)
+Last updated: 2026-12-07 (trial rebuilt on fresh data, detectors scored)
 
 ## Next action
 
-1. **Verify the browser workflow before expanding scope.** The installed Next.js 16.4.2 build and dev commands exited on a package security advisory. Review a compatible patched version, then rerun `npm run build` and `npm run test:ui` (includes a fictional trial).
-2. The prepared Europe trial at `/trial` contains 20 blinded snapshots from a pool of 649 using the November 26 collection. All 20 await owner review. The comparison can resume after restarting the app.
-3. Supply the private confirmed-label export described in LABELING, then run `npm run metrics -- .local/labels/confirmed-v1.json` to score #13. The 40 frozen inputs and old/new predictions are verified. Keep accuracy pending until the confirmed answers are joined.
+1. **Review the Europe shortlist trial** at `/trial` (start the app as below). 16 blinded cards from 33 distinct matching roles in the 2026-12-06 collection. Choose Save, Needs verification or Dismiss on each; both orderings and their counts appear after the last card. Prepared under D035: both lists use the same roles, one ordered by profile evidence and one newest first.
+2. Optional, two minutes: on the labelled-set review page, the label for Grafana "Senior Backend Engineer - Databases - Analytics | Canada | Remote" (made 2026-11-08) has reason tags that conflict with its untouched India-remote check. If the check should read INELIGIBLE, mark it, then ask Claude to re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
+3. After the trial: decide whether profile ordering earns its place (D035 revisit condition), then BACKLOG P3. India has no suitable role in current feeds, so new India employer sources (#22–23) remain the main coverage gap.
 
 ## Where things stand
 
 - Phases 1–2 done (ingestion, API, dashboard). Phase 3 in progress.
-- 22 real employer sources (Lever, Greenhouse, Ashby). The last collection, on 2026-11-26, fetched 1,286 postings on 20 feeds: 381 new, 503 changed, 402 unchanged, no feed warnings. Backlog P0 and P1 are done.
-- Current scope: frozen evaluation and one blind Europe trial. India employer coverage runs alongside it. Full track views, pay, search, general review workflow and briefing stay in the backlog.
+- 22 real employer sources (Lever, Greenhouse, Ashby). The last collection, on 2026-12-06, fetched 1,320 postings on 20 feeds: 196 new, 495 changed, 629 unchanged, no feed warnings. Backlog P0 and P1 are done.
+- Current scope: one blind Europe trial; detector scoring is done (LABELING). India employer coverage runs alongside it. Full track views, pay, search, general review workflow and briefing stay in the backlog.
 - Known gap: India coverage is thin (BACKLOG #22–23).
 - Good openings found during the search are handled separately from app work until the app reaches a stable level (owner decision, 2026-12-06). They are tracked only in private Claude Docs, never in Git; ask Claude "where are we on applications".
 
@@ -23,7 +23,10 @@ Last updated: 2026-12-06 (Europe trial checkpoint)
 - Employers repost the same role under a new external ID; Monzo did this with both backend roles on 2026-11-25. Exact identity treats each repost as a new posting. This is input for cross-source duplicate suggestions (BACKLOG #25).
 - An employer can reuse a posting ID for a different job. GoCardless turned "Site Reliability Engineer II" into "Senior Site Reliability Engineer (Database Focus)" under the same ID: new title, scope and pay range. Exact identity stores it as revision 2 of the same posting. Labels and "changed" signals tied to the old revision can then describe a job that no longer exists. A title change is a cheap signal worth surfacing.
 - 503 of the 905 previously known postings fetched on 2026-11-26 counted as "changed" after 18 days. In sampled cases the change was only formatting (Zopa), company boilerplate (N26, Tide) or invisible in the description text (Wolt, Intercom). The "materially changed" signal (D027, #8) may need to ignore formatting-only and boilerplate edits.
-- Detector v2 handles the observed India location, corroborated US/Canada recruiting wording and ambiguous right-to-work benefit footnote. One US/Canada seed still abstains under the existing qualifying-context rule. Confirmed labels are needed to quantify error changes.
+- Detector v2 on the 40 labels: sponsorship 40 correct (v1: 36, with 4 false "no sponsorship"); India-remote 38 correct, 1 deliberate abstention, 1 label conflict (v1: 35 correct, 5 unknown). Fit on the same labels that motivated it, so not yet evidence for unseen postings.
+- Workplace stays unknown on Greenhouse postings whose location reads "Country (Remote)": 6 of 40 labels. A narrow location-suffix rule would fix it.
+- `pnpm audit` still lists transitive advisories in NestJS's Express adapter (body-parser, multer), ESLint (cross-spawn, minimatch) and node-pg-migrate (glob). None blocks a command; worth a dependency review.
+- `.local/backups/` holds a 0-byte dump from 2026-12-06 06:22 UTC, from an interrupted backup attempt. The dump a minute later is the valid one.
 
 ## How to resume
 
@@ -33,6 +36,7 @@ Last updated: 2026-12-06 (Europe trial checkpoint)
 
 ## Recently done
 
+- 2026-12-07: took over the midpoint work and committed it in five parts. Upgraded Next.js to 16.4.6 for published advisories; build and browser tests pass. Exported the confirmed labels and scored the detectors. Fresh collection. Rebuilt the trial (D035): same roles in both lists, newest-first baseline, owner title rules, ambiguous skill words, per-country copies merged, replacement only while no decision exists.
 - 2026-12-06: D029–D034 recorded; added the frozen scorer, narrow detector fixes, Europe trial, and India coverage counts. Reassessed 1,845 snapshots offline; 40 frozen examples verified, 5 India-remote and 4 sponsorship outputs changed. Backed up and migrated PostgreSQL. Lint, strict typecheck, 218 unit tests and 80 integration tests passed. Browser and full build checks blocked as above. See VERIFICATION.
 - 2026-12-06: reviewed product direction and architecture against the implementation. Proposed moving a small shortlist trial and India employer coverage forward, distinguishing source revisions from review-worthy changes, and explicitly selecting detector versions for evaluation and display.
 - 2026-12-06: daily scheduling postponed; collection stays on demand (D028 update). Metrics definitions proposed. Applications split out of app work and tracked only in Claude Docs.

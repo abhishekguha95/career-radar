@@ -46,6 +46,23 @@ The scorer accepts a private JSON array containing 40 unique matches to the froz
 
 `npm run metrics` verifies the seed against the exact stored revision and counts changes. Pass the confirmed export path to score original and active detector values. Each prediction is correct, unknown when the expected result was known, or a wrong assertion. False exclusion counts the subset of wrong assertions of INELIGIBLE or NOT_OFFERED. Market comparison uses exact set equality. Scores are counts on the selected calibration set.
 
+## Version 1 detector scores (2026-12-07)
+
+The private export `.local/labels/confirmed-v1.json` was built from the review page's 40 confirmed labels. Ten labels corrected 15 detector values. `npm run metrics` on the frozen snapshots gave:
+
+| Detector | Seed (v1): correct / unknown when known / wrong | Active (v2): correct / unknown when known / wrong |
+|---|---|---|
+| Market (location-market-v2 in both) | 40 / 0 / 0 | 40 / 0 / 0 |
+| Sponsorship statement | 36 / 0 / 4, all false exclusions | 40 / 0 / 0 |
+| India-remote | 35 / 5 / 0 | 38 / 1 / 1, a false exclusion |
+| Workplace (source field) | 34 / 6 / 0 | 34 / 6 / 0 |
+
+How to read them:
+
+- The v2 rules were written from these same corrections, so the v2 counts are fit to the calibration set. They show the reported misses are fixed, not how v2 does on unseen postings.
+- The v2 India-remote "false exclusion" is a label conflict. One label made directly by the owner on 2026-11-08 gives the reason "Remote not open to India" but left the India-remote check untouched, which records UNKNOWN as accepted. v2 reads "applicants located in the US or Canada" with a Canada (Remote) location as INELIGIBLE. If the owner marks that check INELIGIBLE, v2 has 39 correct and the one deliberate abstention from D034.
+- All six workplace misses are Greenhouse postings with a location such as "Germany (Remote)" and no workplace field. The current rule keeps workplace unknown unless the source states it; reading the "(Remote)" location suffix is a possible narrow fix.
+
 ## Use
 
 - Detector precision and recall per result, from accepted versus corrected checks.

@@ -14,7 +14,7 @@ Phase 1 plan approved 2026-10-21. Work proceeds in independently verified commit
 
 ## Midpoint implementation (2026-12-06)
 
-Phase 3 now includes a frozen evaluation runner and a Europe-only blind shortlist comparison. The pilot advances a small part of the review workflow. Full track views, pay, search, repeat handling and briefing remain separate increments. Decisions D029–D034, current verification and pending browser checks are in [DECISIONS](DECISIONS.md), [VERIFICATION](VERIFICATION.md) and [STATUS](STATUS.md).
+Phase 3 now includes a frozen evaluation runner and a Europe-only blind shortlist comparison. The pilot advances a small part of the review workflow. Full track views, pay, search, repeat handling and briefing remain separate increments. Decisions D029–D035 and current verification are in [DECISIONS](DECISIONS.md), [VERIFICATION](VERIFICATION.md) and [STATUS](STATUS.md).
 
 ## Phase 1 increments
 1. Workspace, local PostgreSQL, contracts, and project memory.
