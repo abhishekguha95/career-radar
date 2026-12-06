@@ -42,9 +42,22 @@ it('applies the owner title rules and reads role families from the role, not the
   expect(roleFit('Senior C# Backend Engineer', profile)).toBeNull();
   expect(roleFit('Backend Engineer (Full-Stack)', profile)).toBeNull();
   expect(roleFit('Graduate Backend Engineer', profile)).toBeNull();
-  expect(roleFit('Backend Engineer, iOS', profile)).toBeNull();
-  expect(roleFit('Backend Engineer (Android)', profile)).toBeNull();
-  expect(roleFit('Mobile Backend Engineer', profile)).toBeNull();
+});
+
+it('excludes mobile and management roles but keeps backend work for a mobile or sales product', () => {
+  const generic = { ...profile, sharedSearch: { ...profile.sharedSearch, targetRoles: ['Senior Software Engineer - Backend', 'Senior Platform Engineer'] } };
+  expect(roleFit('Senior Software Engineer', generic)).toBe('target');
+  expect(roleFit('Senior Software Engineer, iOS', generic)).toBeNull();
+  expect(roleFit('Senior Software Engineer (Android)', generic)).toBeNull();
+  expect(roleFit('Software Engineer - Mobile Banking', generic)).toBeNull();
+  expect(roleFit('Android Platform Engineer', generic)).toBeNull();
+  expect(roleFit('Senior Software Engineer (Backend) - Mobile Banking', generic)).toBe('target');
+  expect(roleFit('Platform Engineer - Mobile Payments', generic)).toBe('target');
+  expect(roleFit('Backend Engineer - Mobile Banking', profile)).toBe('target');
+  expect(roleFit('Mobile Backend Engineer', profile)).toBe('target');
+  expect(roleFit('Backend Engineer - Sales Platform', profile)).toBe('target');
+  expect(roleFit('Backend Engineering Manager', profile)).toBeNull();
+  expect(roleFit('Engineering Manager, Backend', profile)).toBeNull();
 });
 
 it('keeps a Java or Kotlin role only with a sponsorship statement, as a stretch', () => {

@@ -1,6 +1,6 @@
 import type { SearchProfile } from '@career-radar/contracts';
 
-export const matcherVersion = 'europe-title-skills-v3';
+export const matcherVersion = 'europe-title-skills-v4';
 
 export interface TrialCandidate {
   id: string;
@@ -43,7 +43,16 @@ export function skillMentioned(description: string, skill: string): boolean {
 
 const roleFamilies = ['backend', 'platform', 'distributed systems', 'infrastructure', 'site reliability', 'software engineer', 'software development engineer'];
 // Owner rules in LABELING: junior and graduate roles, frontend, full-stack and mobile (iOS, Android) roles are poor fits.
-const excludedTitle = /\b(manager|director|intern|internship|frontend|fullstack|mobile|ios|android|sales|recruiter|junior|graduate|apprentice|trainee)\b/;
+// Seniority, frontend and full-stack words exclude wherever they appear in the title.
+const excludedTitle = /\b(intern|internship|junior|graduate|apprentice|trainee|frontend|fullstack)\b/;
+// Management, sales and recruiting exclude only when they name the role ("Engineering Manager", "Sales Engineer"),
+// not a team or product after a separator ("Backend Engineer - Sales Platform").
+const nonEngineeringRole = /\b(manager|director|sales|recruiter)\b/;
+// Mobile platforms exclude a mobile role ("Senior iOS Engineer", "Software Engineer, Android"), but not backend work for a
+// mobile product: a role naming backend ("Mobile Backend Engineer") or a server-side role with a mobile team or product
+// ("Backend Engineer - Mobile Banking", "Platform Engineer, Mobile Payments").
+const mobileRole = /\b(mobile|ios|android)\b/;
+const serverSide = /\b(backend|platform|infrastructure|site reliability|sre|distributed systems)\b/;
 // Owner rule in LABELING: C#- and C++-primary roles are "Not for me".
 const excludedLanguage = /(?:^|[^A-Za-z0-9])(?:C#|C\+\+|\.NET)(?![A-Za-z0-9])/i;
 
@@ -62,8 +71,12 @@ function titleHead(title: string): string {
 
 export function roleFit(title: string, profile: SearchProfile): 'target' | 'stretch' | null {
   const text = words(title);
-  if (excludedTitle.test(text) || excludedLanguage.test(title)) return null;
-  const head = words(titleHead(title));
+  const role = titleHead(title);
+  const head = words(role);
+  const qualifier = words(title.slice(role.length));
+  if (excludedTitle.test(text) || excludedLanguage.test(title) || nonEngineeringRole.test(head)) return null;
+  if (mobileRole.test(head) && !/ backend /.test(head)) return null;
+  if (mobileRole.test(qualifier) && !serverSide.test(head) && !/ backend /.test(qualifier)) return null;
   const engineeringTitle = /\b(engineer|developer|architect|sre)\b/.test(head);
   const specialized = engineeringTitle ? roleFamilies.filter(family => mentions(head, family)) : [];
   const matches = (roles: string[]) => roles.some(role => mentions(text, role) ||
