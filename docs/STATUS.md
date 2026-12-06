@@ -2,19 +2,20 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-07 (Europe trial complete; facts panel on trial cards)
+Last updated: 2026-12-07 (Europe matches page replaces the trial)
 
 ## Next action
 
-1. **Decide what the trial result means (D035 revisit).** The trial is complete: newest first 10 of 10 useful, profile order 9 of 10, 15 of 16 cards useful overall (counts in VERIFICATION). The filter did the work; ordering by profile skills did not beat recency. Claude's proposal: record D037, keep the filter, and replace the trial with a permanent Europe matches view showing all 33 matching roles newest first with the key facts. Then work on sponsorship: it was unknown on 14 of 16 cards.
-2. Optional, two minutes: on the labelled-set review page, the label for Grafana "Senior Backend Engineer - Databases - Analytics | Canada | Remote" (made 2026-11-08) has reason tags that conflict with its untouched India-remote check. If the check should read INELIGIBLE, mark it, then ask Claude to re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
-3. Then BACKLOG P3. India has no suitable role in current feeds, so new India employer sources (#22–23) remain the main coverage gap.
+1. **Review Europe matches** at `/europe` (start the app as below). 36 roles pass the Europe filter; 16 carry their trial decisions and 20 wait in "To review". Each card shows key facts; Save, Needs verification, Dismiss and Undo are recorded per posting (D037).
+2. **Decide on an employer-level sponsorship signal.** Sponsorship was unstated on 32 of 36 matches. The UK publishes a register of licensed visa sponsors; matching employer names against it is a new outside data source, so it needs a decision record first.
+3. Optional, two minutes: on the labelled-set review page, the label for Grafana "Senior Backend Engineer - Databases - Analytics | Canada | Remote" (made 2026-11-08) has reason tags that conflict with its untouched India-remote check. If the check should read INELIGIBLE, mark it, then ask Claude to re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
+4. Then BACKLOG P3. India has no suitable role in current feeds, so new India employer sources (#22–23) remain the main coverage gap.
 
 ## Where things stand
 
 - Phases 1–2 done (ingestion, API, dashboard). Phase 3 in progress.
 - 22 real employer sources (Lever, Greenhouse, Ashby). The last collection, on 2026-12-06, fetched 1,320 postings on 20 feeds: 196 new, 495 changed, 629 unchanged, no feed warnings. Backlog P0 and P1 are done.
-- Current scope: one blind Europe trial; detector scoring is done (LABELING). India employer coverage runs alongside it. Full track views, pay, search, general review workflow and briefing stay in the backlog.
+- Current scope: the Europe matches page; the blind trial is complete and detector scoring is done (LABELING). India employer coverage runs alongside it. Full track views, pay, search, general review workflow and briefing stay in the backlog.
 - Known gap: India coverage is thin (BACKLOG #22–23).
 - Good openings found during the search are handled separately from app work until the app reaches a stable level (owner decision, 2026-12-06). They are tracked only in private Claude Docs, never in Git; ask Claude "where are we on applications".
 
@@ -36,6 +37,7 @@ Last updated: 2026-12-07 (Europe trial complete; facts panel on trial cards)
 
 ## Recently done
 
+- 2026-12-07: Europe matches page (D037): every role passing the Europe filter, newest first, with key facts and Save, Needs verification, Dismiss and Undo. The trial found profile ordering no better than newest first (10 of 10 useful against 9 of 10).
 - 2026-12-07: the owner completed the Europe trial (16 of 16 judged).
 - 2026-12-07: trial cards show key facts from fixed rules: country, work model, posting date, sponsorship sentence, profile skills named, pay and language lines (D036). At the owner's request the trial restarted with the same 16 cards after a backup; the 3 earlier decisions were cleared.
 - 2026-12-07: took over the midpoint work and committed it in five parts. Upgraded Next.js to 16.4.6 for published advisories; build and browser tests pass. Exported the confirmed labels and scored the detectors. Fresh collection. Rebuilt the trial (D035): same roles in both lists, newest-first baseline, owner title rules, ambiguous skill words, per-country copies merged, replacement only while no decision exists. Then, on the owner's answer, mobile roles are excluded like frontend, while backend work for a mobile or sales product is kept (matcher v4); the prepared trial is unaffected.

@@ -3,9 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { BadRequestException, Catch, ConsoleLogger, Controller, Get, HttpException, Inject, Injectable, Module, NotFoundException, Param, Query, ServiceUnavailableException } from '@nestjs/common';
 import type { ArgumentsHost, DynamicModule, ExceptionFilter } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { jobsQuerySchema, reviewDecision, sourcesQuerySchema } from '@career-radar/contracts';
+import { europeMatchesResponseSchema, jobsQuerySchema, matchReviewAction, reviewDecision, safeWebUrl, sourcesQuerySchema } from '@career-radar/contracts';
+import type { EuropeMatchesResponse } from '@career-radar/contracts';
+import { assessEuropeCandidate, europeMatches, postingFacts, readSearchProfile } from '@career-radar/core';
 import { ConflictException, ForbiddenException, Headers, Put } from '@nestjs/common';
-import { readTrial, recordTrialDecision } from '@career-radar/database';
+import { postingDetails, postingReviews, readTrial, recordPostingReview, recordTrialDecision, trialPool } from '@career-radar/database';
 import { JobsReader, pendingMigrations } from '@career-radar/database';
 import type { Pool } from 'pg';
 import { z } from 'zod';
@@ -69,32 +71,76 @@ class JobsController {
   get(@Param('id') id: string) { return this.jobs.get(id); }
 }
 
+// Review data and the private profile are served to this machine only.
+function requireLocalHost(host: string) {
+  if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host)) throw new ForbiddenException();
+}
+
+// Writes also need the review marker and no Origin header, so a cross-site form or fetch cannot record a decision.
+function requireLocalReview(host: string, origin: string | undefined, marker: string | undefined) {
+  requireLocalHost(host);
+  if (origin || marker !== '1') throw new ForbiddenException();
+}
+
 @Controller('trial')
 class TrialController {
   constructor(@Inject(DATABASE) private readonly pool: Pool) {}
 
   @Get()
   read(@Query() input: unknown, @Headers('host') host: string) {
-    this.requireLocalHost(host);
+    requireLocalHost(host);
     const query = z.object({ id: z.uuid().optional() }).strict().safeParse(input);
     if (!query.success) throw new BadRequestException();
     return readTrial(this.pool, query.data.id);
   }
 
-  private requireLocalHost(host: string) {
-    if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host)) throw new ForbiddenException();
-  }
-
   @Put(':id/:snapshot/:decision/:seconds')
   async decide(@Param() input: unknown, @Headers('host') host: string,
     @Headers('origin') origin: string | undefined, @Headers('x-career-radar-review') marker: string | undefined) {
-    this.requireLocalHost(host);
-    if (origin || marker !== '1') throw new ForbiddenException();
+    requireLocalReview(host, origin, marker);
     const parsed = z.object({ id: z.uuid(), snapshot: z.uuid(), decision: reviewDecision,
       seconds: z.string().regex(/^\d{1,5}$/).transform(Number).pipe(z.number().max(86400)) }).strict().safeParse(input);
     if (!parsed.success) throw new BadRequestException();
     const { id, snapshot, decision, seconds } = parsed.data;
     if (!await recordTrialDecision(this.pool, id, snapshot, decision, seconds)) throw new ConflictException();
+    return { recorded: true };
+  }
+}
+
+// D037: every eligible Europe role newest first, with card facts and the owner's current decision.
+@Controller('matches/europe')
+class EuropeMatchesController {
+  constructor(@Inject(DATABASE) private readonly pool: Pool) {}
+
+  @Get()
+  async list(@Headers('host') host: string): Promise<EuropeMatchesResponse> {
+    requireLocalHost(host);
+    const empty = (profile: 'MISSING' | 'UNREVIEWED' | 'INVALID') => ({ profile, collectedAt: null, destinationSize: 0, duplicateCopies: 0, matches: [] });
+    let profile;
+    try { ({ profile } = await readSearchProfile(process.env.CAREER_RADAR_PROFILE ?? '.local/search-profile.json')); }
+    catch (error) { return empty(error instanceof Error && 'code' in error && error.code === 'PROFILE_READ_FAILED' ? 'MISSING' : 'INVALID'); }
+    if (profile.review.status !== 'REVIEWED') return empty('UNREVIEWED');
+    // Eligibility needs no stored posting fields, so only the kept postings' details are loaded.
+    const scanned = await trialPool(this.pool, { light: true });
+    const kept = scanned.filter(candidate => assessEuropeCandidate(candidate, profile)).map(candidate => candidate.id);
+    const details = await postingDetails(this.pool, kept);
+    const { destinationSize, duplicateCopies, roles } = europeMatches(scanned.map(row => ({ ...row, ...details.get(row.id) })), profile);
+    const reviews = await postingReviews(this.pool, roles.map(role => role.id));
+    const latest = scanned.reduce<Date | null>((max, row) => !max || row.lastSeenAt > max ? row.lastSeenAt : max, null);
+    return europeMatchesResponseSchema.parse({ profile: 'READY', collectedAt: latest?.toISOString() ?? null, destinationSize, duplicateCopies,
+      matches: roles.map(role => ({ postingId: role.id, snapshotId: role.snapshotId, title: role.title, employer: role.employer,
+        location: role.location, description: role.description, review: reviews.get(role.id) ?? null, facts: postingFacts(role, profile),
+        canonicalUrl: safeWebUrl.safeParse(role.canonicalUrl).success ? role.canonicalUrl : null })) });
+  }
+
+  @Put(':posting/:snapshot/:action')
+  async review(@Param() input: unknown, @Headers('host') host: string,
+    @Headers('origin') origin: string | undefined, @Headers('x-career-radar-review') marker: string | undefined) {
+    requireLocalReview(host, origin, marker);
+    const parsed = z.object({ posting: z.uuid(), snapshot: z.uuid(), action: matchReviewAction }).strict().safeParse(input);
+    if (!parsed.success) throw new BadRequestException();
+    const { posting, snapshot, action } = parsed.data;
+    if (!await recordPostingReview(this.pool, posting, snapshot, action === 'CLEAR' ? null : action)) throw new ConflictException();
     return { recorded: true };
   }
 }
@@ -124,7 +170,7 @@ class HealthController {
 @Module({})
 class ApiModule {
   static register(pool: Pool): DynamicModule {
-    return { module: ApiModule, controllers: [HealthController, JobsController, SourcesController, TrialController], providers: [{ provide: DATABASE, useValue: pool }, JobsService] };
+    return { module: ApiModule, controllers: [HealthController, JobsController, SourcesController, TrialController, EuropeMatchesController], providers: [{ provide: DATABASE, useValue: pool }, JobsService] };
   }
 }
 

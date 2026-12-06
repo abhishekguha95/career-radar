@@ -196,6 +196,9 @@ importers:
       '@career-radar/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@career-radar/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@career-radar/database':
         specifier: workspace:*
         version: link:../../packages/database

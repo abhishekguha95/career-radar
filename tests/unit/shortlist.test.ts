@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
 import { searchProfileSchema } from '../../packages/contracts/src/index.js';
-import { assessEuropeCandidate, roleFit, skillMentioned, trialLists } from '../../packages/core/src/shortlist.js';
+import { assessEuropeCandidate, europeMatches, roleFit, skillMentioned, skillsMentioned, trialLists } from '../../packages/core/src/shortlist.js';
 import type { TrialCandidate } from '../../packages/core/src/shortlist.js';
 
 const profile = searchProfileSchema.parse(JSON.parse(await readFile('fixtures/profiles/example.json','utf8')));
@@ -21,6 +21,25 @@ it('orders the same eligible roles newest first for the baseline and by profile 
   expect(result.baseline.map(row => row.id)).toEqual(['four', 'one']);
   expect(result.ranked.map(row => row.candidate.id)).toEqual(['one', 'four']);
   expect(assessEuropeCandidate(base, profile)?.reasons.join(' ')).toContain('PostgreSQL');
+});
+
+it('lists every eligible role newest first without the trial cap, keeping each caller field', () => {
+  const roles = Array.from({ length: profile.briefing.maximumResultsPerTrack + 2 }, (_, index) => ({
+    ...base, id: `role-${index}`, snapshotId: `s${index}`, title: `Backend Engineer ${'I'.repeat(index + 1)} | Team ${index}`,
+    postedAt: `2026-11-${String(10 + index).padStart(2, '0')}T00:00:00Z`, location: `Fictional City ${index}`,
+  }));
+  const copy = { ...roles[0]!, id: 'copy', snapshotId: 'copy' };
+  const result = europeMatches([...roles, copy, { ...base, id: 'refused', sponsorship: 'NOT_OFFERED', location: 'Nowhere', postedAt: null }], profile);
+  expect(result.duplicateCopies).toBe(1);
+  expect(result.roles.map(role => role.id)).toEqual(roles.map(role => role.id).reverse());
+  expect(result.roles[0]!.location).toBe(`Fictional City ${roles.length - 1}`);
+});
+
+it('reports the same skills in one pass as one at a time', () => {
+  const text = 'Services in Go and Python on PostgreSQL; the rest of the team uses Kubernetes.';
+  const skills = ['Go', 'Python', 'REST', 'PostgreSQL', 'Kubernetes', 'Rust'];
+  expect(skillsMentioned(text, skills)).toEqual(skills.filter(skill => skillMentioned(text, skill)));
+  expect(skillsMentioned(text, skills)).toEqual(['Go', 'Python', 'PostgreSQL', 'Kubernetes']);
 });
 
 it('counts skill names that are ordinary words only in their technical spelling', () => {

@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef } from 'react';
 import type { TrialItem } from '@career-radar/contracts';
 import { saveDecision } from './actions';
-import { KeyFacts } from './key-facts';
+import { KeyFacts } from '../../components/key-facts';
 
 export function ReviewCard({ id, item }: { id: string; item: TrialItem }) {
   const [error, action, pending] = useActionState(saveDecision, '');

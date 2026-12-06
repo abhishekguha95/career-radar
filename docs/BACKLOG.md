@@ -12,10 +12,10 @@ Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5
 | Known detector misses | India-remote v2 and Europe sponsorship v2 implemented with fictional regression cases. Frozen prediction deltas and accuracy are recorded separately. |
 | #15, #14, #16 | Europe comparison only (D035): owner title rules, production skill mentions, growth interests, country tiers and sponsorship, against newest first on the same roles. Full seniority, pay, India track and ranked categories remain open. |
 | #17 | Description and skills search remains open. Reading description text for ranking does not implement user search. |
-| #18–19 | Blind trial judgments persist per snapshot. General save/dismiss, reasons, undo and feedback remain open. |
+| #18–19 | Blind trial judgments persist per snapshot. Europe matches (D037) add Save, Needs verification, Dismiss and Undo per posting with append-only history. Reasons, feedback and the same actions on other views remain open. |
 | #21–23 | On-demand collection. India employer yield and source research first. Briefing and scheduling remain later work. |
 
-See [decisions D029–D035](DECISIONS.md) and [current verification](STATUS.md).
+See [decisions D029–D037](DECISIONS.md) and [current verification](STATUS.md).
 
 ## P0 — Fix misleading output
 

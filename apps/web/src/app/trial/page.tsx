@@ -1,6 +1,6 @@
 import type { TrialItem } from '@career-radar/contracts';
 import { readTrial } from '../../lib/api.server';
-import { KeyFacts } from './key-facts';
+import { KeyFacts } from '../../components/key-facts';
 import { ReviewCard } from './review-card';
 import './trial.css';
 

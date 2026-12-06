@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tsc = fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url));
 // The API's workspace dependency chain; keep in sync with apps/api/package.json.
-const projects = ['packages/contracts', 'packages/database', 'apps/api'];
+const projects = ['packages/contracts', 'packages/core', 'packages/database', 'apps/api'];
 const children = [];
 
 function start(label, args) {

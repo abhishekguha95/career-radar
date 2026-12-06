@@ -1,7 +1,11 @@
 import { z } from 'zod';
+import { safeWebUrl } from './web-url.js';
+
+export { safeWebUrl } from './web-url.js';
 
 export * from './search-profile.js';
 export * from './trial.js';
+export * from './matches.js';
 
 export const activeDetectorVersions = {
   INDIA_REMOTE: 'india-remote-v2',
@@ -159,10 +163,6 @@ export type SourcesQuery = z.infer<typeof sourcesQuerySchema>;
 
 // Wire contracts shared by the API's consumers; validation keeps untrusted data out of links/UI state.
 const timestamp = z.iso.datetime({ offset: true });
-const safeWebUrl = z.url().refine((value) => {
-  const url = new URL(value);
-  return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
-}, 'Expected an HTTP(S) URL without credentials');
 const sourceViewSchema = sourceIdentitySchema.safeExtend({
   id: z.uuid(), site: z.string(),
   mode: z.enum(['FIXTURE', 'LIVE']), purpose: sourcePurposeSchema, health: z.enum(['UNKNOWN', 'HEALTHY', 'DEGRADED', 'UNAVAILABLE']),

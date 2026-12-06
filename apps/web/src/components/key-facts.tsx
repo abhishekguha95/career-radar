@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { TrialFacts } from '@career-radar/contracts';
+import type { PostingFacts } from '@career-radar/contracts';
 
 const regions = new Intl.DisplayNames(['en'], { type: 'region' });
 const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -30,7 +30,7 @@ function Quotes({ values, empty }: { values: string[]; empty: string }) {
 }
 
 // The same facts for every card. They point into the posting; the description below is the evidence.
-export function KeyFacts({ facts }: { facts: TrialFacts }) {
+export function KeyFacts({ facts }: { facts: PostingFacts }) {
   const [label, tone] = sponsorship[facts.sponsorship.result];
   const posted = facts.postedAt ? dates.format(new Date(facts.postedAt))
     : `Not stated${facts.firstSeenAt ? ` · first seen ${dates.format(new Date(facts.firstSeenAt))}` : ''}`;

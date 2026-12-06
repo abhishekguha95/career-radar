@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { calibrationManifestSchema } from '@career-radar/contracts';
-import { matcherVersion, readSearchProfile, roleFit, trialFacts, trialLists } from '@career-radar/core';
+import { matcherVersion, readSearchProfile, roleFit, postingFacts, trialLists } from '@career-radar/core';
 import { createPool, createTrial, loadEnvironment, trialPool } from '@career-radar/database';
 import type { TrialSelection } from '@career-radar/database';
 
@@ -35,11 +35,11 @@ try {
   const selected = new Map<string, TrialSelection>();
   // Every card gets facts from the same function, whichever list selected it.
   baseline.forEach((row, index) => selected.set(row.snapshotId, {
-    snapshotId: row.snapshotId, baselineRank: index+1, shortlistRank: null, reasons: [], facts: trialFacts(row, profile),
+    snapshotId: row.snapshotId, baselineRank: index+1, shortlistRank: null, reasons: [], facts: postingFacts(row, profile),
   }));
   ranked.forEach(({candidate, reasons}, index) => selected.set(candidate.snapshotId, {
     snapshotId: candidate.snapshotId, baselineRank: selected.get(candidate.snapshotId)?.baselineRank ?? null, shortlistRank: index+1, reasons,
-    facts: trialFacts(candidate, profile),
+    facts: postingFacts(candidate, profile),
   }));
   const items = [...selected.values()];
   for (let index = items.length - 1; index > 0; index--) {

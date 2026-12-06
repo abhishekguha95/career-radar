@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { expect, it } from 'vitest';
-import type { TrialFacts } from '../../packages/contracts/src/index.js';
+import type { PostingFacts } from '../../packages/contracts/src/index.js';
 import { createApi } from '../../apps/api/src/app.js';
 import { readFixture, FixtureAdapter, ingest } from '../../packages/core/src/index.js';
 import { createTrial, JobRepository, recordTrialDecision, trialPool } from '../../packages/database/src/index.js';
@@ -24,7 +24,7 @@ it('freezes one resumable blind trial and records each judgement on the selected
     } });
     expect(run.status).toBe('SUCCEEDED');
     const current = await trialPool(db.pool);
-    const facts: TrialFacts = { countries: ['GB'], locations: ['London'], workplace: 'HYBRID', postedAt: null, firstSeenAt: '2026-10-20T10:00:00.000Z',
+    const facts: PostingFacts = { countries: ['GB'], locations: ['London'], workplace: 'HYBRID', postedAt: null, firstSeenAt: '2026-10-20T10:00:00.000Z',
   sponsorship: { result: 'OFFERED', evidence: ['We can sponsor visas.'] }, skills: ['PostgreSQL'], growth: [], pay: ['Salary: £1 - £2 (fictional)'], language: [] };
     const items = current.slice(0,2).map((row,i) => ({ snapshotId: row.snapshotId, baselineRank: i+1, shortlistRank: 2-i, reasons: ['Fictional reason'],
       facts: i === 0 ? facts : null }));

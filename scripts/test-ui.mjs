@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPool, createTrial, JobRepository, loadEnvironment, migrate } from '../packages/database/dist/index.js';
 import { FixtureAdapter, ingest, readFixture } from '../packages/core/dist/index.js';
@@ -10,6 +13,11 @@ if (!databaseUrl || !new URL(databaseUrl).pathname.endsWith('_test')) throw new 
 const schema = `ui_${randomUUID().replaceAll('-', '')}`;
 const admin = createPool(databaseUrl);
 const pool = createPool(databaseUrl, schema);
+// The Europe matches page reads a reviewed profile; the fictional example, marked reviewed, stands in for the private one.
+const profileDirectory = await mkdtemp(join(tmpdir(), 'career-radar-ui-'));
+const profilePath = join(profileDirectory, 'search-profile.json');
+const profile = JSON.parse(await readFile('fixtures/profiles/example.json', 'utf8'));
+await writeFile(profilePath, JSON.stringify({ ...profile, review: { status: 'REVIEWED', reviewedAt: '2026-12-01T00:00:00.000Z' } }));
 try {
   await admin.query(`CREATE SCHEMA "${schema}"`);
   await migrate(pool, schema);
@@ -34,7 +42,7 @@ try {
       stdio: 'inherit', env: {
         ...process.env, DATABASE_URL: url.toString(), API_PORT: '3101', PORT: '3100',
         CAREER_RADAR_API_ORIGIN: 'http://127.0.0.1:3101', CAREER_RADAR_UI_URL: 'http://127.0.0.1:3100',
-        NEXT_TELEMETRY_DISABLED: '1',
+        NEXT_TELEMETRY_DISABLED: '1', CAREER_RADAR_PROFILE: profilePath,
       },
     });
     child.on('error', reject);
@@ -42,6 +50,7 @@ try {
   });
   process.exitCode = Number(code);
 } finally {
+  await rm(profileDirectory, { recursive: true, force: true });
   await pool.end();
   if (!/^ui_[a-f0-9]{32}$/.test(schema)) throw new Error('Invalid generated schema');
   await admin.query(`DROP SCHEMA "${schema}" CASCADE`);

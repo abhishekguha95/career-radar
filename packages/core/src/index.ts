@@ -9,5 +9,5 @@ export * from './ingestion.js';
 export * from './eligibility.js';
 export * from './search-profile.js';
 export * from './shortlist.js';
-export * from './trial-facts.js';
+export * from './posting-facts.js';
 export * from './evaluation.js';

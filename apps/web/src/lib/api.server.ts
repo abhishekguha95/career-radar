@@ -1,4 +1,4 @@
-import { jobDetailResponseSchema, jobsResponseSchema, sourcesResponseSchema, trialResponseSchema } from '@career-radar/contracts';
+import { europeMatchesResponseSchema, jobDetailResponseSchema, jobsResponseSchema, sourcesResponseSchema, trialResponseSchema } from '@career-radar/contracts';
 import type { JobsQuery, SourcesQuery } from '@career-radar/contracts';
 import type { z } from 'zod';
 
@@ -23,6 +23,7 @@ async function read<T>(path: string, schema: z.ZodType<T>): Promise<T> {
   catch { throw new ApiReadError(502, response.headers.get('x-request-id')); }
 }
 
+export const readEuropeMatches = () => read('/matches/europe', europeMatchesResponseSchema);
 export const readTrial = (id?: string) => read(id ? `/trial?id=${encodeURIComponent(id)}` : '/trial', trialResponseSchema);
 
 export function readJobs(query: JobsQuery) {

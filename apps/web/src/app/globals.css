@@ -18,3 +18,19 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .badge-row{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 .observation-note{font-size:12px;line-height:1.8;color:#5c7465;margin:0 0 14px;overflow-wrap:anywhere}.observation-note strong{font-weight:600}.observation-caution strong{color:#8b641f}.source-stats{flex-wrap:wrap;gap:16px 32px}@media(max-width:780px){.source-stats{gap:16px 28px}}
+
+/* Key facts panel, shared by trial cards and Europe matches (D036, D037). */
+.key-facts { margin: 1.25rem 0; padding: 1rem 1.25rem; border: 1px solid #dce9dd; border-radius: .6rem; background: #f6faf5; }
+.key-facts h3, .section-caps { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #5f8269; margin-bottom: .6rem; }
+.key-facts dl { margin: 0; display: grid; gap: .55rem; }
+.fact-row { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .75rem; align-items: start; }
+.fact-row dt { color: #6f8274; font-weight: 600; }
+.fact-row dd { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; overflow-wrap: anywhere; }
+.fact-row small { color: #7c8d7f; }
+.fact-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.fact-chip { padding: .15rem .5rem; border-radius: .35rem; background: #e6f1e7; color: #3f6a4b; font-size: .8rem; }
+.fact-quote { display: block; padding-left: .6rem; border-left: 2px solid #9cc2a5; color: #4b6a54; quotes: none; }
+.fact-muted { color: #8a9c8e; }
+.fact-note { margin-top: .75rem; font-size: .75rem; color: #8a9c8e; }
+.key-facts .badge { font-size: .75rem; }
+@media (max-width: 640px) { .fact-row { grid-template-columns: 1fr; gap: .2rem; } }

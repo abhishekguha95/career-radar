@@ -1,9 +1,9 @@
-import type { SearchProfile, TrialFacts } from '@career-radar/contracts';
-import { trialFactsSchema } from '@career-radar/contracts';
-import { skillMentioned } from './shortlist.js';
+import type { SearchProfile, PostingFacts } from '@career-radar/contracts';
+import { postingFactsSchema } from '@career-radar/contracts';
+import { skillsMentioned } from './shortlist.js';
 import type { TrialCandidate } from './shortlist.js';
 
-// Facts for a trial card, drawn from the posting by fixed rules and computed identically for both lists' cards.
+// Facts for a posting card, drawn from the posting by fixed rules and computed identically for every card.
 // Each is a pointer into the text, not a verdict: the reviewer reads the posting to confirm.
 
 const currency = String.raw`(?:£|€|\$|\b(?:GBP|EUR|USD|SEK|DKK|NOK|CHF|PLN)\b)`;
@@ -49,10 +49,10 @@ function iso(value: Date | string | null | undefined): string | null {
   return Number.isFinite(time) ? new Date(time).toISOString() : null;
 }
 
-export function trialFacts(candidate: TrialCandidate, profile: SearchProfile): TrialFacts {
+export function postingFacts(candidate: TrialCandidate, profile: SearchProfile): PostingFacts {
   const description = candidate.description ?? '';
   const sponsorship = candidate.sponsorship;
-  return trialFactsSchema.parse({
+  return postingFactsSchema.parse({
     countries: candidate.countries,
     locations: candidate.allLocations ?? [],
     workplace: candidate.workplace ?? 'UNKNOWN',
@@ -61,8 +61,8 @@ export function trialFacts(candidate: TrialCandidate, profile: SearchProfile): T
       result: sponsorship === 'OFFERED' || sponsorship === 'INDICATED' || sponsorship === 'NOT_OFFERED' ? sponsorship : 'UNKNOWN',
       evidence: (candidate.sponsorshipEvidence ?? []).map(item => item.text.slice(0, 400)).slice(0, 5),
     },
-    skills: profile.candidate.skills.strongProduction.filter(skill => skillMentioned(description, skill)),
-    growth: [...profile.candidate.skills.developing, ...profile.candidate.skills.learningOrPortfolio].filter(skill => skillMentioned(description, skill)),
+    skills: skillsMentioned(description, profile.candidate.skills.strongProduction),
+    growth: skillsMentioned(description, [...profile.candidate.skills.developing, ...profile.candidate.skills.learningOrPortfolio]),
     pay: payLines(description),
     language: languageLines(description),
   });

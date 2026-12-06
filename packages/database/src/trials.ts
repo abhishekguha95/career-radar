@@ -1,5 +1,5 @@
 import { activeDetectorVersions, trialResponseSchema } from '@career-radar/contracts';
-import type { TrialDecision, TrialFacts } from '@career-radar/contracts';
+import type { TrialDecision, PostingFacts } from '@career-radar/contracts';
 import type { Pool } from 'pg';
 
 interface TrialPoolRow {
@@ -7,15 +7,21 @@ interface TrialPoolRow {
   countries: string[]; sponsorship: string | null; indiaRemote: string | null; lastSeenAt: Date;
   postedAt: string | null; firstSeenAt: Date; seenInTrial: boolean;
   allLocations: string[]; workplace: 'REMOTE' | 'HYBRID' | 'ON_SITE' | 'UNKNOWN'; sponsorshipEvidence: { text: string }[] | null;
+  location: string | null; canonicalUrl: string | null;
 }
 
 // Select only employer postings observed at or after a complete successful run. The same pool feeds both lists.
 // A posting counts as already trialled only once its trial has a decision; an unreviewed trial can be replaced.
-export async function trialPool(pool: Pool) {
+// Reading any field of the stored posting JSON unpacks all of it, description included: about half a second for the
+// whole corpus. A light scan skips those fields, since eligibility needs only title, countries and sponsorship; the
+// caller then loads them for the postings it keeps (postingDetails). Fixed SQL fragments only; no input reaches them.
+export async function trialPool(pool: Pool, options: { light?: boolean } = {}) {
+  const field = (sql: string, empty = 'NULL') => options.light ? empty : sql;
   const result = await pool.query<TrialPoolRow>(`SELECT p.id,p.current_snapshot_id AS "snapshotId",p.title,p.employer,
-    p.normalized->>'description' AS description,p.last_seen_at AS "lastSeenAt",
-    p.normalized->>'postedAt' AS "postedAt",p.first_seen_at AS "firstSeenAt",coalesce(m.countries,'{}') AS countries,
-    coalesce(p.normalized->'allLocations','[]'::jsonb) AS "allLocations",p.workplace,sp.evidence AS "sponsorshipEvidence",
+    ${field("p.normalized->>'description'")} AS description,${field("p.normalized->>'location'")} AS location,
+    ${field("p.normalized->>'canonicalUrl'")} AS "canonicalUrl",p.last_seen_at AS "lastSeenAt",
+    ${field("p.normalized->>'postedAt'")} AS "postedAt",p.first_seen_at AS "firstSeenAt",coalesce(m.countries,'{}') AS countries,
+    ${field("coalesce(p.normalized->'allLocations','[]'::jsonb)", "'[]'::jsonb")} AS "allLocations",p.workplace,sp.evidence AS "sponsorshipEvidence",
     sp.result AS sponsorship,ir.result AS "indiaRemote",EXISTS (
       SELECT 1 FROM job_snapshots old JOIN shortlist_trial_items ti ON ti.snapshot_id=old.id WHERE old.posting_id=p.id
         AND EXISTS (SELECT 1 FROM shortlist_trial_items d WHERE d.trial_id=ti.trial_id AND d.decision IS NOT NULL)
@@ -36,7 +42,7 @@ export async function trialPool(pool: Pool) {
 }
 
 export interface TrialSelection {
-  snapshotId: string; baselineRank: number | null; shortlistRank: number | null; reasons: string[]; facts?: TrialFacts | null;
+  snapshotId: string; baselineRank: number | null; shortlistRank: number | null; reasons: string[]; facts?: PostingFacts | null;
 }
 
 export async function createTrial(pool: Pool, input: {

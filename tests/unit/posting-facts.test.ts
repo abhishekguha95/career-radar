@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
 import { searchProfileSchema } from '../../packages/contracts/src/index.js';
-import { languageLines, payLines, trialFacts } from '../../packages/core/src/trial-facts.js';
+import { languageLines, payLines, postingFacts } from '../../packages/core/src/posting-facts.js';
 
 const profile = searchProfileSchema.parse(JSON.parse(await readFile('fixtures/profiles/example.json','utf8')));
 
@@ -28,7 +28,7 @@ it('reports other-language requirements, not markets that happen to name a langu
 });
 
 it('builds the same kind of facts for any card from the posting and the private profile', () => {
-  const facts = trialFacts({
+  const facts = postingFacts({
     id: 'one', snapshotId: 'a', title: 'Backend Engineer', employer: 'Fictional Co', countries: ['DK'], indiaRemote: null,
     description: 'We use Python, PostgreSQL and Kubernetes. Salary: DKK 50,000 - DKK 60,000 a month.',
     sponsorship: 'INDICATED', sponsorshipEvidence: [{ text: 'Relocation package with visa support' }],

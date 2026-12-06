@@ -40,9 +40,19 @@ const technicalSpelling: Record<string, RegExp> = {
   ai: /\bAI\b/,
 };
 
+// The skills a description names. It is normalized once, not once per skill: descriptions run to thousands of words.
+export function skillsMentioned(description: string, skills: readonly string[]): string[] {
+  let normalized: string | undefined;
+  return skills.filter(skill => {
+    const pattern = technicalSpelling[skill.trim().toLowerCase()];
+    if (pattern) return pattern.test(description);
+    normalized ??= words(description);
+    return mentions(normalized, skill);
+  });
+}
+
 export function skillMentioned(description: string, skill: string): boolean {
-  const pattern = technicalSpelling[skill.trim().toLowerCase()];
-  return pattern ? pattern.test(description) : mentions(words(description), skill);
+  return skillsMentioned(description, [skill]).length > 0;
 }
 
 const roleFamilies = ['backend', 'platform', 'distributed systems', 'infrastructure', 'site reliability', 'software engineer', 'software development engineer'];
@@ -104,8 +114,8 @@ export function assessEuropeCandidate(candidate: TrialCandidate, profile: Search
   if (tier < 0 || !role || support === 'NOT_OFFERED') return null;
   if (titleLanguage(candidate.title) === 'JVM' && support !== 'OFFERED' && support !== 'INDICATED') return null;
   const description = candidate.description ?? '';
-  const skills = profile.candidate.skills.strongProduction.filter(skill => skillMentioned(description, skill));
-  const growth = [...profile.candidate.skills.developing, ...profile.candidate.skills.learningOrPortfolio].filter(skill => skillMentioned(description, skill));
+  const skills = skillsMentioned(description, profile.candidate.skills.strongProduction);
+  const growth = skillsMentioned(description, [...profile.candidate.skills.developing, ...profile.candidate.skills.learningOrPortfolio]);
   const reasons = [
     `Title matches a ${role} role family: ${candidate.title}`,
     skills.length ? `Production skills mentioned: ${skills.join(', ')}` : 'Production skill overlap needs verification.',
@@ -126,34 +136,49 @@ function recency(candidate: TrialCandidate): number {
   return Number.isFinite(seen) ? seen : 0;
 }
 
-// Both lists draw from the same eligible roles: a Europe destination, a matching title and no refusal of sponsorship.
-// The baseline orders them newest first (source posting date, else first observation), as a job board would.
-// The matcher orders them by profile evidence. Ties keep input order: latest observation, then posting ID.
-export function trialLists(candidates: TrialCandidate[], profile: SearchProfile) {
+// The eligible Europe roles: a Europe destination, a matching title and no refusal of sponsorship.
+// One role posted per country or reposted under the same title is one role, as in the labelled set; the representative is
+// the copy with the strongest profile evidence, such as the preferred destination. Ties keep input order.
+// Only eligible candidates need a description: every exclusion is decided from title, location and sponsorship.
+export function europeRoles<T extends TrialCandidate>(candidates: T[], profile: SearchProfile) {
   const destination = candidates.filter(candidate => europeTier(candidate, profile) >= 0);
-  const cap = profile.briefing.maximumResultsPerTrack;
   const matches = destination.flatMap(candidate => {
     const match = assessEuropeCandidate(candidate, profile);
     return match ? [{ candidate, ...match }] : [];
   });
-  const byPriority = (left: { priority: number[] }, right: { priority: number[] }) => {
-    for (const [index, value] of left.priority.entries()) {
-      const difference = right.priority[index]! - value;
-      if (difference) return difference;
-    }
-    return 0;
-  };
-  // One role posted per country or reposted under the same title is one card, as in the labelled set.
-  // Both lists use the same representative: the copy with the strongest profile evidence, such as the preferred destination.
   const roles = new Map<string, (typeof matches)[number]>();
   for (const match of [...matches].sort(byPriority)) {
-    const key = `${match.candidate.employer.toLowerCase()}\n${words(match.candidate.title.split(' | ')[0]!)}`;
+    const key = `${match.candidate.employer.toLowerCase()}
+${words(match.candidate.title.split(' | ')[0]!)}`;
     if (!roles.has(key)) roles.set(key, match);
   }
   const kept = new Set(roles.values());
   const eligible = matches.filter(match => kept.has(match));
+  return { destinationSize: destination.length, duplicateCopies: matches.length - eligible.length, eligible };
+}
+
+function byPriority(left: { priority: number[] }, right: { priority: number[] }) {
+  for (const [index, value] of left.priority.entries()) {
+    const difference = right.priority[index]! - value;
+    if (difference) return difference;
+  }
+  return 0;
+}
+
+const newestFirst = (left: TrialCandidate, right: TrialCandidate) => recency(right) - recency(left);
+
+// D037: every eligible role, newest first. The trial found profile ordering no better than recency on this pool.
+export function europeMatches<T extends TrialCandidate>(candidates: T[], profile: SearchProfile) {
+  const { destinationSize, duplicateCopies, eligible } = europeRoles(candidates, profile);
+  return { destinationSize, duplicateCopies, roles: eligible.map(match => match.candidate).sort(newestFirst) };
+}
+
+// Both trial lists draw from the same eligible roles. The baseline orders them newest first (source posting date,
+// else first observation), as a job board would. The matcher orders them by profile evidence.
+export function trialLists<T extends TrialCandidate>(candidates: T[], profile: SearchProfile) {
+  const { destinationSize, duplicateCopies, eligible } = europeRoles(candidates, profile);
+  const cap = profile.briefing.maximumResultsPerTrack;
   const ranked = [...eligible].sort(byPriority);
-  const baseline = [...eligible].sort((left, right) => recency(right.candidate) - recency(left.candidate)).map(row => row.candidate);
-  return { destinationSize: destination.length, duplicateCopies: matches.length - eligible.length, poolSize: eligible.length,
-    baseline: baseline.slice(0, cap), ranked: ranked.slice(0, cap) };
+  const baseline = eligible.map(match => match.candidate).sort(newestFirst);
+  return { destinationSize, duplicateCopies, poolSize: eligible.length, baseline: baseline.slice(0, cap), ranked: ranked.slice(0, cap) };
 }
