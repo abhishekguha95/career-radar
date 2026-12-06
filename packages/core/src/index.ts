@@ -8,3 +8,4 @@ export * from './fixture.js';
 export * from './ingestion.js';
 export * from './eligibility.js';
 export * from './search-profile.js';
+export * from './evaluation.js';
