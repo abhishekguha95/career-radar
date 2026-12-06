@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from 'react';
 import type { TrialItem } from '@career-radar/contracts';
 import { saveDecision } from './actions';
+import { KeyFacts } from './key-facts';
 
 export function ReviewCard({ id, item }: { id: string; item: TrialItem }) {
   const [error, action, pending] = useActionState(saveDecision, '');
@@ -21,6 +22,8 @@ export function ReviewCard({ id, item }: { id: string; item: TrialItem }) {
   }, []);
   return <article className="trial-card"><h2>{item.title}</h2><p>{item.employer} · {item.location ?? 'Location unspecified'}</p>
     <small>Revision {item.revision} · Observed {item.observedAt.slice(0,10)}</small>
+    {item.facts && <KeyFacts facts={item.facts} />}
+    <h3 className="trial-description-heading">Full posting</h3>
     <div className="trial-description">{item.description || 'No description supplied.'}</div>
     <form action={action} onSubmit={() => {
       const current = visibleSince.current === null ? 0 : performance.now() - visibleSince.current;

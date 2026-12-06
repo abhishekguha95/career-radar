@@ -23,7 +23,10 @@ try {
   await store.upsertSource({ provider: 'LEVER', region: 'eu', site: 'fixture-not-run', employer: 'Waiting Fictional Source' }, 'LIVE');
   const selected = (await pool.query('SELECT current_snapshot_id AS id,last_seen_at FROM job_postings ORDER BY id LIMIT 1')).rows[0];
   await createTrial(pool, { profileVersion: 'fictional', matcherVersion: 'fixture-v1', poolSize: 1, lastCollectedAt: selected.last_seen_at,
-    items: [{ snapshotId: selected.id, baselineRank: 1, shortlistRank: 1, reasons: ['Fictional reason'] }] });
+    items: [{ snapshotId: selected.id, baselineRank: 1, shortlistRank: 1, reasons: ['Fictional reason'], facts: {
+      countries: ['GB'], locations: ['London'], workplace: 'HYBRID', postedAt: null, firstSeenAt: '2026-10-20T10:00:00.000Z',
+      sponsorship: { result: 'OFFERED', evidence: ['We can sponsor visas.'] }, skills: ['PostgreSQL'], growth: [],
+      pay: ['Salary: £1 - £2 (fictional)'], language: [] } }] });
   const url = new URL(databaseUrl);
   url.searchParams.set('options', `-c search_path=${schema},public`);
   const code = await new Promise((resolve, reject) => {

@@ -6,7 +6,7 @@ Last updated: 2026-12-07 (trial rebuilt on fresh data, detectors scored)
 
 ## Next action
 
-1. **Review the Europe shortlist trial** at `/trial` (start the app as below). 16 blinded cards from 33 distinct matching roles in the 2026-12-06 collection. Choose Save, Needs verification or Dismiss on each; both orderings and their counts appear after the last card. Prepared under D035: both lists use the same roles, one ordered by profile evidence and one newest first.
+1. **Review the Europe shortlist trial** at `/trial` (start the app as below). Restarted 2026-12-07 with a key-facts panel on every card (D036): 16 blinded cards from 33 distinct matching roles in the 2026-12-06 collection, 0 decisions. Choose Save, Needs verification or Dismiss on each; both orderings and their counts appear after the last card. Prepared under D035: both lists use the same roles, one ordered by profile evidence and one newest first.
 2. Optional, two minutes: on the labelled-set review page, the label for Grafana "Senior Backend Engineer - Databases - Analytics | Canada | Remote" (made 2026-11-08) has reason tags that conflict with its untouched India-remote check. If the check should read INELIGIBLE, mark it, then ask Claude to re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 3. After the trial: decide whether profile ordering earns its place (D035 revisit condition), then BACKLOG P3. India has no suitable role in current feeds, so new India employer sources (#22–23) remain the main coverage gap.
 
@@ -36,6 +36,7 @@ Last updated: 2026-12-07 (trial rebuilt on fresh data, detectors scored)
 
 ## Recently done
 
+- 2026-12-07: trial cards show key facts from fixed rules: country, work model, posting date, sponsorship sentence, profile skills named, pay and language lines (D036). At the owner's request the trial restarted with the same 16 cards after a backup; the 3 earlier decisions were cleared.
 - 2026-12-07: took over the midpoint work and committed it in five parts. Upgraded Next.js to 16.4.6 for published advisories; build and browser tests pass. Exported the confirmed labels and scored the detectors. Fresh collection. Rebuilt the trial (D035): same roles in both lists, newest-first baseline, owner title rules, ambiguous skill words, per-country copies merged, replacement only while no decision exists. Then, on the owner's answer, mobile roles are excluded like frontend, while backend work for a mobile or sales product is kept (matcher v4); the prepared trial is unaffected.
 - 2026-12-06: D029–D034 recorded; added the frozen scorer, narrow detector fixes, Europe trial, and India coverage counts. Reassessed 1,845 snapshots offline; 40 frozen examples verified, 5 India-remote and 4 sponsorship outputs changed. Backed up and migrated PostgreSQL. Lint, strict typecheck, 218 unit tests and 80 integration tests passed. Browser and full build checks blocked as above. See VERIFICATION.
 - 2026-12-06: reviewed product direction and architecture against the implementation. Proposed moving a small shortlist trial and India employer coverage forward, distinguishing source revisions from review-worthy changes, and explicitly selecting detector versions for evaluation and display.

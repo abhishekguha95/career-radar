@@ -14,6 +14,10 @@ export interface TrialCandidate {
   // Source-supplied posting date (ISO text) when the provider gives one; first observation otherwise.
   postedAt?: string | null;
   firstSeenAt?: Date | string | null;
+  // Card facts only; matching does not use them.
+  allLocations?: string[];
+  workplace?: 'REMOTE' | 'HYBRID' | 'ON_SITE' | 'UNKNOWN';
+  sponsorshipEvidence?: { text: string }[] | null;
 }
 
 function words(text: string): string {

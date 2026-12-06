@@ -1,5 +1,6 @@
 import type { TrialItem } from '@career-radar/contracts';
 import { readTrial } from '../../lib/api.server';
+import { KeyFacts } from './key-facts';
 import { ReviewCard } from './review-card';
 import './trial.css';
 
@@ -20,7 +21,7 @@ function Results({ items }: { items: TrialItem[] }) {
   <h2>Reviewed roles</h2>{[...items].sort((a,b) => (a.shortlistRank ?? 99) - (b.shortlistRank ?? 99)).map(item =>
     <details className="trial-card" key={item.snapshotId}><summary>{item.title} · {item.employer} · {item.decision}</summary>
       <p>Profile rank {item.shortlistRank ?? 'outside list'} · Newest-first rank {item.baselineRank ?? 'outside list'}</p>
-      {item.reasons.map(reason => <p key={reason}>{reason}</p>)}<div className="trial-description">{item.description}</div>
+      {item.reasons.map(reason => <p key={reason}>{reason}</p>)}{item.facts && <KeyFacts facts={item.facts} />}<div className="trial-description">{item.description}</div>
     </details>)}</>;
 }
 
