@@ -1,6 +1,6 @@
 import type { SearchProfile } from '@career-radar/contracts';
 
-export const matcherVersion = 'europe-title-skills-v2';
+export const matcherVersion = 'europe-title-skills-v3';
 
 export interface TrialCandidate {
   id: string;
@@ -42,8 +42,8 @@ export function skillMentioned(description: string, skill: string): boolean {
 }
 
 const roleFamilies = ['backend', 'platform', 'distributed systems', 'infrastructure', 'site reliability', 'software engineer', 'software development engineer'];
-// Owner rules in LABELING: junior and graduate roles, frontend and full-stack roles are poor fits.
-const excludedTitle = /\b(manager|director|intern|internship|frontend|fullstack|sales|recruiter|junior|graduate|apprentice|trainee)\b/;
+// Owner rules in LABELING: junior and graduate roles, frontend, full-stack and mobile (iOS, Android) roles are poor fits.
+const excludedTitle = /\b(manager|director|intern|internship|frontend|fullstack|mobile|ios|android|sales|recruiter|junior|graduate|apprentice|trainee)\b/;
 // Owner rule in LABELING: C#- and C++-primary roles are "Not for me".
 const excludedLanguage = /(?:^|[^A-Za-z0-9])(?:C#|C\+\+|\.NET)(?![A-Za-z0-9])/i;
 

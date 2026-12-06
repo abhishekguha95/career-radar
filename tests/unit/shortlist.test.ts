@@ -42,6 +42,9 @@ it('applies the owner title rules and reads role families from the role, not the
   expect(roleFit('Senior C# Backend Engineer', profile)).toBeNull();
   expect(roleFit('Backend Engineer (Full-Stack)', profile)).toBeNull();
   expect(roleFit('Graduate Backend Engineer', profile)).toBeNull();
+  expect(roleFit('Backend Engineer, iOS', profile)).toBeNull();
+  expect(roleFit('Backend Engineer (Android)', profile)).toBeNull();
+  expect(roleFit('Mobile Backend Engineer', profile)).toBeNull();
 });
 
 it('keeps a Java or Kotlin role only with a sponsorship statement, as a stretch', () => {
