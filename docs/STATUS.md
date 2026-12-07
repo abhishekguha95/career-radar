@@ -2,7 +2,7 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-07 (UK sponsor licence on Europe cards)
+Last updated: 2026-12-07 (product roadmap overview)
 
 ## Next action
 
@@ -36,6 +36,7 @@ Last updated: 2026-12-07 (UK sponsor licence on Europe cards)
 
 ## Recently done
 
+- 2026-12-07: wrote a plain-language product roadmap for the owner as a private Claude Doc, "Career Radar — Product Roadmap" (https://claude.ai/artifact/So8WykUb3ut4DMEQQptR25): where the phases stand, how to use the app meanwhile, next steps in backlog order and what later stages add. ROADMAP and BACKLOG stay the source of truth.
 - 2026-12-07: UK roles on Europe matches show the employer's GOV.UK sponsor licence (D038). `npm run sponsors:refresh` stored the 2026-12-04 register; all 21 mapped names are listed, so all 27 UK matches show a licensed employer.
 - 2026-12-07: the owner reviewed the remaining 20 Europe matches (11 Save, 9 Needs verification). The GOV.UK sponsor register was checked against tracked employers for the D038 proposal.
 - 2026-12-07: Europe matches page (D037): every role passing the Europe filter, newest first, with key facts and Save, Needs verification, Dismiss and Undo. The trial found profile ordering no better than newest first (10 of 10 useful against 9 of 10).
