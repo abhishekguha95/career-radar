@@ -22,5 +22,13 @@ export const employerLicenceSchema = z.object({
   })).max(10),
   lastListedOn: z.iso.date().nullable(),
 });
+// D039: one sponsorship outlook per role, from the posting's own statement and the employer licence. The posting wins
+// when it refuses; a licence alone never says this role sponsors. UNKNOWN stays unknown.
+export const visaOutlookSchema = z.object({
+  kind: z.enum(['NO_SPONSORSHIP', 'SPONSORS', 'CONFLICT', 'LICENSED', 'NOT_LICENSED', 'UNKNOWN']),
+  // The licence half rests on a register name the owner has not confirmed yet.
+  proposedMapping: z.boolean(),
+});
+export type VisaOutlook = z.infer<typeof visaOutlookSchema>;
 export type SponsorMapping = z.infer<typeof sponsorMappingSchema>;
 export type EmployerLicence = z.infer<typeof employerLicenceSchema>;

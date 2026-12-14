@@ -74,7 +74,7 @@ See [decisions D029–D038](DECISIONS.md) and [current verification](STATUS.md).
 |---|---|---|---|---|
 | 22 | Target-employer list: support status, last successful check, gaps, relevant-role yield per track | Choose connectors by evidence | S–M | |
 | 23 | Further connectors (Workday, SmartRecruiters, Recruitee, Workable) and India employers, by yield | 70 India-located postings | L | |
-| 24 | Licence cross-check against UK sponsor and Netherlands IND registers | Employer-level sponsorship dimension | M | UK done (D038); Netherlands waits for a Dutch role |
+| 24 | Licence cross-check against UK sponsor and Netherlands IND registers | Employer-level sponsorship dimension | M | UK done (D038); one outlook tag per card done (D039 step 1); next D039 steps: visa salary minimums, Netherlands IND, Denmark SIRI, Dutch and Nordic employers |
 | 25 | Cross-source duplicate suggestions; merging requires review and preserves identities and history | Repeated roles | M | |
 
 ## P7 — Interface

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import type { EuropeMatch } from '@career-radar/contracts';
-import { KeyFacts } from '../../components/key-facts';
+import { KeyFacts, VisaTag } from '../../components/key-facts';
 import { readEuropeMatches } from '../../lib/api.server';
 import { MatchActions } from './match-actions';
 import './europe.css';
@@ -29,7 +29,7 @@ function MatchCard({ match }: { match: EuropeMatch }) {
   const review = match.review && decisionLabel[match.review.decision];
   return <article className="match-card" aria-label={`${match.title} at ${match.employer}`}>
     <div className="match-heading">
-      <div><h2>{match.title}</h2><p>{match.employer} · {match.location ?? 'Location not provided'}</p></div>
+      <div><h2>{match.title}</h2><p>{match.employer} · {match.location ?? 'Location not provided'}</p><VisaTag value={match.visaOutlook} /></div>
       {review && <span className={`badge badge-${review[1]}`}>{review[0]}{match.review?.origin === 'TRIAL' ? ' in trial' : ''}</span>}
     </div>
     <KeyFacts facts={match.facts} licence={match.employerLicence} />

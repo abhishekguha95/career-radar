@@ -5,7 +5,7 @@ import type { ArgumentsHost, DynamicModule, ExceptionFilter } from '@nestjs/comm
 import { NestFactory } from '@nestjs/core';
 import { europeMatchesResponseSchema, jobsQuerySchema, matchReviewAction, reviewDecision, safeWebUrl, sourcesQuerySchema } from '@career-radar/contracts';
 import type { EuropeMatchesResponse } from '@career-radar/contracts';
-import { assessEuropeCandidate, europeMatches, postingFacts, readSearchProfile, readSponsorMapping, registerKey, ukLicence } from '@career-radar/core';
+import { assessEuropeCandidate, europeMatches, postingFacts, readSearchProfile, readSponsorMapping, registerKey, ukLicence, visaOutlook } from '@career-radar/core';
 import { ConflictException, ForbiddenException, Headers, Put } from '@nestjs/common';
 import { postingDetails, postingReviews, readTrial, recordPostingReview, recordTrialDecision, registerStatus, trialPool } from '@career-radar/database';
 import { JobsReader, pendingMigrations } from '@career-radar/database';
@@ -134,10 +134,14 @@ class EuropeMatchesController {
     });
     const register = mapping ? await registerStatus(this.pool, mapping.employers.flatMap(entry => entry.registerNames.map(registerKey))) : null;
     return europeMatchesResponseSchema.parse({ profile: 'READY', collectedAt: latest?.toISOString() ?? null, destinationSize, duplicateCopies,
-      matches: roles.map(role => ({ postingId: role.id, snapshotId: role.snapshotId, title: role.title, employer: role.employer,
-        location: role.location, description: role.description, review: reviews.get(role.id) ?? null, facts: postingFacts(role, profile),
-        canonicalUrl: safeWebUrl.safeParse(role.canonicalUrl).success ? role.canonicalUrl : null,
-        employerLicence: ukLicence({ employer: role.employer, countries: role.countries }, mapping, register) })) });
+      matches: roles.map(role => {
+        const facts = postingFacts(role, profile);
+        const employerLicence = ukLicence({ employer: role.employer, countries: role.countries }, mapping, register);
+        return { postingId: role.id, snapshotId: role.snapshotId, title: role.title, employer: role.employer,
+          location: role.location, description: role.description, review: reviews.get(role.id) ?? null, facts,
+          canonicalUrl: safeWebUrl.safeParse(role.canonicalUrl).success ? role.canonicalUrl : null,
+          employerLicence, visaOutlook: visaOutlook(facts.sponsorship.result, employerLicence) };
+      }) });
   }
 
   @Put(':posting/:snapshot/:action')

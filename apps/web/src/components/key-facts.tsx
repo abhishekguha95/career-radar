@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { EmployerLicence, PostingFacts } from '@career-radar/contracts';
+import type { EmployerLicence, PostingFacts, VisaOutlook } from '@career-radar/contracts';
 
 const regions = new Intl.DisplayNames(['en'], { type: 'region' });
 const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -36,6 +36,22 @@ function Licence({ licence }: { licence: EmployerLicence }) {
   </>;
   if (licence.status === 'NOT_MAPPED') return <span className="fact-muted">No register name recorded for this employer</span>;
   return <span className="fact-muted">Register not downloaded yet. Run <code>npm run sponsors:refresh</code>.</span>;
+}
+
+// D039: the one tag a card leads with. Each says what it rests on; the facts below hold the evidence.
+const outlook = {
+  NO_SPONSORSHIP: ['Says no sponsorship', 'negative', 'The posting refuses sponsorship or requires an existing right to work.'],
+  SPONSORS: ['Sponsors visas', 'positive', 'The posting itself offers or indicates visa support.'],
+  CONFLICT: ['Check sponsorship', 'caution', 'The posting offers visa support, but the employer is not on the UK register.'],
+  LICENSED: ['Licensed UK sponsor', 'positive', 'The employer can sponsor. The posting does not say whether this role will, so ask.'],
+  NOT_LICENSED: ['Not on the UK register', 'caution', 'The employer has no current UK sponsor licence, and the posting is silent.'],
+  UNKNOWN: ['Sponsorship unknown', 'neutral', 'The posting is silent, and no employer register covers this role.'],
+} as const;
+
+export function VisaTag({ value }: { value: VisaOutlook }) {
+  const [label, tone, meaning] = outlook[value.kind];
+  return <p className="visa-tag"><span className={`badge badge-${tone}`}>{label}</span>
+    <small>{meaning}{value.proposedMapping ? ' (Register match not yet confirmed.)' : ''}</small></p>;
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {

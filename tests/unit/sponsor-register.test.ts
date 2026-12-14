@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
-import { fetchRegister, parseRegister, readSponsorMapping, registerAttachment, ukLicence } from '../../packages/core/src/sponsor-register.js';
+import { fetchRegister, parseRegister, readSponsorMapping, registerAttachment, ukLicence, visaOutlook } from '../../packages/core/src/sponsor-register.js';
 import type { RegisterStatus } from '../../packages/core/src/sponsor-register.js';
 import type { SponsorMapping } from '../../packages/contracts/src/index.js';
 
@@ -92,4 +92,20 @@ it('accepts the committed employer mapping and rejects a malformed one', async (
   expect(committed.employers.length).toBeGreaterThan(0);
   await expect(readSponsorMapping('fixtures/profiles/example.json')).rejects.toThrow('MAPPING_INVALID');
   await expect(readSponsorMapping('config/absent.json')).rejects.toThrow('MAPPING_INVALID');
+});
+
+it('leads each card with one sponsorship outlook, letting the posting refuse and never letting a licence alone say yes', () => {
+  const licence = (status: 'LISTED' | 'NOT_LISTED' | 'NOT_MAPPED' | 'NOT_CHECKED' | 'NO_REGISTER', mapping: 'PROPOSED' | 'CONFIRMED' | null = 'CONFIRMED') =>
+    ({ status, mapping, registerDate: '2026-12-04', organisations: [], lastListedOn: null });
+  expect(visaOutlook('NOT_OFFERED', licence('LISTED'))).toEqual({ kind: 'NO_SPONSORSHIP', proposedMapping: false });
+  expect(visaOutlook('OFFERED', licence('LISTED'))).toEqual({ kind: 'SPONSORS', proposedMapping: false });
+  expect(visaOutlook('INDICATED', null)).toEqual({ kind: 'SPONSORS', proposedMapping: false });
+  expect(visaOutlook('OFFERED', licence('NOT_LISTED'))).toEqual({ kind: 'CONFLICT', proposedMapping: false });
+  expect(visaOutlook('UNKNOWN', licence('LISTED', 'PROPOSED'))).toEqual({ kind: 'LICENSED', proposedMapping: true });
+  expect(visaOutlook('UNKNOWN', licence('NOT_LISTED'))).toEqual({ kind: 'NOT_LICENSED', proposedMapping: false });
+  // No usable register answer: unknown stays unknown, whatever the mapping says.
+  for (const status of ['NOT_MAPPED', 'NOT_CHECKED', 'NO_REGISTER'] as const) {
+    expect(visaOutlook('UNKNOWN', licence(status, 'PROPOSED'))).toEqual({ kind: 'UNKNOWN', proposedMapping: false });
+  }
+  expect(visaOutlook('UNKNOWN', null)).toEqual({ kind: 'UNKNOWN', proposedMapping: false });
 });

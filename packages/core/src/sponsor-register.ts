@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import type { EmployerLicence, SponsorMapping } from '@career-radar/contracts';
+import type { EmployerLicence, PostingFacts, SponsorMapping, VisaOutlook } from '@career-radar/contracts';
 import { sponsorMappingSchema } from '@career-radar/contracts';
 
 // D038: the GOV.UK register of licensed sponsors (Worker and Temporary Worker routes). Only these two fixed hosts are
@@ -159,4 +159,18 @@ export function ukLicence(role: { employer: string; countries: string[] }, mappi
   }
   const earlier = keys.map(key => register.lastListedOn.get(key)).filter((date): date is string => Boolean(date)).sort().at(-1) ?? null;
   return { ...base, status: 'NOT_LISTED', lastListedOn: earlier };
+}
+
+// D039: the one sponsorship tag a card leads with. The posting's refusal always wins; a posting that offers support
+// but whose employer is missing from the register is a conflict to check, not a yes. A licence with a silent posting
+// says the employer can sponsor, not that this role will. Roles without a register (non-UK, unmapped) stay unknown.
+export function visaOutlook(sponsorship: PostingFacts['sponsorship']['result'], licence: EmployerLicence | null): VisaOutlook {
+  const proposedMapping = licence?.mapping === 'PROPOSED' && (licence.status === 'LISTED' || licence.status === 'NOT_LISTED');
+  const listed = licence?.status === 'LISTED';
+  const notListed = licence?.status === 'NOT_LISTED';
+  if (sponsorship === 'NOT_OFFERED') return { kind: 'NO_SPONSORSHIP', proposedMapping: false };
+  if (sponsorship === 'OFFERED' || sponsorship === 'INDICATED') return { kind: notListed ? 'CONFLICT' : 'SPONSORS', proposedMapping };
+  if (listed) return { kind: 'LICENSED', proposedMapping };
+  if (notListed) return { kind: 'NOT_LICENSED', proposedMapping };
+  return { kind: 'UNKNOWN', proposedMapping: false };
 }

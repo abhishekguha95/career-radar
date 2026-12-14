@@ -55,6 +55,8 @@ it('lists eligible Europe roles with facts and keeps an append-only review per p
     expect(match.description).toContain('Relocation assistance may be available.');
     // D038: no UK location, so no employer licence line.
     expect(match.employerLicence).toBeNull();
+    // D039: a silent posting with no register stays unknown.
+    expect(match.visaOutlook).toEqual({ kind: 'UNKNOWN', proposedMapping: false });
 
     // A UK location with a fictional mapping and register: the licence shows beside, not instead of, the posting statement.
     const mappingPath = join(directory, 'mapping.json');
@@ -67,7 +69,8 @@ it('lists eligible Europe roles with facts and keeps an append-only review per p
       sha256: 'a'.repeat(64), rowCount: 10, keys: ['orbit fictional systems ltd'], rows: [{ key: 'orbit fictional systems ltd',
         name: 'Orbit Fictional Systems Ltd', town: 'London', county: null, typeRating: 'Worker (A rating)', route: 'Skilled Worker' }] });
     expect((await list()).matches[0]).toMatchObject({ facts: { sponsorship: { result: 'UNKNOWN' } }, employerLicence: {
-      status: 'LISTED', registerDate: '2026-12-04', organisations: [{ name: 'Orbit Fictional Systems Ltd', routes: ['Skilled Worker'] }] } });
+      status: 'LISTED', registerDate: '2026-12-04', organisations: [{ name: 'Orbit Fictional Systems Ltd', routes: ['Skilled Worker'] }] },
+      visaOutlook: { kind: 'LICENSED', proposedMapping: true } });
     await writeFile(mappingPath, '{"schemaVersion":1,"employers":"broken"}');
     expect((await list()).matches[0].employerLicence).toMatchObject({ status: 'NOT_MAPPED' });
 
