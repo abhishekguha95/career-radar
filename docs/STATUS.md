@@ -2,21 +2,21 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-19 (both search tracks active in parallel)
+Last updated: 2026-12-20 (collection and UK register review)
 
 ## Next action
 
-Run both tracks in parallel (D032 update). Refresh the shared collection on demand with `npm run daily`.
+Run both tracks in parallel (D032 update). Recheck Spotify on the next collection. Its Lever feed fell from 110 postings to zero. Keep the history.
 
-- **India & Global Remote** (#22–23). Recheck relevant titles per employer and verify whether Postman's careers page links to a supported feed. Prioritize employers with backend or platform openings. The last report found 43 India or India-remote postings and zero target or stretch titles.
-- **UK/EU Relocation** (#24). Review the 20 proposed mappings in `config/uk-sponsor-register.json` with the owner, starting with Checkout.com, Octopus Energy/Kraken and Wolt/DoorDash (D038). Next feature (D039) compares disclosed pay with dated, sourced visa salary minimums for the UK, Netherlands, Germany and Ireland. Dutch and Danish registers and employer expansion follow.
+- **India & Global Remote** (#22–23). Compare direct boards with India job search services. Existing feeds yielded 48 India postings and zero target or stretch titles.
+- **UK/EU Relocation** (#24). Review the [UK mapping recommendations](UK_SPONSOR_REVIEW.md) with the owner. All 20 remain proposed. Check the empty-name display issue. Next feature (D039) compares disclosed pay with dated, sourced visa salary minimums for the UK, Netherlands, Germany and Ireland.
 - **Optional label review.** The Grafana Canada remote analytics example has conflicting reason tags and an untouched India-remote check. If the owner changes it, re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 
 ## Where things stand
 
 - **Goal (owner, 2026-12-15): a UK or EU role by the end of 2027.** Built for the owner as its only user for now; hosting it for people with a similar background may come later (D039 hosting stance).
 - Phases 1–2 done (ingestion, API, dashboard). Phase 3 in progress.
-- 22 real employer sources (Lever, Greenhouse, Ashby). The last collection, on 2026-12-06, fetched 1,320 postings on 20 feeds: 196 new, 495 changed, 629 unchanged, no feed warnings. Backlog P0 and P1 are done.
+- 20 real employer feeds (Lever, Greenhouse, Ashby), plus one demo and one sample. On 2026-12-20 IST, 1,160 postings were accepted (286 new, 517 updated, 357 unchanged). One shrink warning for Spotify. Backlog P0 and P1 are done.
 - Current scope: UK/EU sponsorship facts for the owner's own search (D039, option A), on the Europe matches page. The blind trial is complete and detector scoring is done (LABELING). India employer coverage runs alongside it. Full track views, pay, search, general review workflow and briefing stay in the backlog.
 - Known gap: India coverage is thin (BACKLOG #22–23).
 - Good openings found during the search are handled separately from app work until the app reaches a stable level (owner decision, 2026-12-06). They are tracked only in private Claude Docs, never in Git; ask Claude "where are we on applications".
@@ -34,11 +34,12 @@ Run both tracks in parallel (D032 update). Refresh the shared collection on dema
 ## How to resume
 
 - Start: `npm run db:start`, then `npm run backend` and `npm run frontend` in separate terminals. Docker Desktop must be running.
-- Collection is on demand (owner decision, 2026-12-06; no scheduled task): `npm run daily` backs up, collects all feeds, reassesses and refreshes the UK sponsor register; logs in `.local/logs/`. The last run was 2026-12-06.
+- Collection is on demand (no scheduled task). `npm run daily` backs up, collects all feeds, reassesses and refreshes the UK sponsor register. Logs in `.local/logs/` use UTC dates.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
 
+- 2026-12-20 IST: backed up and refreshed both tracks. Europe returned 27 matches, including 22 UK. Checked all 20 proposed UK mappings against the 18 December register. Pleo Technologies Ltd remains listed. See [verification](VERIFICATION.md).
 - 2026-12-19: the owner confirmed that India & Global Remote continues alongside UK/EU Relocation. Updated D032, the roadmap and backlog. The last logged collection was 2026-12-06.
 - 2026-12-15: each Europe match leads with one sponsorship tag (D039 step 1): Sponsors visas, Licensed UK sponsor, Check sponsorship, Not on the UK register, Says no sponsorship, or Sponsorship unknown. On real data: 23 licensed, 4 sponsors, 9 unknown. D039 also records the UK/EU plan and the hosting stance. The Claude Project (claude.ai/code) uses the repo as its source of truth; the product roadmap doc is the readable overview.
 

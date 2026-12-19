@@ -1,5 +1,14 @@
 # Verification evidence
 
+## 2026-12-20 IST · Shared collection and UK review
+
+- `npm run daily` ran 19:19–19:21 UTC on 19 December, logged in `.local/logs/daily-2026-12-19.log`. PostgreSQL was healthy. Pre-run dump size was 10,505,995 bytes. No restore test this session.
+- Exit **2**. All 20 live employer sources returned SUCCEEDED, with one warning, Spotify `FEED_SHRANK:110->0`. Totals were 1,160 fetched and accepted, 286 created, 517 updated, 357 unchanged, zero rejected. Reassessment scanned 2,327 snapshots and added zero. Source counts in PostgreSQL were 20 employer, one provider demo, one fixture. Earlier references to 22 employer sources included the demo and sample.
+- Spotify's Lever first page was empty again in a read-only probe. [Life at Spotify](https://www.lifeatspotify.com/jobs) also displayed zero in the fetched page. The cause is unresolved. The successful empty run removes prior Spotify sightings from the current pool, but all 146 stored Spotify records still have PUBLISHED status. Recheck before concluding anything about availability.
+- Read-only `trialPool` with the reviewed local profile returned 1,160 current postings across 19 employers. D032 counted 48 India-located or explicitly India-remote postings (26 Tide, 22 Razorpay), zero explicit remote positives and zero target/stretch titles. `europeMatches` counted 621 destination postings, 5 duplicate copies collapsed and 27 matches including 22 UK. D039 gave 18 LICENSED, 4 SPONSORS and 5 UNKNOWN. The trial and decisions were untouched.
+- The [register](UK_SPONSOR_REVIEW.md) refresh stored the 18 December snapshot with 142,566 rows and zero malformed. A read-only check of the stored rows found 20 of 21 names with A-rated Skilled Worker entries. The London Pleo spelling disappeared since 4 December, the Farringdon spelling remained. A separate scan of the published file checked ambiguous brand names. All mappings remain proposed.
+- The review table covers all 20 employer labels and all configured register names. Pinned pnpm 12.14.0 ran lint, 234 unit tests and 83 PostgreSQL integration tests successfully. The offline typecheck attempt lacked cached npm metadata. `npm run typecheck` with registry access passed using the pinned pnpm. No application changes, build or UI run.
+
 Phases 1–2 verified on 2026-10-21. Evidence below records checks actually run, including initial failures and their fixes. Increment counts describe the suite at that point; current totals are 59 unit tests, 43 PostgreSQL integration tests, and 8 browser tests.
 
 2026-10-21 environment checks: Node 24.3.0, npm 11.18.0, Docker 29.8.1, Compose 5.5.1. Docker daemon responds outside the sandbox. pnpm was absent initially; Python resolves to an unusable Windows alias; no host psql is installed. npm metadata/peer ranges were checked outside the network sandbox.
