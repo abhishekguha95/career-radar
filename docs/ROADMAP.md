@@ -38,6 +38,8 @@ After the UI: proceed to employer coverage research, profile requirements, a rev
 
 ## Phase 3 daily search requirements
 
+**Current priorities (2026-12-19, D032 update).** Advance India & Global Remote and UK/EU Relocation in parallel. Expand India employer coverage (#22–23) alongside the UK sponsor mapping review and visa salary comparisons (#24). Both tracks share on-demand collection (D028) and keep separate eligibility rules and results. The morning schedule below remains a future goal.
+
 Phase 3A progress, 2026-10-22: the [employer coverage pilot](EMPLOYER_COVERAGE.md) establishes three verified Greenhouse boards, one Lever board, one unsupported Ashby board and three unresolved integrations. D020's Greenhouse adapter, shared transport, provider contracts, CLI selection and third migration are implemented. The local database now retains 371 employer postings from Grafana, Razorpay and Wolt; repeat collections created zero additional postings or snapshots. Existing 13 sample/provider-demo records remain intact. See VERIFICATION for current checks. Employer feeds and preliminary track relevance are not an eligibility verdict or ranked shortlist.
 
 Phase 3B increment: owner authorized a private search configuration with shared candidate skills/roles and separate location/employment parameters. D021 uses an ignored local file, strict schema, bounded loader, content version and validation CLI; see [SEARCH_PROFILE](SEARCH_PROFILE.md). The private draft requires owner review; no personal profile details are committed. This increment does not apply the profile to ingestion or dashboard reads.

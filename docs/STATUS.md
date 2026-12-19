@@ -2,14 +2,15 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-19 (Phase 3 progress review)
+Last updated: 2026-12-19 (both search tracks active in parallel)
 
 ## Next action
 
-1. **Review the UK sponsor mappings with the owner** in `config/uk-sponsor-register.json` (D038). All 20 entries remain PROPOSED, affecting 27 UK cards in the last review. Start with Checkout.com ("CHECKOUT LTD"), Octopus Energy (whether to include Kraken Technologies) and Wolt (Wolt Development UK Ltd or Doordash Technologies UK Ltd). Confirm only the names the owner approves.
-2. Optional, two minutes: on the labelled-set review page, the label for Grafana "Senior Backend Engineer - Databases - Analytics | Canada | Remote" (made 2026-11-08) has reason tags that conflict with its untouched India-remote check. If the check should read INELIGIBLE, mark it, then ask Claude to re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
-3. **Next D039 step: pay against each destination's visa salary minimum** (UK Skilled Worker, Dutch highly skilled migrant, German EU Blue Card, Irish Critical Skills), stored with source and date. Then the Netherlands IND register, Denmark's SIRI list, and Dutch and Nordic employers.
-4. Open question for the owner: with the goal now a UK or EU role, does India coverage (#22–23) stay in the plan, and at what priority?
+Run both tracks in parallel (D032 update). Refresh the shared collection on demand with `npm run daily`.
+
+- **India & Global Remote** (#22–23). Recheck relevant titles per employer and verify whether Postman's careers page links to a supported feed. Prioritize employers with backend or platform openings. The last report found 43 India or India-remote postings and zero target or stretch titles.
+- **UK/EU Relocation** (#24). Review the 20 proposed mappings in `config/uk-sponsor-register.json` with the owner, starting with Checkout.com, Octopus Energy/Kraken and Wolt/DoorDash (D038). Next feature (D039) compares disclosed pay with dated, sourced visa salary minimums for the UK, Netherlands, Germany and Ireland. Dutch and Danish registers and employer expansion follow.
+- **Optional label review.** The Grafana Canada remote analytics example has conflicting reason tags and an untouched India-remote check. If the owner changes it, re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 
 ## Where things stand
 
@@ -38,7 +39,7 @@ Last updated: 2026-12-19 (Phase 3 progress review)
 
 ## Recently done
 
-- 2026-12-19: checked the roadmap, decisions, sponsor configuration and local collection logs. The last logged collection was 2026-12-06. D039 step 2 (visa salary comparisons) remains the next feature.
+- 2026-12-19: the owner confirmed that India & Global Remote continues alongside UK/EU Relocation. Updated D032, the roadmap and backlog. The last logged collection was 2026-12-06.
 - 2026-12-15: each Europe match leads with one sponsorship tag (D039 step 1): Sponsors visas, Licensed UK sponsor, Check sponsorship, Not on the UK register, Says no sponsorship, or Sponsorship unknown. On real data: 23 licensed, 4 sponsors, 9 unknown. D039 also records the UK/EU plan and the hosting stance. The Claude Project (claude.ai/code) uses the repo as its source of truth; the product roadmap doc is the readable overview.
 
 - 2026-12-07: wrote a plain-language product roadmap for the owner as a private Claude Doc, "Career Radar — Product Roadmap" (https://claude.ai/artifact/So8WykUb3ut4DMEQQptR25): where the phases stand, how to use the app meanwhile, next steps in backlog order and what later stages add. ROADMAP and BACKLOG stay the source of truth.

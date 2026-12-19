@@ -2,7 +2,9 @@
 
 Compiled 2026-11-08 from an owner-requested whole-application review plus an independent detailed review. Ordered by priority. Sizes: S ≈ a day or less, M ≈ a few days, L longer. Significant items still need a DECISIONS entry before implementation.
 
-Suggested order: P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5; P6 coverage in parallel when convenient; P7 UI items land with the features they depend on.
+**Active priorities (2026-12-19, D032 update).** Advance India & Global Remote employer coverage (#22–23) alongside UK/EU Relocation sponsor checks and salary comparisons (#24). Both tracks share on-demand collection. The India matches view (#14) remains open.
+
+General sequence outside these priorities is P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5. Other P6 work can run alongside it. P7 UI items land with the features they depend on.
 
 ## Midpoint checkpoint (2026-12-06)
 
