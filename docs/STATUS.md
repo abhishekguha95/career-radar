@@ -2,11 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-15 (one sponsorship tag per Europe match, D039)
+Last updated: 2026-12-19 (Phase 3 progress review)
 
 ## Next action
 
-1. **Confirm the employer register mapping** in `config/uk-sponsor-register.json` (D038). Each tracked employer's UK sponsor register names are PROPOSED; all 27 UK cards flag it under their sponsorship tag until confirmed. Least certain: Checkout.com as "CHECKOUT LTD", Octopus Energy including Kraken Technologies, Wolt as Wolt Development UK Ltd (Doordash Technologies UK Ltd is also listed). Tell Claude which entries to confirm or change.
+1. **Review the UK sponsor mappings with the owner** in `config/uk-sponsor-register.json` (D038). All 20 entries remain PROPOSED, affecting 27 UK cards in the last review. Start with Checkout.com ("CHECKOUT LTD"), Octopus Energy (whether to include Kraken Technologies) and Wolt (Wolt Development UK Ltd or Doordash Technologies UK Ltd). Confirm only the names the owner approves.
 2. Optional, two minutes: on the labelled-set review page, the label for Grafana "Senior Backend Engineer - Databases - Analytics | Canada | Remote" (made 2026-11-08) has reason tags that conflict with its untouched India-remote check. If the check should read INELIGIBLE, mark it, then ask Claude to re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 3. **Next D039 step: pay against each destination's visa salary minimum** (UK Skilled Worker, Dutch highly skilled migrant, German EU Blue Card, Irish Critical Skills), stored with source and date. Then the Netherlands IND register, Denmark's SIRI list, and Dutch and Nordic employers.
 4. Open question for the owner: with the goal now a UK or EU role, does India coverage (#22–23) stay in the plan, and at what priority?
@@ -38,6 +38,7 @@ Last updated: 2026-12-15 (one sponsorship tag per Europe match, D039)
 
 ## Recently done
 
+- 2026-12-19: checked the roadmap, decisions, sponsor configuration and local collection logs. The last logged collection was 2026-12-06. D039 step 2 (visa salary comparisons) remains the next feature.
 - 2026-12-15: each Europe match leads with one sponsorship tag (D039 step 1): Sponsors visas, Licensed UK sponsor, Check sponsorship, Not on the UK register, Says no sponsorship, or Sponsorship unknown. On real data: 23 licensed, 4 sponsors, 9 unknown. D039 also records the UK/EU plan and the hosting stance. The Claude Project (claude.ai/code) uses the repo as its source of truth; the product roadmap doc is the readable overview.
 
 - 2026-12-07: wrote a plain-language product roadmap for the owner as a private Claude Doc, "Career Radar — Product Roadmap" (https://claude.ai/artifact/So8WykUb3ut4DMEQQptR25): where the phases stand, how to use the app meanwhile, next steps in backlog order and what later stages add. ROADMAP and BACKLOG stay the source of truth.
