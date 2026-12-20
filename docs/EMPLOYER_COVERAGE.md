@@ -1,5 +1,11 @@
 # Employer coverage pilot
 
+## Latest research · 20 December 2026
+
+The [India comparison](INDIA_COVERAGE.md) and [152-company list](INDIA_EMPLOYERS.csv) cover community discovery, job search APIs, employer links and measured title counts. The [UK sponsor review](UK_SPONSOR_REVIEW.md) checks the existing 20 employer mappings. See [verification](VERIFICATION.md) for the shared collection and Spotify warning.
+
+## Original pilot
+
 Research date: 2026-10-22, Asia/Kolkata. This is a small source-coverage study for the India & Global Remote and Europe Relocation tracks, not a shortlist or a claim of candidate eligibility. An accessible feed does not establish that every record is a current vacancy, that a role is relevant, or that sponsorship is offered. Counts describe the responses observed, not the whole hiring market.
 
 ## India follow-up, 2026-12-06

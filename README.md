@@ -96,7 +96,7 @@ npm run ingest -- --provider greenhouse --site wolt --employer "Wolt"
 # Employer-linked Ashby boards verified in the UK/Europe study:
 npm run ingest -- --provider ashby --site checkout.com --employer "Checkout.com"
 # Existing Lever commands retain their default provider:
-npm run ingest -- --site spotify --employer "Spotify" --region global
+npm run ingest -- --site zopa --employer "Zopa" --region global
 ```
 
 Use an independently verified employer board/site, not a guessed identifier. Lever supports `--region global|eu` and `--page-size 1..100`; Greenhouse and Ashby use only `global` (the API endpoint, not the hiring country), and reject `--page-size` because each documented job list is a full-board response. Only Ashby board names may contain single dots. There is no automatic employer discovery. See the [coverage study](docs/EMPLOYER_COVERAGE.md) for verified boards and unresolved gaps.
@@ -107,7 +107,7 @@ Greenhouse posting IDs are independent of internal job IDs. Supplied `first_publ
 
 Ashby job IDs identify postings. Its `publishedAt` is the latest publication, so it is stored as the source-updated time and the original posting date stays unknown. Ashby-supplied workplace (`OnSite`/`Hybrid`/`Remote`) and employment type are mapped; country stays null because Ashby supplies country names, and the structured address and any published compensation remain in the raw snapshot. Unlisted (direct-link-only) jobs are skipped.
 
-Each stored posting version also gets an independent **Europe sponsorship statement** signal (`europe-sponsorship-v1`), separate from the India-remote signal. It recognizes a small set of complete statements: OFFERED ("We can sponsor visas"), INDICATED (visa support within a relocation package), NOT_OFFERED (explicit no sponsorship, or an existing right to work required) and UNKNOWN (no statement, conflicting or destination-scoped statements, or relocation help without a visa statement). It quotes the exact passages. It does not establish a legal visa route, an employer licence, salary thresholds or willingness to hire from India. Reobserving a posting adds a newly introduced context to its current version without creating a new version.
+Each stored posting version also gets an independent **Europe sponsorship statement** signal (`europe-sponsorship-v2`), separate from the India-remote signal. It recognizes a small set of complete statements: OFFERED ("We can sponsor visas"), INDICATED (visa support within a relocation package), NOT_OFFERED (explicit no sponsorship, or an existing right to work required) and UNKNOWN (no statement, conflicting or destination-scoped statements, or relocation help without a visa statement). It quotes the exact passages. It does not establish a legal visa route, an employer licence, salary thresholds or willingness to hire from India. Reobserving a posting adds a newly introduced context to its current version without creating a new version.
 
 A third independent signal, the **location market** (`location-market-v2`), records where the source places the role: India, UK & Europe (EU, EEA, Switzerland, the UK and other states wholly in Europe), Other abroad, or unknown. It reads the posted location and every listed location, Lever's country code and Ashby's structured address country. It matches only unambiguous country and city names, US states and Canadian provinces, and trailing codes such as "(GB)". An explicit country or state within the same listed place decides which city is meant: "London, Canada" is Canada, not the UK. A posting listing several countries belongs to each market. "Remote", "Worldwide" and unrecognized places stay unknown. It is not the India-remote signal: an India market means the role is located in India, not that it can be done remotely from India.
 
@@ -115,7 +115,9 @@ A third independent signal, the **location market** (`location-market-v2`), reco
 
 Open **Sources**, choose the employer, and use **Browse postings** for an exact-source view. LIVE means network collection, not a guarantee of vacancy authenticity or eligibility; purpose, not mode, separates real employer data from demonstrations. Fixture sources are always sample data. New live sources default to employer feeds; mark a provider demonstration explicitly with `--purpose provider-demo`. An existing source is never silently reclassified: a conflicting `--purpose` fails with `SOURCE_PURPOSE_MISMATCH`, and omitting it keeps the stored purpose. Optional provider demonstration: `npm run ingest -- --site leverdemo --employer "Lever Demo" --max-pages 1 --page-size 10 --purpose provider-demo` intentionally reports PARTIAL when its page is full.
 
-The fictional [Greenhouse fixture](fixtures/greenhouse/baseline.json) is available with `npm run ingest -- --fixture fixtures/greenhouse/baseline.json`; it is not needed to collect real employer data. Profile matching, ranking and the daily briefing are not yet implemented.
+The fictional [Greenhouse fixture](fixtures/greenhouse/baseline.json) is available with `npm run ingest -- --fixture fixtures/greenhouse/baseline.json`. Europe matches uses the reviewed profile and lists roles newest first. The dedicated India view and daily briefing remain open.
+
+The [India coverage study](docs/INDIA_COVERAGE.md) explains the [employer list](docs/INDIA_EMPLOYERS.csv), which tracks leads separately from active sources. Editing that list does not change collection. The [UK sponsor review](docs/UK_SPONSOR_REVIEW.md) documents proposed mappings and unresolved hiring entities.
 
 ### Daily collection, backups and scheduling
 

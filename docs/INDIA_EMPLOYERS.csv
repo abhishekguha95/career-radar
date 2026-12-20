@@ -1,0 +1,153 @@
+company,stage,provider,board,all_postings,india_pool,title_hits,checked_ist,careers_url,discovery_sources,notes
+Zeta Global,Measured,Greenhouse,zetaglobal,94,33,11,2026-12-20,https://www.zetaglobal.com/en-gb/about/join-our-team/,Peerlist,Direct Greenhouse job links. Different company from Zeta banking technology.
+Acceldata,Measured,Lever,acceldata,41,15,5,2026-12-20,https://www.acceldata.io/careers,Bengaluru | Rootconf,Includes server and data platform titles.
+Druva,Measured,Greenhouse,druva,18,7,4,2026-12-20,https://www.druva.com/why-druva/explore/careers,Pune | Roundup,
+Hevo Data,Measured,Lever,hevodata,39,39,4,2026-12-20,https://hevodata.com/careers/,Bengaluru | Youth4work,Platform engineering titles in Bangalore.
+JumpCloud,Measured,Lever,jumpcloud,31,19,4,2026-12-20,https://jumpcloud.com/careers/job-listings,Direct,Bangalore India - Remote wording on some roles. Remote permissions need review.
+Glean,Measured,Greenhouse,gleanwork,112,15,3,2026-12-20,https://www.glean.com/careers,Bengaluru | Glean,Company page names the board and its Greenhouse department API.
+Sarvam,Measured,Ashby,sarvam,45,45,2,2026-12-20,https://www.sarvam.ai/careers,Bengaluru | Roundup,
+SigNoz,Measured,Ashby,SigNoz,17,16,2,2026-12-20,https://signoz.io/careers/,Products,Employer redirects to this board.
+Commvault,Measured,Greenhouse,commvault,55,10,1,2026-12-20,https://www.commvault.com/careers/jobs,Direct,Careers page and public board share job ID 5484909008 and title.
+Couchbase,Measured,Greenhouse,couchbaseinc,20,11,1,2026-12-20,https://www.couchbase.com/careers/,Rootconf,
+HackerRank,Measured,Greenhouse,hackerrank,29,17,1,2026-12-20,https://www.hackerrank.com/careers/,Bengaluru | HackerRank,Hybrid Bangalore in the location field.
+New Relic,Measured,Greenhouse,newrelic,41,9,1,2026-12-20,https://newrelic.com/careers,Roundup,
+QuinStreet,Measured,Greenhouse,quinstreet,29,3,1,2026-12-20,https://www.quinstreet.com/careers/,Youth4work,
+Skylo,Measured,Ashby,skylo,24,9,1,2026-12-20,https://www.skylo.tech/careers,Direct,
+Yugabyte,Measured,Greenhouse,yugabyte,21,5,1,2026-12-20,https://www.yugabyte.com/careers/,Roundup,
+Bolna,Measured,Ashby,bolna,11,11,0,2026-12-20,https://www.bolna.ai/careers,Bengaluru,
+ChargePoint,Measured,Greenhouse,chargepoint,35,2,0,2026-12-20,https://www.chargepoint.com/about/opportunities,Direct,
+Composio,Measured,Ashby,composio,19,0,0,2026-12-20,https://composio.dev/careers,PyCon,Employer redirects to this board.
+Figma,Measured,Greenhouse,figma,152,2,0,2026-12-20,https://www.figma.com/careers/,Bengaluru,
+Mindtickle,Measured,Lever,mindtickle,18,17,0,2026-12-20,https://www.mindtickle.com/careers/,Bengaluru | Pune,Employer redirects to this board.
+Observe.AI,Measured,Greenhouse,observeai,7,3,0,2026-12-20,https://www.observe.ai/careers,Bengaluru,
+Paytm,Measured,Lever,paytm,188,184,0,2026-12-20,https://paytm.com/careers,Bengaluru | Interviews | Youth4work,Two Lever pages. Confirm Paytm Services entity separately.
+SpotDraft,Measured,Ashby,spotdraft,10,7,0,2026-12-20,https://www.spotdraft.com/careers,Bengaluru,
+Supabase,Measured,Ashby,supabase,83,0,0,2026-12-20,https://supabase.com/careers,Remote,No explicit India match under current rules. Review country-neutral remote roles separately.
+ZetaChain,Measured,Greenhouse,zetachain,1,0,0,2026-12-20,https://www.zetachain.com/careers,Direct,Separate from Zeta Global.
+Zinier,Measured,Greenhouse,zinier,22,9,0,2026-12-20,https://www.zinier.com/company/careers,Bengaluru,
+Grafana Labs,Active,Greenhouse,grafanalabs,104,0,0,2026-12-20,https://grafana.com/careers/,Rootconf,
+Razorpay,Active,Greenhouse,razorpaysoftwareprivatelimited,25,22,0,2026-12-20,https://razorpay.com/careers/,Bengaluru,
+Tide,Active,Greenhouse,tide,90,26,0,2026-12-20,https://www.tide.co/careers/,Bengaluru,
+GitLab,Scope check,Greenhouse,gitlabcrm,22,0,0,2026-12-20,https://about.gitlab.com/jobs/all-jobs/,Bengaluru,Employer links CRM board. Establish scope before treating it as a complete employer feed.
+Groww,Scope check,Greenhouse,groww,10,10,0,2026-12-20,https://groww.in/careers,Direct,Official board is on the EU host. Counts from global endpoint only. Reconcile IDs first.
+Sahaj,Scope check,Greenhouse,sahajsoftware,18,13,0,2026-12-20,https://www.sahaj.ai/careers/,Bengaluru,Official board is on the EU host. Counts from global endpoint only. Reconcile IDs first.
+Neuron7,Unlinked,Lever,neuron7,20,12,3,2026-12-20,,Neuron7,Careers URL redirected to homepage. Verify employer link.
+Eltropy,Unlinked,Greenhouse,eltropyinc,4,1,1,2026-12-20,,Eltropy,Careers page returned 403. Board alone is insufficient.
+Tilt Finance,Unlinked,Ashby,tilthq,25,4,1,2026-12-20,,Tilt,NIRA team. Employer careers link unresolved.
+Quince,Unlinked,Greenhouse,quince,147,21,0,2026-12-20,,Quince,Public board only. Establish an employer link first.
+SupplyHouse,Unlinked,Greenhouse,supplyhouse,21,1,0,2026-12-20,,SupplyHouse,Careers page returned 403.
+Airwallex,Blocked,Ashby,airwallex,,,,2026-12-20,,Airwallex,Board response exceeded 8 MiB. Verify careers link before further work.
+Postman,Blocked,Greenhouse,postman,,,,2026-12-20,https://www.postman.com/company/careers/open-positions/,Roundup | Peerlist | Old Postman,Historical Greenhouse board returned SOURCE_NOT_FOUND. No current board verified.
+Apna,Other provider,Workable,,,,,2026-12-20,https://careers.apna.co/,Bengaluru,
+Atlassian,Other provider,iCIMS,,,,,2026-12-20,https://www.atlassian.com/company/careers/all-jobs,Products | Atlassian,
+BrowserStack,Other provider,Workday,External,,,,2026-12-20,https://www.browserstack.com/careers,Direct,
+Cashfree,Other provider,Kula,cashfree,,,,2026-12-20,https://www.cashfree.com/careers/,Direct,
+CleverTap,Other provider,Kula,clevertap,,,,2026-12-20,https://clevertap.com/careers/,Direct,Darwinbox also appears.
+CommBank,Other provider,Workday,,,,,2026-12-20,https://www.commbank.com.au/about-us/careers/india.html,Youth4work,Possible match to the label CBA. Identity unresolved.
+Exponent Energy,Other provider,Keka,,,,,2026-12-20,https://www.exponent.energy/careers,Bengaluru,
+First American India,Other provider,Workday,,,,,2026-12-20,https://www.firstam.co.in/job-opening/,Youth4work,
+Freshworks,Other provider,SmartRecruiters,Freshworks,,,,2026-12-20,https://www.freshworks.com/company/careers/,Bengaluru | Chennai,
+Jupiter,Other provider,Keka,,,,,2026-12-20,https://jupiter.money/careers/,Bengaluru,
+MoEngage,Other provider,Kula,moengage,,,,2026-12-20,https://www.moengage.com/careers/,Direct,
+Quantiphi,Other provider,Workday,,,,,2026-12-20,https://quantiphi.com/careers/,Youth4work,
+Scimplify,Other provider,Keka,,,,,2026-12-20,https://www.scimplify.com/careers,Bengaluru,
+Unisys,Other provider,Workday,,,,,2026-12-20,https://www.unisys.com/careers/,Youth4work,
+Adobe,Page,,,,,,2026-12-20,https://careers.adobe.com/us/en/,Bengaluru | Interviews,
+Airbnb,Page,,,,,,2026-12-20,https://careers.airbnb.com/,Bengaluru,
+Amazon,Page,,,,,,2026-12-20,https://www.amazon.jobs/en/location/bangalore-india.html,Amazon,
+Angel One,Page,,,,,,2026-12-20,https://www.angelone.in/careers,Trading,
+Atlan,Page,,,,,,2026-12-20,https://atlan.com/careers/,Direct,
+Avathon,Page,,,,,,2026-12-20,https://avathon.com/company/careers,Interviews,
+BitGo,Page,,,,,,2026-12-20,https://bitgo.com/company/careers/,BitGo,
+Chargebee,Page,,,,,,2026-12-20,https://www.chargebee.com/company/careers/,Chennai,
+Cohesity,Page,,,,,,2026-12-20,https://www.cohesity.com/careers/open-positions/,Products,
+CRED,Page,,,,,,2026-12-20,https://careers.cred.club/,Bengaluru,
+Databricks,Page,,,,,,2026-12-20,https://www.databricks.com/company/careers/open-positions,Bengaluru | Products,
+DP World,Page,,,,,,2026-12-20,https://www.dpworld.com/en/careers,Interviews,
+Dream Sports,Page,,,,,,2026-12-20,https://www.dreamsports.group/careers/,Direct,
+Elastic,Page,,,,,,2026-12-20,https://www.elastic.co/careers,Bengaluru,
+Ema,Page,,,,,,2026-12-20,https://www.ema.ai/careers,Bengaluru,
+Emergent,Page,,,,,,2026-12-20,https://emergent.sh/careers,Bengaluru,
+Esper,Page,,,,,,2026-12-20,https://www.esper.io/careers,Peerlist,
+Fam,Page,,,,,,2026-12-20,https://www.famapp.in/careers/,Bengaluru | Peerlist,
+Fivetran,Page,,,,,,2026-12-20,https://www.fivetran.com/careers,Roundup,
+Flipkart,Page,,,,,,2026-12-20,https://www.flipkartcareers.com/,Flipkart,
+Gojek,Page,,,,,,2026-12-20,https://www.gojek.com/en-id/careers,Direct,
+Google,Page,,,,,,2026-12-20,https://www.google.com/about/careers/applications/jobs/results/,Interviews,
+Grab,Page,,,,,,2026-12-20,https://www.grab.careers/en/,Bengaluru,
+Harness,Page,,,,,,2026-12-20,https://www.harness.io/company/careers,Bengaluru,
+IBM,Page,,,,,,2026-12-20,https://www.ibm.com/careers,Remote,
+IDfy,Page,,,,,,2026-12-20,https://www.idfy.com/careers/,Rootconf,
+InMobi,Page,,,,,,2026-12-20,https://www.inmobi.com/company/careers,Bengaluru | Rootconf,
+Instabase,Page,,,,,,2026-12-20,https://www.instabase.com/careers,Direct,
+Juspay,Page,,,,,,2026-12-20,https://juspay.io/careers,Peerlist,
+Keka,Page,,,,,,2026-12-20,https://www.keka.com/careers,Interviews,
+Kotak,Page,,,,,,2026-12-20,https://www.kotak.bank.in/en/about-us/careers.html,Interviews,
+Livspace,Page,,,,,,2026-12-20,https://www.livspace.com/in/careers,Livspace,
+Meesho,Page,,,,,,2026-12-20,https://www.meesho.io/jobs,Bengaluru,
+Miratech,Page,,,,,,2026-12-20,https://miratechgroup.com/career/,Remote,
+MongoDB,Page,,,,,,2026-12-20,https://www.mongodb.com/company/careers,Bengaluru,
+Netskope,Page,,,,,,2026-12-20,https://www.netskope.com/Company/Careers,Youth4work,
+NICE,Page,,,,,,2026-12-20,https://www.nice.com/careers,Peerlist,
+NVIDIA,Page,,,,,,2026-12-20,https://www.nvidia.com/en-in/about-nvidia/careers/,Remote | Youth4work,Check NVIDIA Graphics identity against the corporate careers site.
+Nykaa,Page,,,,,,2026-12-20,https://www.nykaa.com/who_are_we,Commerce,
+Okta,Page,,,,,,2026-12-20,https://www.okta.com/company/careers/,Bengaluru,
+PhonePe,Page,,,,,,2026-12-20,https://www.phonepe.com/careers/job-openings/,Payments,
+Recruiterflow,Page,,,,,,2026-12-20,https://recruiterflow.com/rfcareers/jobs,Recruiterflow,
+Rippling,Page,,,,,,2026-12-20,https://www.rippling.com/careers/open-roles,Products,
+Rubrik,Page,,,,,,2026-12-20,https://www.rubrik.com/company/careers,Bengaluru | Products | Rootconf,
+Salesforce,Page,,,,,,2026-12-20,https://www.salesforce.com/company/careers/jobs/,Bengaluru | Salesforce,
+Scripbox,Page,,,,,,2026-12-20,https://scripbox.com/pages/careers,HN,
+Sigmoid,Page,,,,,,2026-12-20,https://www.sigmoid.com/careers/,Bengaluru,
+SingleStore,Page,,,,,,2026-12-20,https://www.singlestore.com/careers/,Roundup,
+Snowflake,Page,,,,,,2026-12-20,https://careers.snowflake.com/us/en,Bengaluru,
+Straive,Page,,,,,,2026-12-20,https://www.straive.com/careers/,PyCon,
+SurveyMonkey,Page,,,,,,2026-12-20,https://www.surveymonkey.com/careers/,Remote,
+Swiggy,Page,,,,,,2026-12-20,https://careers.swiggy.in/,Bengaluru | Swiggy,
+Syfe,Page,,,,,,2026-12-20,https://www.syfe.com/careers,Interviews,
+Target,Page,,,,,,2026-12-20,https://corporate.target.com/careers,Youth4work,A Workday login link does not establish a public jobs API.
+Tekion,Page,,,,,,2026-12-20,https://tekion.com/careers,Bengaluru | Roundup,
+Testsigma,Page,,,,,,2026-12-20,https://testsigma.com/careers,Bengaluru,
+Upstox,Page,,,,,,2026-12-20,https://upstox.com/careers/,Direct,
+Variable Soft,Page,,,,,,2026-12-20,https://variablesoft.com/career,Youth4work,
+Whatfix,Page,,,,,,2026-12-20,https://whatfix.com/careers/,Direct,
+Zepto,Page,,,,,,2026-12-20,https://www.zepto.com/careers,Direct,
+Zeta (banking),Page,,,,,,2026-12-20,https://www.zeta.tech/in/careers,Direct,
+Zscaler,Page,,,,,,2026-12-20,https://www.zscaler.com/careers,Bengaluru,
+Bjak,Redirect,,,,,,2026-12-20,https://bjak.my/careers,Remote,Check destination. /en/careers
+Celonis,Redirect,,,,,,2026-12-20,https://www.celonis.com/careers,Bengaluru,Check destination. https://careers.celonis.com
+Confluent,Redirect,,,,,,2026-12-20,https://careers.confluent.io/,Products,Check destination. https://www.ibm.com/careers/search
+CSG,Redirect,,,,,,2026-12-20,https://www.csgi.com/careers/,Remote,Check destination. /careers
+Deltek,Redirect,,,,,,2026-12-20,https://www.deltek.com/en/careers,Hiring,Check destination. /careers/
+Ecolab,Redirect,,,,,,2026-12-20,https://jobs.ecolab.com/,Hiring,Check destination. /global/en
+High Street IT,Redirect,,,,,,2026-12-20,https://www.highstreetit.com/careers/,Remote,Check destination. https://highstreetit.com/careers/
+LiveRamp,Redirect,,,,,,2026-12-20,https://liveramp.com/careers/,Peerlist,Check destination. https://liveramp.com/careers
+NextGen Healthcare,Redirect,,,,,,2026-12-20,https://www.nextgen.com/careers,Remote,Check destination. https://recruiting.adp.com/srccar/public/RTI.home
+PayU,Redirect,,,,,,2026-12-20,https://payu.in/careers/,PayU,Check destination. https://careers.payu.in/PayU/go/_/514880/
+Proximity Works,Redirect,,,,,,2026-12-20,https://www.proximity.tech/careers,Remote,Check destination. https://proximity.tech/careers
+Roku,Redirect,,,,,,2026-12-20,https://www.weareroku.com/jobs,Rootconf,Check destination. https://www.weareroku.com/jobs/search
+SingleInterface,Redirect,,,,,,2026-12-20,https://www.singleinterface.ai/careers,Interviews,Check destination. /about
+Stripe,Redirect,,,,,,2026-12-20,https://stripe.com/jobs/search,Bengaluru | Products,Check destination. /careers/search/redirect
+TD SYNNEX,Redirect,,,,,,2026-12-20,https://careers.tdsynnex.com/,Remote,Check destination. /us/en
+Turno,Redirect,,,,,,2026-12-20,https://www.turno.club/careers,Bengaluru,Check destination. https://www.turnoev.com/careers
+UiPath,Redirect,,,,,,2026-12-20,https://careers.uipath.com/,Peerlist,Check destination. https://www.uipath.com/careers/jobs/
+Zendesk,Redirect,,,,,,2026-12-20,https://www.zendesk.com/careers,Offers,Check destination. https://www.zendesk.com/in/careers#georedirect
+6sense,Lead,,,,,,2026-12-20,,Bengaluru | Peerlist,Access restricted. No workaround attempted.
+Bureau,Lead,,,,,,2026-12-20,,Bengaluru,Careers probe returned 404.
+ClickPe,Lead,,,,,,2026-12-20,,ClickPe,
+CoinSwitch,Lead,,,,,,2026-12-20,,Crypto,Careers probe returned 404.
+DoorDash,Lead,,,,,,2026-12-20,,Peerlist,Careers probe returned 403.
+Dozee,Lead,,,,,,2026-12-20,,Bengaluru,Careers probe returned 404.
+Explorex,Lead,,,,,,2026-12-20,,Explorex,
+Fastah,Lead,,,,,,2026-12-20,,Rootconf,
+Foodhub,Lead,,,,,,2026-12-20,,Peerlist,Could not reach the careers page.
+Infinity,Lead,,,,,,2026-12-20,,Infinity,
+InstaSupply,Lead,,,,,,2026-12-20,,Hiring | HN,Verify the hiring domain independently.
+InterviewSparrow,Lead,,,,,,2026-12-20,,HN,
+Lokal,Lead,,,,,,2026-12-20,,Bengaluru,Careers probe returned 404.
+Nutanix,Lead,,,,,,2026-12-20,,Products | Rootconf,Careers probe returned 403.
+Sprinto,Lead,,,,,,2026-12-20,,Bengaluru,Careers probe returned 403.
+TalentGro Global,Lead,,,,,,2026-12-20,,HN,
+Uber,Lead,,,,,,2026-12-20,,Products | Interviews,Careers probe returned 406.
+Velocity,Lead,,,,,,2026-12-20,,Velocity,Employer identity needs disambiguation.
+Walmart,Lead,,,,,,2026-12-20,,Walmart,Replace the missing India landing page before use.

@@ -1,5 +1,11 @@
 # Verification evidence
 
+## 2026-12-20 IST · India source study
+
+Research only. See the [method and source links](INDIA_COVERAGE.md) and [employer list](INDIA_EMPLOYERS.csv). Used bounded reads of public careers pages and the existing Greenhouse, Lever and Ashby adapters without ingesting new sources. Checked provider completeness, normalized IDs, source locations and the current India-remote and title rules. Excluded unlinked boards, regional or scope questions and failed reads from the headline results. Search service samples used generic role queries with no personal profile fields.
+
+Parsed the CSV independently with PowerShell. Checked 152 unique company labels, 26 distinct measured provider/board pairs, source labels, date and count bounds. Recomputed 1,162 postings, 488 India pool and 42 title hits across 15 of 26 boards. The seven proposed boards yielded 269, 146 and 31 respectively. No new app code, scheduler or source registration. The counts are a snapshot and include no assessment of precision or employer willingness to hire remotely.
+
 ## 2026-12-20 IST · Shared collection and UK review
 
 - `npm run daily` ran 19:19–19:21 UTC on 19 December, logged in `.local/logs/daily-2026-12-19.log`. PostgreSQL was healthy. Pre-run dump size was 10,505,995 bytes. No restore test this session.
