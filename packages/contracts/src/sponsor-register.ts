@@ -6,7 +6,7 @@ export const sponsorMappingSchema = z.object({
   schemaVersion: z.literal(1),
   employers: z.array(z.object({
     employer: z.string().min(1).max(200),
-    registerNames: z.array(z.string().min(1).max(300)).max(10),
+    registerNames: z.array(z.string().trim().min(1).max(300)).max(10),
     status: z.enum(['PROPOSED', 'CONFIRMED']),
     note: z.string().max(500).optional(),
   }).strict()).max(500),

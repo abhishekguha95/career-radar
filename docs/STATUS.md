@@ -2,14 +2,14 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-20 (collection, India source study and UK register review)
+Last updated: 2026-12-20 (owner-approved UK mappings)
 
 ## Next action
 
 Run both tracks in parallel (D032 update). Recheck Spotify on the next collection. Its Lever feed fell from 110 postings to zero. Keep the history.
 
 - **India & Global Remote** (#22–23). Recheck the [seven proposed boards](INDIA_COVERAGE.md) before onboarding. They yielded 31 matching titles. Check Paytm title misses and JumpCloud remote wording. New boards are research only.
-- **UK/EU Relocation** (#24). Review the [UK mapping recommendations](UK_SPONSOR_REVIEW.md) with the owner. All 20 remain proposed. Check the empty-name display issue. Next feature (D039) compares disclosed pay with dated, sourced visa salary minimums for the UK, Netherlands, Germany and Ireland.
+- **UK/EU Relocation** (#24). Verify the hiring entity when reviewing Wolt, Cleo or TrueLayer UK roles. Next D039 step is a proposal for comparing pay with dated visa thresholds for the UK, Netherlands, Germany and Ireland.
 - **Optional label review.** The Grafana Canada remote analytics example has conflicting reason tags and an untouched India-remote check. If the owner changes it, re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 
 ## Where things stand
@@ -39,6 +39,7 @@ Run both tracks in parallel (D032 update). Recheck Spotify on the next collectio
 
 ## Recently done
 
+- 2026-12-20: applied the [approved UK review](UK_SPONSOR_REVIEW.md). 15 confirmed employers, three with proposed names and two unresolved in the original group. Empty name lists now give unknown sponsor status. Of 22 UK matches, 21 have confirmed mappings and only Wolt remains provisional.
 - 2026-12-20 IST: compared India job search APIs and community leads with direct boards. Of 26 additional employer-linked feeds measured, 15 returned 42 title hits. No new sources enabled.
 - 2026-12-20 IST: backed up and refreshed both tracks. Europe returned 27 matches, including 22 UK. Checked all 20 proposed UK mappings against the 18 December register. Pleo Technologies Ltd remains listed. See [verification](VERIFICATION.md).
 - 2026-12-19: the owner confirmed that India & Global Remote continues alongside UK/EU Relocation. Updated D032, the roadmap and backlog. The last logged collection was 2026-12-06.

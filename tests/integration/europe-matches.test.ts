@@ -71,6 +71,14 @@ it('lists eligible Europe roles with facts and keeps an append-only review per p
     expect((await list()).matches[0]).toMatchObject({ facts: { sponsorship: { result: 'UNKNOWN' } }, employerLicence: {
       status: 'LISTED', registerDate: '2026-12-04', organisations: [{ name: 'Orbit Fictional Systems Ltd', routes: ['Skilled Worker'] }] },
       visaOutlook: { kind: 'LICENSED', proposedMapping: true } });
+    await writeFile(mappingPath, JSON.stringify({ schemaVersion: 1, employers: [
+      { employer: match.employer, registerNames: ['Orbit Fictional Systems Ltd'], status: 'CONFIRMED' }] }));
+    expect((await list()).matches[0]).toMatchObject({ employerLicence: { status: 'LISTED', mapping: 'CONFIRMED' },
+      visaOutlook: { kind: 'LICENSED', proposedMapping: false } });
+    await writeFile(mappingPath, JSON.stringify({ schemaVersion: 1, employers: [
+      { employer: match.employer, registerNames: [], status: 'PROPOSED' }] }));
+    expect((await list()).matches[0]).toMatchObject({ employerLicence: { status: 'NOT_MAPPED', mapping: null },
+      visaOutlook: { kind: 'UNKNOWN', proposedMapping: false } });
     await writeFile(mappingPath, '{"schemaVersion":1,"employers":"broken"}');
     expect((await list()).matches[0].employerLicence).toMatchObject({ status: 'NOT_MAPPED' });
 

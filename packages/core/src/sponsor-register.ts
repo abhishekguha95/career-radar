@@ -144,7 +144,8 @@ export function ukLicence(role: { employer: string; countries: string[] }, mappi
   if (!role.countries.includes('GB')) return null;
   const entry = mapping?.employers.find(item => item.employer === role.employer);
   const base = { mapping: entry?.status ?? null, registerDate: register?.publishedOn ?? null, organisations: [], lastListedOn: null };
-  if (!entry) return { ...base, status: 'NOT_MAPPED' };
+  // An unresolved employer has no name to check. Only a checked name can be absent.
+  if (!entry?.registerNames.length) return { ...base, status: 'NOT_MAPPED', mapping: null };
   if (!register) return { ...base, status: 'NO_REGISTER' };
   const keys = entry.registerNames.map(registerKey);
   if (keys.some(key => !register.checkedKeys.has(key))) return { ...base, status: 'NOT_CHECKED' };

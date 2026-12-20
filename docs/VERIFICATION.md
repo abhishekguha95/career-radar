@@ -1,5 +1,9 @@
 # Verification evidence
 
+## 2026-12-20 · D038 mapping approval
+
+The ingestion dependency build and eight focused sponsor unit and Europe API PostgreSQL tests passed. Fictional examples cover a confirmed hit, a checked miss, a proposed hit, a new unchecked name, and empty names with and without a register. Read-only checks against the original 20 sources returned 19 listed names, 21 confirmed UK matches and one provisional Wolt match. The 27 Europe results retained the same outlook counts. Neither historical register snapshot was replaced.
+
 ## 2026-12-20 IST · India source study
 
 Research only. See the [method and source links](INDIA_COVERAGE.md) and [employer list](INDIA_EMPLOYERS.csv). Used bounded reads of public careers pages and the existing Greenhouse, Lever and Ashby adapters without ingesting new sources. Checked provider completeness, normalized IDs, source locations and the current India-remote and title rules. Excluded unlinked boards, regional or scope questions and failed reads from the headline results. Search service samples used generic role queries with no personal profile fields.

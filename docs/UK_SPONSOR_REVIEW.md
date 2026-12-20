@@ -2,11 +2,11 @@
 
 [Current mapping](../config/uk-sponsor-register.json) · [D038](DECISIONS.md) · [UKVI publication](https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers) · [18 December CSV](https://assets.publishing.service.gov.uk/media/6b24f791e5a4867a05ed28e4/SP_-_Worker_and_Temporary_Worker_Web_Register_-_2026-12-18.csv)
 
-All 20 employers remain **PROPOSED** pending owner review. Of 21 configured names across 18 employers, 20 had at least one A-rated Skilled Worker row. The remaining two employers have empty name lists. Counts below are distinct names, even when several register rows share a name.
+**Owner approved 20 December 2026.** Of the original 20 employers, 15 are now confirmed, three have proposed names (Cleo, TrueLayer and Wolt) and two are unresolved (N26 and Razorpay). All 19 retained names appeared on the 18 December register. The earlier 21-name check and both register snapshots are preserved. The confirmation covers the mapping only.
 
 The register gives names and towns. Company numbers below come from independent company records and help distinguish namesakes. They do not identify the entity signing a particular contract. Check that entity and the role's sponsorship terms before relying on a licence.
 
-## Decisions for review
+## Decisions applied
 
 | Employer | Recommendation | Evidence and limitation |
 | --- | --- | --- |
@@ -19,11 +19,11 @@ The register gives names and towns. Company numbers below come from independent 
 | N26 | Leave unresolved. | No Skilled Worker row containing the standalone brand N26 in the 18 December file. |
 | Razorpay | Leave unresolved. | No Skilled Worker row containing the standalone brand Razorpay in the same file. |
 
-**Display caveat.** The current lookup returns `NOT_LISTED` for a UK role with a configured empty list when a register is available. That skips checking any names. Treat these two cases as unknown until a UK entity is established. Neither had a UK match in this run. A future fix should distinguish an empty name list from a checked, missing entity.
+**Missing evidence.** An empty register-name list now returns `NOT_MAPPED`. With no sponsorship statement the outlook remains unknown. A posting's explicit sponsorship offer still stands. `NOT_LISTED` requires at least one checked name and no matching entries.
 
-## Remaining proposed names
+## Other confirmed mappings
 
-Retain these 12 for owner review. Each has an exact register hit and supporting corporate evidence. Some company records use Ltd in place of Limited or add a period. Keep the register spelling for matching. Where only Companies House corroborates the name, the employer relationship is less certain.
+The owner approved these 12 names. Each has an exact register hit and supporting corporate evidence. Some company records use Ltd in place of Limited or add a period. Keep the register spelling for matching. Where only Companies House corroborates the name, the employer relationship is less certain.
 
 | Employer | Register spelling | Corroboration |
 | --- | --- | --- |

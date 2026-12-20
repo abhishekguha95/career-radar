@@ -62,11 +62,12 @@ it('downloads the register through the content API without following redirects, 
 const mapping: SponsorMapping = { schemaVersion: 1, employers: [
   { employer: 'Fictional Analytics', registerNames: ['Fictional Analytics Ltd'], status: 'CONFIRMED' },
   { employer: 'Gone Fictional', registerNames: ['Gone Fictional Ltd'], status: 'PROPOSED' },
-  { employer: 'Unlisted Fictional', registerNames: [], status: 'PROPOSED' },
+  { employer: 'Unlisted Fictional', registerNames: ['Unlisted Fictional Ltd'], status: 'CONFIRMED' },
+  { employer: 'Unresolved Fictional', registerNames: [], status: 'PROPOSED' },
   { employer: 'New Fictional', registerNames: ['New Fictional Ltd'], status: 'PROPOSED' },
 ] };
 const register: RegisterStatus = {
-  publishedOn: '2026-12-04', checkedKeys: new Set(['fictional analytics ltd', 'gone fictional ltd']),
+  publishedOn: '2026-12-04', checkedKeys: new Set(['fictional analytics ltd', 'gone fictional ltd', 'unlisted fictional ltd']),
   listed: new Map([['fictional analytics ltd', [
     { name: 'Fictional Analytics Ltd', town: 'London', county: null, typeRating: 'Worker (A rating)', route: 'Skilled Worker' },
     { name: 'Fictional Analytics Ltd', town: 'London', county: null, typeRating: 'Worker (A rating)', route: 'Global Business Mobility: Senior or Specialist Worker' },
@@ -85,6 +86,15 @@ it('reports the employer licence for UK roles only, apart from the posting state
   expect(ukLicence(uk('New Fictional'), mapping, register)).toMatchObject({ status: 'NOT_CHECKED' });
   expect(ukLicence(uk('Someone Else'), mapping, register)).toMatchObject({ status: 'NOT_MAPPED', mapping: null });
   expect(ukLicence(uk('Fictional Analytics'), mapping, null)).toMatchObject({ status: 'NO_REGISTER' });
+});
+
+it('keeps unresolved UK employers unknown without contradicting role-level evidence', () => {
+  for (const snapshot of [register, null]) {
+    const unknown = ukLicence(uk('Unresolved Fictional'), mapping, snapshot);
+    expect(unknown).toMatchObject({ status: 'NOT_MAPPED', mapping: null, organisations: [], lastListedOn: null });
+    expect(visaOutlook('UNKNOWN', unknown)).toEqual({ kind: 'UNKNOWN', proposedMapping: false });
+    expect(visaOutlook('OFFERED', unknown).kind).toBe('SPONSORS');
+  }
 });
 
 it('accepts the committed employer mapping and rejects a malformed one', async () => {
