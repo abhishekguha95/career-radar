@@ -2,14 +2,14 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-20 (standalone India coverage report)
+Last updated: 2026-12-20 (UK mapping approval, India pilot, coverage report and visa salary proposal)
 
 ## Next action
 
 Run both tracks in parallel (D032 update). After the next on-demand collection run `npm run coverage:india`. Recheck Spotify, whose Lever feed fell from 110 postings to zero. Keep the history.
 
 - **India & Global Remote** (#22–23). Review six examples in `.local/india-review-2026-12-20.md` before changing matching rules. Check the [pilot findings](INDIA_COVERAGE.md) for Paytm, remote wording and next employers.
-- **UK/EU Relocation** (#24). Verify the hiring entity when reviewing Wolt, Cleo or TrueLayer UK roles. Next D039 step is a proposal for comparing pay with dated visa thresholds for the UK, Netherlands, Germany and Ireland.
+- **UK/EU Relocation** (#24). Discuss the [salary comparison proposal](VISA_SALARY_PROPOSAL.md) before implementing D039 step 2. Start with UK evidence. Verify the hiring entity for Wolt, Cleo and TrueLayer, and review the two proposed names from the pilot (Zeta Global and HackerRank).
 - **Optional label review.** The Grafana Canada remote analytics example has conflicting reason tags and an untouched India-remote check. If the owner changes it, re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 
 ## Where things stand
@@ -39,6 +39,7 @@ Run both tracks in parallel (D032 update). After the next on-demand collection r
 
 ## Recently done
 
+- 2026-12-20: researched the four salary routes. Five UK matches have detected pay lines. Benchmarks are documented for discussion only.
 - 2026-12-20: added a read-only coverage command for all 27 live employer feeds. It reports source health and target/stretch counts without creating a trial.
 - 2026-12-20: backed up and onboarded seven India feeds. Repeated all seven with zero new postings or revisions. Four more Europe matches. Two new UK mapping candidates are unconfirmed. Audited Paytm titles and prepared the private sample.
 - 2026-12-20: applied the [approved UK review](UK_SPONSOR_REVIEW.md). 15 confirmed employers, three with proposed names and two unresolved in the original group. Empty name lists now give unknown sponsor status. Of 22 UK matches, 21 have confirmed mappings and only Wolt remains provisional.

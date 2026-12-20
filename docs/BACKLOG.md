@@ -76,7 +76,7 @@ See [decisions D029–D038](DECISIONS.md) and [current verification](STATUS.md).
 |---|---|---|---|---|
 | 22 | Target-employer list: support status, last successful check, gaps, relevant-role yield per track | Choose connectors by evidence | S–M | [India list](INDIA_EMPLOYERS.csv) started 2026-12-20. Compare yield on future runs. |
 | 23 | Further connectors (Workday, SmartRecruiters, Recruitee, Workable) and India employers, by yield | 194 India postings after the pilot, 31 title hits | L | [Seven employers](INDIA_COVERAGE.md) onboarded on existing adapters. Review samples before expanding. |
-| 24 | Licence cross-check against UK sponsor and Netherlands IND registers | Employer-level sponsorship dimension | M | UK done (D038); one outlook tag per card done (D039 step 1); next D039 steps: visa salary minimums, Netherlands IND, Denmark SIRI, Dutch and Nordic employers |
+| 24 | Licence cross-check against UK sponsor and Netherlands IND registers | Employer-level sponsorship dimension | M | Original UK mappings reviewed (D038). Outlook tags shipped. [Salary proposal](VISA_SALARY_PROPOSAL.md) ready for D039 step 2, followed by Netherlands IND, Denmark SIRI and Dutch/Nordic employers. |
 | 25 | Cross-source duplicate suggestions; merging requires review and preserves identities and history | Repeated roles | M | |
 
 ## P7 — Interface
