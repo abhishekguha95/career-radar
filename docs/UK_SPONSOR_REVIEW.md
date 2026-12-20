@@ -8,6 +8,8 @@ The register gives names and towns. Company numbers below come from independent 
 
 ## Decisions applied
 
+**India pilot additions, separate from the original approval.** The 18 December file also lists Zeta Global Ltd and HackerRank UK Limited. [Zeta Global](https://find-and-update.company-information.service.gov.uk/company/05194320) and [HackerRank](https://find-and-update.company-information.service.gov.uk/company/11102907) are proposed matches only. The other five new employers have no verified UK name. The two new UK matches from Zeta Global carry the proposed flag. The approval above applies only to the original group.
+
 | Employer | Recommendation | Evidence and limitation |
 | --- | --- | --- |
 | Checkout.com | Keep **CHECKOUT LTD**, London. | The [company](https://www.checkout.com/legal/country-terms) and [Companies House](https://find-and-update.company-information.service.gov.uk/company/08037323) agree on 08037323 and the London address. Exclude the separate Wimbledon and Bradford entries. |

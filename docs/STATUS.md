@@ -2,13 +2,13 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-20 (owner-approved UK mappings)
+Last updated: 2026-12-20 (India pilot and approved UK mappings)
 
 ## Next action
 
 Run both tracks in parallel (D032 update). Recheck Spotify on the next collection. Its Lever feed fell from 110 postings to zero. Keep the history.
 
-- **India & Global Remote** (#22–23). Recheck the [seven proposed boards](INDIA_COVERAGE.md) before onboarding. They yielded 31 matching titles. Check Paytm title misses and JumpCloud remote wording. New boards are research only.
+- **India & Global Remote** (#22–23). Review six examples in `.local/india-review-2026-12-20.md` before changing matching rules. Check the [pilot findings](INDIA_COVERAGE.md) for Paytm, remote wording and next employers.
 - **UK/EU Relocation** (#24). Verify the hiring entity when reviewing Wolt, Cleo or TrueLayer UK roles. Next D039 step is a proposal for comparing pay with dated visa thresholds for the UK, Netherlands, Germany and Ireland.
 - **Optional label review.** The Grafana Canada remote analytics example has conflicting reason tags and an untouched India-remote check. If the owner changes it, re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 
@@ -16,9 +16,9 @@ Run both tracks in parallel (D032 update). Recheck Spotify on the next collectio
 
 - **Goal (owner, 2026-12-15): a UK or EU role by the end of 2027.** Built for the owner as its only user for now; hosting it for people with a similar background may come later (D039 hosting stance).
 - Phases 1–2 done (ingestion, API, dashboard). Phase 3 in progress.
-- 20 real employer feeds (Lever, Greenhouse, Ashby), plus one demo and one sample. On 2026-12-20 IST, 1,160 postings were accepted (286 new, 517 updated, 357 unchanged). One shrink warning for Spotify. Backlog P0 and P1 are done.
+- 27 real employer feeds (Lever, Greenhouse, Ashby), plus one demo and one sample. On 2026-12-20 IST the 20-feed run accepted 1,160 postings, with a Spotify shrink warning. The seven new feeds added 269. Backlog P0 and P1 are done.
 - Current scope: UK/EU sponsorship facts for the owner's own search (D039, option A), on the Europe matches page. The blind trial is complete and detector scoring is done (LABELING). India employer coverage runs alongside it. Full track views, pay, search, general review workflow and briefing stay in the backlog.
-- Known gap: current feeds yielded 48 India postings and zero target or stretch titles. [Company research](INDIA_EMPLOYERS.csv) is separate from the database.
+- Current pool of 1,429 postings. India has 194 and 31 matching titles. Europe has 31 matches (24 UK, 21 confirmed mappings and three provisional). [Company research](INDIA_EMPLOYERS.csv) is separate from the database.
 - Good openings found during the search are handled separately from app work until the app reaches a stable level (owner decision, 2026-12-06). They are tracked only in private Claude Docs, never in Git; ask Claude "where are we on applications".
 
 ## Noticed, not yet acted on
@@ -39,6 +39,7 @@ Run both tracks in parallel (D032 update). Recheck Spotify on the next collectio
 
 ## Recently done
 
+- 2026-12-20: backed up and onboarded seven India feeds. Repeated all seven with zero new postings or revisions. Four more Europe matches. Two new UK mapping candidates are unconfirmed. Audited Paytm titles and prepared the private sample.
 - 2026-12-20: applied the [approved UK review](UK_SPONSOR_REVIEW.md). 15 confirmed employers, three with proposed names and two unresolved in the original group. Empty name lists now give unknown sponsor status. Of 22 UK matches, 21 have confirmed mappings and only Wolt remains provisional.
 - 2026-12-20 IST: compared India job search APIs and community leads with direct boards. Of 26 additional employer-linked feeds measured, 15 returned 42 title hits. No new sources enabled.
 - 2026-12-20 IST: backed up and refreshed both tracks. Europe returned 27 matches, including 22 UK. Checked all 20 proposed UK mappings against the 18 December register. Pleo Technologies Ltd remains listed. See [verification](VERIFICATION.md).

@@ -1,17 +1,23 @@
 {
   "schemaVersion": 1,
   "employers": [
+    { "employer": "Acceldata", "registerNames": [], "status": "PROPOSED", "note": "UK hiring entity unresolved on 2026-12-18." },
     { "employer": "Checkout.com", "registerNames": ["CHECKOUT LTD"], "status": "CONFIRMED", "note": "London company 08037323. Exclude similarly named Wimbledon and Bradford entities." },
     { "employer": "Cleo", "registerNames": ["Cleo AI Ltd"], "status": "PROPOSED", "note": "Check the hiring entity. Cleo AI (UK) Ltd is a separate name." },
+    { "employer": "Druva", "registerNames": [], "status": "PROPOSED", "note": "UK hiring entity unresolved on 2026-12-18." },
     { "employer": "GoCardless", "registerNames": ["GoCardless Limited"], "status": "CONFIRMED" },
     { "employer": "Grafana Labs", "registerNames": ["Grafana Labs Ltd"], "status": "CONFIRMED" },
+    { "employer": "HackerRank", "registerNames": ["HackerRank UK Limited"], "status": "PROPOSED", "note": "UK register candidate from 2026-12-18. Verify hiring entity." },
+    { "employer": "Hevo Data", "registerNames": [], "status": "PROPOSED", "note": "UK hiring entity unresolved on 2026-12-18." },
     { "employer": "Intercom", "registerNames": ["Intercom Software UK Limited"], "status": "CONFIRMED" },
+    { "employer": "JumpCloud", "registerNames": [], "status": "PROPOSED", "note": "UK hiring entity unresolved on 2026-12-18." },
     { "employer": "Monzo", "registerNames": ["Monzo Bank Ltd"], "status": "CONFIRMED" },
     { "employer": "N26", "registerNames": [], "status": "PROPOSED", "note": "UK employer unresolved on 2026-12-18." },
     { "employer": "Octopus Energy", "registerNames": ["Octopus Energy Limited"], "status": "CONFIRMED", "note": "Check Kraken Technologies separately if named on a role." },
     { "employer": "Paddle", "registerNames": ["Paddle.com Market Limited"], "status": "CONFIRMED" },
     { "employer": "Pleo", "registerNames": ["Pleo Technologies Ltd"], "status": "CONFIRMED", "note": "Farringdon company 11627889. Retain the earlier London spelling in register history only." },
     { "employer": "Razorpay", "registerNames": [], "status": "PROPOSED", "note": "UK employer unresolved on 2026-12-18." },
+    { "employer": "SigNoz", "registerNames": [], "status": "PROPOSED", "note": "UK hiring entity unresolved on 2026-12-18." },
     { "employer": "Snyk", "registerNames": ["Snyk Limited"], "status": "CONFIRMED" },
     { "employer": "Spotify", "registerNames": ["Spotify Limited"], "status": "CONFIRMED" },
     { "employer": "Synthesia", "registerNames": ["Synthesia Limited"], "status": "CONFIRMED" },
@@ -20,6 +26,7 @@
     { "employer": "TrueLayer", "registerNames": ["TrueLayer Limited", "TrueLayer Services Limited"], "status": "PROPOSED", "note": "Both are group candidates. Verify which entity employs for each role." },
     { "employer": "Wayflyer", "registerNames": ["Wayflyer UK Limited"], "status": "CONFIRMED" },
     { "employer": "Wolt", "registerNames": ["Wolt Development UK Ltd"], "status": "PROPOSED", "note": "Verify the hiring entity for each UK role. Keep DoorDash separate." },
+    { "employer": "Zeta Global", "registerNames": ["Zeta Global Ltd"], "status": "PROPOSED", "note": "UK register candidate from 2026-12-18. Verify hiring entity." },
     { "employer": "Zopa", "registerNames": ["Zopa Bank Limited"], "status": "CONFIRMED" }
   ]
 }

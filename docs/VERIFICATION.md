@@ -1,5 +1,12 @@
 # Verification evidence
 
+## 2026-12-20 · Seven-board India pilot
+
+- Read-only board checks repeated the research counts. Spotify's first page remained empty. [Spotify's careers site](https://www.lifeatspotify.com/jobs) also showed zero. No confirmed cause or replacement feed was found. No records were closed.
+- A new PostgreSQL backup (12,760,374 bytes) preceded the additions. The UK refresh checked 21 distinct current names, all listed. It added the two new keys to the existing 18 December snapshot without discarding historical entries.
+- Each of the seven [pilot boards](INDIA_COVERAGE.md) was ingested twice using the existing CLI. All 14 runs succeeded and were complete. First pass created 269, second returned 269 unchanged, zero rejected on either pass. PostgreSQL showed 269 distinct source/ID pairs and 269 snapshots for these employers. No migrations or extra providers.
+- Read-only checks returned 1,429 current postings, 194 India candidates and 31 India titles (17 target and 14 stretch). Europe returned 31 roles after eight duplicate copies collapsed. UK roles had 21 confirmed mappings and three proposed (one Wolt, two Zeta Global). Outlook totals were 20 LICENSED, four SPONSORS and seven UNKNOWN. No trial or review writes.
+
 ## 2026-12-20 · D038 mapping approval
 
 The ingestion dependency build and eight focused sponsor unit and Europe API PostgreSQL tests passed. Fictional examples cover a confirmed hit, a checked miss, a proposed hit, a new unchecked name, and empty names with and without a register. Read-only checks against the original 20 sources returned 19 listed names, 21 confirmed UK matches and one provisional Wolt match. The 27 Europe results retained the same outlook counts. Neither historical register snapshot was replaced.

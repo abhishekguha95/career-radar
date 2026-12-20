@@ -4,11 +4,11 @@
 
 Of 152 employer leads, 26 additional boards passed the employer and feed checks below. Those 26 returned 1,162 postings across all locations, including 488 in the India pool. **15 employers contributed 42 target or stretch titles**. The other 11 boards yielded none this time. The 20 existing feeds returned 48 India postings and zero matching titles.
 
-These are point-in-time counts from a research pass. None of the additional feeds has been added to the on-demand collection or the dashboard. A title hit is a reason to read the role. It says nothing conclusive about seniority, tech stack, work authorization or an offer of remote work.
+**Pilot completed later that day.** Seven of the 26 measured boards now participate in on-demand collection. Their first and repeat runs agreed on 269 postings. The resulting India pool has 194 postings with 17 target and 14 stretch titles. A title hit is a reason to read the role. Check seniority, stack, work authorization and remote conditions separately.
 
-## Where to start
+## Seven active pilot employers
 
-Pilot seven boards across the three existing adapters. Together they account for **31 of the 42 title hits** from 146 India postings out of 269 total. These include explicit backend titles, platform teams and a remote location that warrants checking. Probe results are per posting ID before any grouping across employers or locations.
+These boards use the three existing adapters. Together they account for **31 of the 42 title hits** from 146 India postings out of 269 total. Counts are per posting ID before any grouping across employers or locations. The original research total includes these seven plus the 19 still marked Measured.
 
 | Employer | India pool | Title hits | Why check it |
 | --- | ---: | ---: | --- |
@@ -20,7 +20,13 @@ Pilot seven boards across the three existing adapters. Together they account for
 | [SigNoz](https://signoz.io/careers/) | 16 | 2 | Two backend titles. The official careers redirect identifies the Ashby board with case-sensitive spelling preserved. |
 | [HackerRank](https://www.hackerrank.com/careers/) | 17 | 1 | Senior backend opening with a hybrid Bangalore location. Both Reddit and LeetCode led here. |
 
-Glean is a useful next check. Only one of three matching titles explicitly names backend work. The others reference machine learning and support tools. Paytm's 184 India postings produced no hits. Sample rejected titles before deciding that coverage is adequate or changing the matcher.
+Glean is a useful next check. Only one of three matching titles explicitly names backend work. The others reference machine learning and support tools.
+
+### Findings from the pilot
+
+- Paytm's two public Lever pages again returned 188 postings, 184 in the India pool. A scan of engineering and development titles found database administration, DevOps, security, data engineering and forward-deployed roles. None named a matching backend or platform title under the reviewed profile. Keep the existing filter. This was a title audit only.
+- Six hits carry REMOTE metadata (four JumpCloud, two SigNoz). All 31 have UNKNOWN India-remote results. The detector recognizes a narrow set of complete statements and a specific India (Remote) label. JumpCloud uses a city and a remote suffix. Its authorization posting also requires residence and authorization in the named country. Keep the source wording visible and evaluate any broader rule against labelled examples.
+- Read descriptions as well as titles. One privileged-access role calls for C# and .NET, and an automation role centers on QA. Some general backend titles require JVM experience. Three Zeta Global postings have the same backend title but different IDs. Preserve them separately. A private six-item calibration sample and full list are in `.local/india-review-2026-12-20.md`. No personal decisions are stored in Git.
 
 ## How to maintain the list
 
@@ -37,8 +43,8 @@ The CSV is a research record. A row never authorizes a network request. Career R
 
 | Stage | Count | Meaning |
 | --- | ---: | --- |
-| Measured | 26 | Employer-linked public board with reconciled results using an existing adapter. Read-only research. |
-| Active | 3 | Existing feeds relevant to this India study. The other 17 live feeds remain in the shared collection. |
+| Measured | 19 | Employer-linked public board with reconciled results using an existing adapter. Read-only research. |
+| Active | 10 | Three original feeds in this study plus the seven pilot feeds. The other 17 live feeds remain in the shared collection. |
 | Scope check | 3 | GitLab links to a CRM board. Groww and Sahaj link to EU Greenhouse hosts. The global adapter returned counts for the tokens, but scope or regional equivalence needs checking. Excluded from totals. |
 | Unlinked | 5 | The public board responded. Employer linkage is unresolved. Excluded from totals. |
 | Blocked | 2 | The old Postman Greenhouse endpoint returned SOURCE_NOT_FOUND. Airwallex exceeded the 8 MiB response bound. |
