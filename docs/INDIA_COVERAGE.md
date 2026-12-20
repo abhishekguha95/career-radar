@@ -30,6 +30,8 @@ Glean is a useful next check. Only one of three matching titles explicitly names
 
 ## How to maintain the list
 
+After each on-demand collection run `npm run coverage:india` from the repository root. It reports the live employer inventory and title counts without changing the database. Use provider, region and site to reconcile each feed with the CSV. A warning and a zero should prompt a feed check before revising the employer list. The report covers up to 5,000 current postings and fails explicitly beyond that limit.
+
 1. **Discover employers.** Use community discussions, directories and permitted public job searches to find names. Record the source and research date. Check the organization independently before accepting a link. Keep similarly named firms separate.
 2. **Verify the board.** Start with the employer's own careers page. Look for a board link, an embedded provider identifier or the same job ID and title on both sites. No script execution or automatic following of external links. A working board with no employer link stays separate.
 3. **Measure a whole feed.** Use the current provider adapter, validate each record and reconcile page limits, IDs and totals. A failed or incomplete check leaves counts unknown. Check high-yield boards again and review a sample before adding an employer to collection. Follow the [existing onboarding guidance](../README.md) for sponsor mapping.

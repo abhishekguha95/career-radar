@@ -117,7 +117,9 @@ Open **Sources**, choose the employer, and use **Browse postings** for an exact-
 
 The fictional [Greenhouse fixture](fixtures/greenhouse/baseline.json) is available with `npm run ingest -- --fixture fixtures/greenhouse/baseline.json`. Europe matches uses the reviewed profile and lists roles newest first. The dedicated India view and daily briefing remain open.
 
-The [India coverage study](docs/INDIA_COVERAGE.md) explains the [employer list](docs/INDIA_EMPLOYERS.csv), which tracks leads separately from active sources. Editing that list does not change collection. The [UK sponsor review](docs/UK_SPONSOR_REVIEW.md) documents proposed mappings and unresolved hiring entities.
+The [India coverage study](docs/INDIA_COVERAGE.md) explains the [employer list](docs/INDIA_EMPLOYERS.csv), which tracks leads separately from active sources. Editing that list does not change collection. The [UK sponsor review](docs/UK_SPONSOR_REVIEW.md) documents confirmed mappings and unresolved hiring entities.
+
+To measure India coverage, start PostgreSQL and run `npm run coverage:india` with a reviewed local profile (`.local/search-profile.json` or `CAREER_RADAR_PROFILE`). The command builds the ingestion workspace and reads stored postings. It needs no label manifest and never prepares a trial. The JSON summary gives totals, counts by provider/region/site, last successful run and warnings. `INCOMPLETE` means the latest run has no complete success, so any counts reflect the available observations. `EMPTY_POOL` flags a successful feed with no current published postings. A feed with no successful run has null counts. Title hits are for coverage research. They do not establish eligibility.
 
 ### Daily collection, backups and scheduling
 

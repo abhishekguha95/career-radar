@@ -2,11 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-20 (India pilot and approved UK mappings)
+Last updated: 2026-12-20 (standalone India coverage report)
 
 ## Next action
 
-Run both tracks in parallel (D032 update). Recheck Spotify on the next collection. Its Lever feed fell from 110 postings to zero. Keep the history.
+Run both tracks in parallel (D032 update). After the next on-demand collection run `npm run coverage:india`. Recheck Spotify, whose Lever feed fell from 110 postings to zero. Keep the history.
 
 - **India & Global Remote** (#22–23). Review six examples in `.local/india-review-2026-12-20.md` before changing matching rules. Check the [pilot findings](INDIA_COVERAGE.md) for Paytm, remote wording and next employers.
 - **UK/EU Relocation** (#24). Verify the hiring entity when reviewing Wolt, Cleo or TrueLayer UK roles. Next D039 step is a proposal for comparing pay with dated visa thresholds for the UK, Netherlands, Germany and Ireland.
@@ -39,6 +39,7 @@ Run both tracks in parallel (D032 update). Recheck Spotify on the next collectio
 
 ## Recently done
 
+- 2026-12-20: added a read-only coverage command for all 27 live employer feeds. It reports source health and target/stretch counts without creating a trial.
 - 2026-12-20: backed up and onboarded seven India feeds. Repeated all seven with zero new postings or revisions. Four more Europe matches. Two new UK mapping candidates are unconfirmed. Audited Paytm titles and prepared the private sample.
 - 2026-12-20: applied the [approved UK review](UK_SPONSOR_REVIEW.md). 15 confirmed employers, three with proposed names and two unresolved in the original group. Empty name lists now give unknown sponsor status. Of 22 UK matches, 21 have confirmed mappings and only Wolt remains provisional.
 - 2026-12-20 IST: compared India job search APIs and community leads with direct boards. Of 26 additional employer-linked feeds measured, 15 returned 42 title hits. No new sources enabled.

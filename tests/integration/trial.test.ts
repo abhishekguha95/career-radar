@@ -24,6 +24,9 @@ it('freezes one resumable blind trial and records each judgement on the selected
     } });
     expect(run.status).toBe('SUCCEEDED');
     const current = await trialPool(db.pool);
+    const light = await trialPool(db.pool, { light: true });
+    expect(light.map(row => row.sourceId)).toEqual([run.sourceId, run.sourceId, run.sourceId]);
+    expect(light.filter(row => row.countries.includes('IN') || row.indiaRemote === 'ELIGIBLE')).toHaveLength(1);
     const facts: PostingFacts = { countries: ['GB'], locations: ['London'], workplace: 'HYBRID', postedAt: null, firstSeenAt: '2026-10-20T10:00:00.000Z',
   sponsorship: { result: 'OFFERED', evidence: ['We can sponsor visas.'] }, skills: ['PostgreSQL'], growth: [], pay: ['Salary: £1 - £2 (fictional)'], language: [] };
     const items = current.slice(0,2).map((row,i) => ({ snapshotId: row.snapshotId, baselineRank: i+1, shortlistRank: 2-i, reasons: ['Fictional reason'],

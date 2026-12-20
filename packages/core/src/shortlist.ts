@@ -103,6 +103,33 @@ export function roleFit(title: string, profile: SearchProfile): 'target' | 'stre
   return 'target';
 }
 
+// D032 measures title coverage, independently of Europe eligibility, ranking and trial membership.
+export function indiaCoverageBy<T extends Pick<TrialCandidate, 'title' | 'countries' | 'indiaRemote'>>(
+  candidates: readonly T[], profile: SearchProfile, keyOf: (candidate: T) => string,
+) {
+  const empty = () => ({ current: 0, locatedOrExplicitRemote: 0, explicitRemote: 0, targetOrStretchTitle: 0, target: 0, stretch: 0 });
+  const totals = empty();
+  const groups = new Map<string, typeof totals>();
+  for (const row of candidates) {
+    const key = keyOf(row);
+    const counts = groups.get(key) ?? empty();
+    groups.set(key, counts);
+    const remote = row.indiaRemote === 'ELIGIBLE';
+    const inPool = remote || row.countries.includes('IN');
+    const fit = inPool ? roleFit(row.title, profile) : null;
+    for (const bucket of [counts, totals]) {
+      bucket.current++;
+      if (inPool) bucket.locatedOrExplicitRemote++;
+      if (remote) bucket.explicitRemote++;
+      if (fit) {
+        bucket[fit]++;
+        bucket.targetOrStretchTitle++;
+      }
+    }
+  }
+  return { totals, groups, empty };
+}
+
 export function europeTier(candidate: TrialCandidate, profile: SearchProfile): number {
   return profile.tracks.europeRelocation.countryPriorityTiers.findIndex(tier => tier.some(code => candidate.countries.includes(code)));
 }

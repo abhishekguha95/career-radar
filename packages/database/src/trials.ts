@@ -3,7 +3,7 @@ import type { TrialDecision, PostingFacts } from '@career-radar/contracts';
 import type { Pool } from 'pg';
 
 interface TrialPoolRow {
-  id: string; snapshotId: string; title: string; employer: string; description: string | null;
+  id: string; sourceId: string; snapshotId: string; title: string; employer: string; description: string | null;
   countries: string[]; sponsorship: string | null; indiaRemote: string | null; lastSeenAt: Date;
   postedAt: string | null; firstSeenAt: Date; seenInTrial: boolean;
   allLocations: string[]; workplace: 'REMOTE' | 'HYBRID' | 'ON_SITE' | 'UNKNOWN'; sponsorshipEvidence: { text: string }[] | null;
@@ -17,7 +17,7 @@ interface TrialPoolRow {
 // caller then loads them for the postings it keeps (postingDetails). Fixed SQL fragments only; no input reaches them.
 export async function trialPool(pool: Pool, options: { light?: boolean } = {}) {
   const field = (sql: string, empty = 'NULL') => options.light ? empty : sql;
-  const result = await pool.query<TrialPoolRow>(`SELECT p.id,p.current_snapshot_id AS "snapshotId",p.title,p.employer,
+  const result = await pool.query<TrialPoolRow>(`SELECT p.id,p.source_id AS "sourceId",p.current_snapshot_id AS "snapshotId",p.title,p.employer,
     ${field("p.normalized->>'description'")} AS description,${field("p.normalized->>'location'")} AS location,
     ${field("p.normalized->>'canonicalUrl'")} AS "canonicalUrl",p.last_seen_at AS "lastSeenAt",
     ${field("p.normalized->>'postedAt'")} AS "postedAt",p.first_seen_at AS "firstSeenAt",coalesce(m.countries,'{}') AS countries,

@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { calibrationManifestSchema } from '@career-radar/contracts';
-import { matcherVersion, readSearchProfile, roleFit, postingFacts, trialLists } from '@career-radar/core';
+import { indiaCoverageBy, matcherVersion, readSearchProfile, postingFacts, trialLists } from '@career-radar/core';
 import { createPool, createTrial, loadEnvironment, trialPool } from '@career-radar/database';
 import type { TrialSelection } from '@career-radar/database';
 
@@ -21,16 +21,8 @@ try {
   const ids = new Set(calibrationManifestSchema.parse(JSON.parse(manifest.replace(/^\uFEFF/, ''))).map(row => row.postingId));
   if (ids.size !== 40) throw new Error('INVALID_CALIBRATION_MANIFEST');
   const candidates = await trialPool(pool);
-  const coverage = new Map<string, { locatedOrExplicitRemote: number; targetOrStretchTitle: number }>();
-  for (const candidate of candidates) {
-    const counts = coverage.get(candidate.employer) ?? { locatedOrExplicitRemote: 0, targetOrStretchTitle: 0 };
-    if (candidate.countries.includes('IN') || candidate.indiaRemote === 'ELIGIBLE') {
-      counts.locatedOrExplicitRemote++;
-      if (roleFit(candidate.title, profile)) counts.targetOrStretchTitle++;
-    }
-    coverage.set(candidate.employer, counts);
-  }
-  console.log(JSON.stringify({ event: 'india_coverage', employers: Object.fromEntries(coverage) }));
+  const { groups } = indiaCoverageBy(candidates, profile, row => row.employer);
+  console.log(JSON.stringify({ event: 'india_coverage', employers: Object.fromEntries(groups) }));
   const { baseline, ranked, poolSize, destinationSize, duplicateCopies } = trialLists(candidates.filter(row => !ids.has(row.id) && !row.seenInTrial), profile);
   const selected = new Map<string, TrialSelection>();
   // Every card gets facts from the same function, whichever list selected it.

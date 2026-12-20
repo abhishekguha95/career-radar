@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
 import { searchProfileSchema } from '../../packages/contracts/src/index.js';
-import { assessEuropeCandidate, europeMatches, roleFit, skillMentioned, skillsMentioned, trialLists } from '../../packages/core/src/shortlist.js';
+import { assessEuropeCandidate, europeMatches, indiaCoverageBy, roleFit, skillMentioned, skillsMentioned, trialLists } from '../../packages/core/src/shortlist.js';
 import type { TrialCandidate } from '../../packages/core/src/shortlist.js';
 
 const profile = searchProfileSchema.parse(JSON.parse(await readFile('fixtures/profiles/example.json','utf8')));
@@ -9,6 +9,20 @@ const base: TrialCandidate = {
   id: 'one', snapshotId: 'a', title: 'Backend Engineer', description: 'We build with Python and PostgreSQL.',
   employer: 'Fictional Co', countries: [profile.tracks.europeRelocation.countryPriorityTiers[0]![0]!], indiaRemote: null, sponsorship: null,
 };
+
+it('counts India coverage once per posting, separates source identity and retains zero-yield feeds', () => {
+  const rows = [
+    { ...base, id: 'one', source: 'first', countries: ['IN', 'DE'], indiaRemote: 'ELIGIBLE' },
+    { ...base, id: 'two', source: 'first', countries: [], indiaRemote: 'ELIGIBLE', title: 'Staff Backend Engineer' },
+    { ...base, id: 'three', source: 'first', countries: ['IN'], title: 'Sales Director' },
+    { ...base, id: 'four', source: 'second', countries: [], indiaRemote: 'UNKNOWN' },
+  ];
+  const { totals, groups } = indiaCoverageBy(rows, profile, row => row.source);
+  expect(totals).toEqual({ current: 4, locatedOrExplicitRemote: 3, explicitRemote: 2, targetOrStretchTitle: 2, target: 1, stretch: 1 });
+  expect(groups.get('first')).toEqual({ ...totals, current: 3 });
+  expect(groups.get('second')).toMatchObject({ current: 1, locatedOrExplicitRemote: 0, targetOrStretchTitle: 0 });
+  expect(indiaCoverageBy(rows, profile, row => row.employer).groups.get(base.employer)).toEqual(totals);
+});
 
 it('orders the same eligible roles newest first for the baseline and by profile evidence for the shortlist', () => {
   const unrelated = { ...base, id: 'two', snapshotId: 'b', title: 'Office Manager', postedAt: '2026-12-01T00:00:00Z' };

@@ -12,7 +12,7 @@ Research date: 2026-10-22, Asia/Kolkata. This is a small source-coverage study f
 
 The employer's own open positions page listed senior backend and API platform engineering titles in Bangalore. This makes Postman a priority for verifying an employer-linked feed. Its application integration and role-specific permission for remote work still need verification. [Postman openings](https://www.postman.com/company/careers/open-positions/)
 
-Trial preparation prints two current counts for each represented employer: India location or explicit India-remote evidence, then the subset with a target/stretch title. Compare those counts across collections when selecting the next employer. Employers without current observed postings are outside this report.
+Trial preparation prints current counts for each represented employer. The independent `npm run coverage:india` report includes every active employer feed, even those without current postings. Compare India location or explicit India-remote evidence and the subset with target/stretch titles across collections when selecting the next employer.
 
 ## Employer/source matrix
 

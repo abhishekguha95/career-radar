@@ -1,5 +1,10 @@
 # Verification evidence
 
+## 2026-12-20 · Read-only India coverage command
+
+- `npm run coverage:india` reported all 27 employer feeds including Spotify with EMPTY_POOL. Totals reconciled to 1,429 current postings, 194 in the India pool, zero positive India-remote classifications and 31 title hits (17 target, 14 stretch). Two more invocations of the built CLI returned identical JSON. Trial, trial item, review and run counts stayed constant. A draft fixture profile returned PROFILE_REVIEW_REQUIRED (exit 1). A trial replacement flag returned UNKNOWN_ARGUMENT (exit 2).
+- Pinned pnpm lint, typecheck, 236 unit tests and 83 PostgreSQL integration tests passed. The production build passed. Browser checks passed 25, with the desktop-only trial skipped on mobile. The Europe browser fixture checks an empty list. The licence variations were checked by the PostgreSQL API test.
+
 ## 2026-12-20 · Seven-board India pilot
 
 - Read-only board checks repeated the research counts. Spotify's first page remained empty. [Spotify's careers site](https://www.lifeatspotify.com/jobs) also showed zero. No confirmed cause or replacement feed was found. No records were closed.
