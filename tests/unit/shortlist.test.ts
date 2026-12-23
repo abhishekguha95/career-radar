@@ -75,6 +75,9 @@ it('applies the owner title rules and reads role families from the role, not the
   expect(roleFit('Senior C# Backend Engineer', profile)).toBeNull();
   expect(roleFit('Backend Engineer (Full-Stack)', profile)).toBeNull();
   expect(roleFit('Graduate Backend Engineer', profile)).toBeNull();
+  expect(roleFit('Software Engineer, New Grad', profile)).toBeNull();
+  expect(roleFit('Backend Engineer - University Grads 2027', profile)).toBeNull();
+  expect(roleFit('Backend Engineer - Upgrade Platform', profile)).toBe('target');
 });
 
 it('excludes mobile and management roles but keeps backend work for a mobile or sales product', () => {

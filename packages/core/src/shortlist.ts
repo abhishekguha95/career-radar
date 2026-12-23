@@ -1,6 +1,6 @@
 import type { SearchProfile } from '@career-radar/contracts';
 
-export const matcherVersion = 'europe-title-skills-v4';
+export const matcherVersion = 'europe-title-skills-v5';
 
 export interface TrialCandidate {
   id: string;
@@ -58,7 +58,7 @@ export function skillMentioned(description: string, skill: string): boolean {
 const roleFamilies = ['backend', 'platform', 'distributed systems', 'infrastructure', 'site reliability', 'software engineer', 'software development engineer'];
 // Owner rules in LABELING: junior and graduate roles, frontend, full-stack and mobile (iOS, Android) roles are poor fits.
 // Seniority, frontend and full-stack words exclude wherever they appear in the title.
-const excludedTitle = /\b(intern|internship|junior|graduate|apprentice|trainee|frontend|fullstack)\b/;
+const excludedTitle = /\b(intern|internship|junior|graduate|grad|grads|apprentice|trainee|frontend|fullstack)\b/;
 // Management, sales and recruiting exclude only when they name the role ("Engineering Manager", "Sales Engineer"),
 // not a team or product after a separator ("Backend Engineer - Sales Platform").
 const nonEngineeringRole = /\b(manager|director|sales|recruiter)\b/;
