@@ -1,5 +1,15 @@
 # Verification evidence
 
+## 2026-12-23 · Five EU employer feeds
+
+- A PostgreSQL backup (13,792,171 bytes) preceded the additions. No restore test this session. Greenhouse `nebius`, `stripe`, `mongodb`, `sumup` and Ashby `GetYourGuide` were ingested twice. The first pass created 309, 727, 450, 313 and 74 postings (1,873). The second returned all of them unchanged, zero rejected. Largest response was 5.7 MB (Stripe), under the 8 MiB limit, which was not changed. One separate Stripe download took 10.7 seconds against the adapter's 10-second timeout, so watch that feed.
+- Employer links: job URLs on the four Greenhouse boards point to the employer's own domain. The GetYourGuide board was found on the employer's careers site.
+- `npm run daily` exited 0 at 14:17 UTC. All 32 sources SUCCEEDED with no warnings. Spotify returned zero again. Its hosted Lever page listed no postings either. No shrink warning appears because the previous successful run was also zero.
+- The 23 December UK register lists all 26 mapped names. The five new names are PROPOSED.
+- `npm run coverage:india` reported 3,287 current postings, 331 in the India pool and 40 title hits (28 target, 12 stretch). MongoDB added eight and Stripe four.
+- The Europe API returned 91 matches from 1,265 destination postings, with 27 duplicate copies collapsed, before the title fix. One was "Software Engineer, New Grad". Matcher v5 adds "grad" and "grads" to the excluded title words. "Upgrade" is unaffected. After the fix the API returned 90 matches with no such titles. By country: UK 39, Germany 32, Ireland 25 and Netherlands 24, with multi-country roles counted in each.
+- After the fix: lint, 236 unit tests and 83 PostgreSQL integration tests passed. Typecheck passed before the fix. Browser tests were not run.
+
 ## 2026-12-20 · Read-only India coverage command
 
 - `npm run coverage:india` reported all 27 employer feeds including Spotify with EMPTY_POOL. Totals reconciled to 1,429 current postings, 194 in the India pool, zero positive India-remote classifications and 31 title hits (17 target, 14 stretch). Two more invocations of the built CLI returned identical JSON. Trial, trial item, review and run counts stayed constant. A draft fixture profile returned PROFILE_REVIEW_REQUIRED (exit 1). A trial replacement flag returned UNKNOWN_ARGUMENT (exit 2).

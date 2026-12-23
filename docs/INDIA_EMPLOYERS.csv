@@ -86,7 +86,7 @@ Kotak,Page,,,,,,2026-12-20,https://www.kotak.bank.in/en/about-us/careers.html,In
 Livspace,Page,,,,,,2026-12-20,https://www.livspace.com/in/careers,Livspace,
 Meesho,Page,,,,,,2026-12-20,https://www.meesho.io/jobs,Bengaluru,
 Miratech,Page,,,,,,2026-12-20,https://miratechgroup.com/career/,Remote,
-MongoDB,Page,,,,,,2026-12-20,https://www.mongodb.com/company/careers,Bengaluru,
+MongoDB,Active,Greenhouse,mongodb,450,87,8,2026-12-23,https://www.mongodb.com/company/careers,Bengaluru,Board job links point to mongodb.com. Matching titles are in Gurugram.
 Netskope,Page,,,,,,2026-12-20,https://www.netskope.com/Company/Careers,Youth4work,
 NICE,Page,,,,,,2026-12-20,https://www.nice.com/careers,Peerlist,
 NVIDIA,Page,,,,,,2026-12-20,https://www.nvidia.com/en-in/about-nvidia/careers/,Remote | Youth4work,Check NVIDIA Graphics identity against the corporate careers site.
@@ -127,7 +127,7 @@ PayU,Redirect,,,,,,2026-12-20,https://payu.in/careers/,PayU,Check destination. h
 Proximity Works,Redirect,,,,,,2026-12-20,https://www.proximity.tech/careers,Remote,Check destination. https://proximity.tech/careers
 Roku,Redirect,,,,,,2026-12-20,https://www.weareroku.com/jobs,Rootconf,Check destination. https://www.weareroku.com/jobs/search
 SingleInterface,Redirect,,,,,,2026-12-20,https://www.singleinterface.ai/careers,Interviews,Check destination. /about
-Stripe,Redirect,,,,,,2026-12-20,https://stripe.com/jobs/search,Bengaluru | Products,Check destination. /careers/search/redirect
+Stripe,Active,Greenhouse,stripe,727,46,4,2026-12-23,https://stripe.com/jobs/search,Bengaluru | Products,Board job links point to stripe.com.
 TD SYNNEX,Redirect,,,,,,2026-12-20,https://careers.tdsynnex.com/,Remote,Check destination. /us/en
 Turno,Redirect,,,,,,2026-12-20,https://www.turno.club/careers,Bengaluru,Check destination. https://www.turnoev.com/careers
 UiPath,Redirect,,,,,,2026-12-20,https://careers.uipath.com/,Peerlist,Check destination. https://www.uipath.com/careers/jobs/

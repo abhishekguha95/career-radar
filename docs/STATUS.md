@@ -2,24 +2,25 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-23 (EU employer research, no sources added)
+Last updated: 2026-12-23 (five EU employer feeds added, full collection, India list reviewed)
 
 ## Next action
 
-Run both tracks in parallel (D032 update). After the next on-demand collection run `npm run coverage:india`. Recheck Spotify, whose Lever feed fell from 110 postings to zero. Keep the history.
+Run both tracks in parallel (D032 update). The owner is applying in India while looking abroad. Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
 - **India & Global Remote** (#22–23). Review six examples in `.local/india-review-2026-12-20.md` before changing matching rules. Check the [pilot findings](INDIA_COVERAGE.md) for Paytm, remote wording and next employers.
 - **UK/EU Relocation** (#24). Discuss the [salary comparison proposal](VISA_SALARY_PROPOSAL.md) before implementing D039 step 2. Start with UK evidence. Verify the hiring entity for Wolt, Cleo and TrueLayer, and review the two proposed names from the pilot (Zeta Global and HackerRank).
-- **EU employer feeds** (#22, #24). Decide whether to onboard the five boards with a confirmed employer link: Nebius, Stripe, MongoDB, SumUp and GetYourGuide. Confirm the employer link for Protex AI and Parloa first if they are wanted. The current Europe matches have no Netherlands roles. Private notes are in `.local/eu-review-2026-12-23.md`.
+- **EU employer feeds** (#22, #24). Five added on 2026-12-23. Confirm their UK register names (all PROPOSED). Protex AI and Parloa still need a confirmed employer link. All Netherlands matches come from Nebius, so look for more Dutch employers next.
+- **Spotify.** Its Lever feed and hosted page are both empty. Find its current job board or retire the feed. Keep the history.
 - **Optional label review.** The Grafana Canada remote analytics example has conflicting reason tags and an untouched India-remote check. If the owner changes it, re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 
 ## Where things stand
 
 - **Goal (owner, 2026-12-15): a UK or EU role by the end of 2027.** Built for the owner as its only user for now; hosting it for people with a similar background may come later (D039 hosting stance).
 - Phases 1–2 done (ingestion, API, dashboard). Phase 3 in progress.
-- 27 real employer feeds (Lever, Greenhouse, Ashby), plus one demo and one sample. On 2026-12-20 IST the 20-feed run accepted 1,160 postings, with a Spotify shrink warning. The seven new feeds added 269. Backlog P0 and P1 are done.
+- 32 real employer feeds (Lever, Greenhouse, Ashby), plus one demo and one sample. The 2026-12-23 run succeeded for all 32 with no warnings. Spotify returned zero again. Backlog P0 and P1 are done.
 - Current scope: UK/EU sponsorship facts for the owner's own search (D039, option A), on the Europe matches page. The blind trial is complete and detector scoring is done (LABELING). India employer coverage runs alongside it. Full track views, pay, search, general review workflow and briefing stay in the backlog.
-- Current pool of 1,429 postings. India has 194 and 31 matching titles. Europe has 31 matches (24 UK, 21 confirmed mappings and three provisional). [Company research](INDIA_EMPLOYERS.csv) is separate from the database.
+- Current pool of 3,287 postings. India has 331 and 40 matching titles. Europe has 90 matches, up from 31. Matches can count towards several countries. [Company research](INDIA_EMPLOYERS.csv) is separate from the database.
 - Good openings found during the search are handled separately from app work until the app reaches a stable level (owner decision, 2026-12-06). They are tracked only in private Claude Docs, never in Git; ask Claude "where are we on applications".
 
 ## Noticed, not yet acted on
@@ -40,6 +41,7 @@ Run both tracks in parallel (D032 update). After the next on-demand collection r
 
 ## Recently done
 
+- 2026-12-23: backed up, added Nebius, Stripe, MongoDB, SumUp and GetYourGuide (1,873 postings) and ran the full collection. Title rules now also exclude "grad" titles (matcher v5). See [verification](VERIFICATION.md).
 - 2026-12-23: read-only check of public job boards for employers in the Netherlands, Ireland, Germany and Denmark, using the app's title rules. Matching titles are plentiful in Dublin and Berlin and concentrated at Nebius in Amsterdam. Most ask for Java, Kotlin or Go. Checked Dutch employers against the IND recognised-sponsor register. No sources, rules or stored data changed.
 - 2026-12-20: researched the four salary routes. Five UK matches have detected pay lines. Benchmarks are documented for discussion only.
 - 2026-12-20: added a read-only coverage command for all 27 live employer feeds. It reports source health and target/stretch counts without creating a trial.

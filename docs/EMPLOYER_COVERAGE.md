@@ -1,5 +1,9 @@
 # Employer coverage pilot
 
+## Netherlands, Ireland, Germany and Denmark · 23 December 2026
+
+Read-only check of about 80 employers' public boards, counting titles with the app's own rules. Five were added: Nebius, Stripe, MongoDB, SumUp and GetYourGuide. Matching titles are plentiful in Dublin and Berlin. In the Netherlands most came from Nebius. Most postings ask for Java, Kotlin or Go. Toast (Dublin) matched on 12 titles, nearly all Java or Kotlin, and was not added. Protex AI and Parloa have relevant roles, but no link from the employer's own site was confirmed. Booking.com, Picnic, Backbase, Mews and others were blocked, unsupported or not found, so zero is not implied. Nebius, Adyen, Mollie, Booking.com, Picnic and Catawiki are on the Dutch IND recognised-sponsor register.
+
 ## Latest research · 20 December 2026
 
 The [India comparison](INDIA_COVERAGE.md) and [152-company list](INDIA_EMPLOYERS.csv) cover community discovery, job search APIs, employer links and measured title counts. The [UK sponsor review](UK_SPONSOR_REVIEW.md) checks the existing 20 employer mappings. See [verification](VERIFICATION.md) for the shared collection and Spotify warning.

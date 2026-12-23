@@ -46,13 +46,13 @@ The CSV is a research record. A row never authorizes a network request. Career R
 | Stage | Count | Meaning |
 | --- | ---: | --- |
 | Measured | 19 | Employer-linked public board with reconciled results using an existing adapter. Read-only research. |
-| Active | 10 | Three original feeds in this study plus the seven pilot feeds. The other 17 live feeds remain in the shared collection. |
+| Active | 12 | Three original feeds in this study, the seven pilot feeds, and MongoDB and Stripe added on 23 December. The other 20 live feeds remain in the shared collection. |
 | Scope check | 3 | GitLab links to a CRM board. Groww and Sahaj link to EU Greenhouse hosts. The global adapter returned counts for the tokens, but scope or regional equivalence needs checking. Excluded from totals. |
 | Unlinked | 5 | The public board responded. Employer linkage is unresolved. Excluded from totals. |
 | Blocked | 2 | The old Postman Greenhouse endpoint returned SOURCE_NOT_FOUND. Airwallex exceeded the 8 MiB response bound. |
 | Other provider | 14 | Career pages indicated a provider outside the supported set. No integration tested. |
-| Page | 62 | Careers or hiring page located. Provider unverified. |
-| Redirect | 18 | Redirect observed. Check the destination before relying on it. |
+| Page | 61 | Careers or hiring page located. Provider unverified. |
+| Redirect | 17 | Redirect observed. Check the destination before relying on it. |
 | Lead | 19 | Employer name only, or careers URL missing, restricted or unresolved. |
 
 ## India search services
