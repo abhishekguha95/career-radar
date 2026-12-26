@@ -2,11 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (desktop Europe reader and catalogue recovery on codex/ui-ux; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (new Jobs abroad review page on codex/ui-ux; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
 
-- **UI worktree** (`codex/ui-ux`). Desktop browsers only for now. Review the new Europe reader. Next candidates from the [UX audit](UX_AUDIT.md) are page size (#26) and collection dates and coverage warnings (#32). Sources now shows 181 cards, 147 of them from company discovery, so it needs a compact layout.
+- **UI worktree** (`codex/ui-ux`). Desktop browsers first. Try the new Jobs abroad page (D041). Next: give All jobs, Sources and Help the same look. Sources shows 181 cards, 147 of them from company discovery, so it needs a compact table. After that, an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists page size (#26) and collection dates and coverage warnings (#32). The remote branch still holds the commits from before the rebase.
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -46,6 +46,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-27: rebuilt the Europe review page as Jobs abroad (D041): India or Abroad first, a country list with counts, roles grouped by company, readable postings, and a colour that shows the visa answer. Matching and stored decisions are unchanged.
 
 - 2026-12-27: rebased `codex/ui-ux` onto `main`. This fixed the Sources page, which had failed in the UI worktree because its older contract did not know Teamtailor.
 

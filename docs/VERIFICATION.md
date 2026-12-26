@@ -1,5 +1,12 @@
 # Verification evidence
 
+## 2026-12-27 · Jobs abroad review page (D041)
+
+- Production build, lint, strict typecheck, 338 unit tests and 103 PostgreSQL integration tests passed. 33 desktop and mobile browser tests passed against the production build through a temporary Playwright configuration, with the desktop-only trial skipped on mobile.
+- `node scripts/test-review-reader.mjs` passed with 25 fictional roles: arrow keys, reload, country and visa filters, register evidence, a long posting with the title and buttons still in view, a stale-revision error, Save, Verify later and Undo including the last role, unknown values in a pasted link, and, at 390 px, choosing a role and 44 px tap targets.
+- Read-only look at the real matches (read-only database session, browser limited to GET) at 1920 × 1080, 1440 × 900, 1280 × 720 and 390 × 844. No page-level horizontal overflow. Lowest measured text contrast on the review page was 6.0:1. The formatter kept every word of all 90 stored descriptions.
+- Not checked: a real screen reader, and browsers other than Chrome.
+
 ## 2026-12-27 · UI branch rebased onto company discovery step 3
 
 - Before the rebase, Sources showed "Workspace unavailable" against the shared local database. The branch's response contract rejected the new Teamtailor provider. After it, the page loads all 181 sources and is 27,052 px tall at 1440 × 900.

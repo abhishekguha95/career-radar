@@ -8,7 +8,7 @@ import { useTransition } from 'react';
 export function Navigation() {
   const path = usePathname();
   return <nav aria-label="Main navigation">
-    {[{ href: '/', label: 'Opportunities', icon: BriefcaseBusiness }, { href: '/europe', label: 'Europe matches', icon: Globe }, { href: '/sources', label: 'Sources', icon: Building2 }, { href: '/guide', label: 'How it works', icon: CircleHelp }].map(({ href, label, icon: Icon }) => <Link key={href} href={href} prefetch={false} className={`nav-link ${path === href ? 'active' : ''}`} aria-current={path === href ? 'page' : undefined}><Icon size={18} aria-hidden="true" />{label}</Link>)}
+    {[{ href: '/', label: 'Opportunities', icon: BriefcaseBusiness }, { href: '/europe', label: 'Jobs abroad', icon: Globe }, { href: '/sources', label: 'Sources', icon: Building2 }, { href: '/guide', label: 'How it works', icon: CircleHelp }].map(({ href, label, icon: Icon }) => <Link key={href} href={href} prefetch={false} className={`nav-link ${path === href ? 'active' : ''}`} aria-current={path === href ? 'page' : undefined}><Icon size={18} aria-hidden="true" />{label}</Link>)}
   </nav>;
 }
 
