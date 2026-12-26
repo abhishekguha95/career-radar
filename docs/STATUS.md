@@ -6,7 +6,7 @@ Last updated: 2026-12-27 (system design rewritten as a study document; the India
 
 ## Next action
 
-- **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
+- **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. It is on `feat/system-design-doc`, open for review. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
 - **Review pages.** Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both were merged into `main` with pull request #2 on 2026-12-27. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
@@ -30,7 +30,7 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Noticed, not yet acted on
 
-- The sponsorship rule misses ordinary refusals, such as "We are unable to offer visa sponsorship" and "We do not offer visa sponsorship for this role". Unless the UK register has an answer, the page then says the posting doesn't mention visas. Of the 99 jobs in Jobs abroad, 27 ask for existing permission to work in wording the rule doesn't know: 24 share one Nebius sentence, 2 are at Zopa and 1, at Druva, plainly refuses sponsorship. Treating the Nebius sentence as a refusal would remove every Dutch match, so this needs a decision.
+- The sponsorship rule misses ordinary refusals, such as "We are unable to offer visa sponsorship" and "We do not offer visa sponsorship for this role". Unless the UK register has an answer, the page then says the posting doesn't mention visas. Of the 99 jobs in Jobs abroad, 25 ask for existing permission to work in wording the rule doesn't know: 24 share one Nebius sentence, and 1, at Druva, plainly refuses sponsorship. (An earlier count of 27 wrongly included 2 Zopa jobs, where the sentence is about optional work abroad.) Treating the Nebius sentence as a refusal would remove every Dutch match, so this needs a decision.
 - Decisions don't notice a changed posting. 9 of 20 current decisions were made on an older version, and 2 of those jobs have a new title.
 - A feed that returns nothing counts as a success, so its jobs leave both lists. The warning appears once, in the log only.
 - 785 of 1,853 stored changes kept the same title, description and location.
@@ -54,7 +54,7 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Recently done
 
-- 2026-12-27: rewrote SYSTEM_DESIGN.md as a study document: high-level and detailed design, data model, jobs, API, failure handling, decisions and weak spots. Checked against the code and the live database, read-only. Diagram syntax and links checked. No app code changed, so lint, type checks and tests were not run. Also corrected two outdated README lines.
+- 2026-12-27: rewrote SYSTEM_DESIGN.md as a study document: high-level and detailed design, data model, jobs, API, failure handling, decisions and weak spots. Checked against the code and the live database, read-only. Diagram syntax and links checked. No app code changed; lint, type checks and the 351 unit tests pass. PostgreSQL and browser tests were not run. Also corrected two outdated README lines.
 
 - 2026-12-27: Jobs abroad merges same-title jobs only when their descriptions match too (D037 update). Nine hidden jobs came back: seven at MongoDB, one at Wolt and one at SumUp. 99 jobs, 82 to review.
 

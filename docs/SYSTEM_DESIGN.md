@@ -545,7 +545,7 @@ Closed on purpose. The most costly for your search come first.
 
 The rules match whole sentences seen in past postings. "We are unable to offer visa sponsorship" and "We do not offer visa sponsorship for this role" are not among them, so both give unknown. Unless the UK register has an answer, the page then says "The posting doesn't mention visas", which is false.
 
-Of the 99 jobs shown today, 27 ask for existing permission to work in wording the rule doesn't know. One plainly refuses sponsorship. Twenty-four share one employer's standard sentence, which may not be a refusal at all. So a broader rule needs care: treating that sentence as a refusal would remove every Dutch job on the page.
+Of the 99 jobs shown today, 25 ask for existing permission to work in wording the rule doesn't know. One plainly refuses sponsorship. Twenty-four share one employer's standard sentence, which may not be a refusal at all. So a broader rule needs care: treating that sentence as a refusal would remove every Dutch job on the page.
 
 </details>
 
