@@ -2,10 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (system design rewritten as a study document; the India review list and restored jobs are merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (UI and UX review documented, system design rewritten as a study document, India review list and restored jobs merged into main, company discovery step 3 built, second digest written, 24 employers still undecided)
 
 ## Next action
 
+- **UI and UX review.** Read the [review and design comparison](UI_UX_REVIEW.md). Discuss how Undo should identify the affected job and how to show sponsorship limited to specific locations before changing the interface.
 - **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. It is on `feat/system-design-doc`, open for review. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
 - **Review pages.** Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both were merged into `main` with pull request #2 on 2026-12-27. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
 
@@ -53,6 +54,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-27: documented the [UI and UX review](UI_UX_REVIEW.md) with four fictional screenshots, local Chrome timings and acceptance checks. The grouped layout is a design study. No app code or personal review data changed.
 
 - 2026-12-27: rewrote SYSTEM_DESIGN.md as a study document: high-level and detailed design, data model, jobs, API, failure handling, decisions and weak spots. Checked against the code and the live database, read-only. Diagram syntax and links checked. No app code changed; lint, type checks and the 351 unit tests pass. PostgreSQL and browser tests were not run. Also corrected two outdated README lines.
 
