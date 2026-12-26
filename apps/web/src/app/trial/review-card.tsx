@@ -33,7 +33,7 @@ export function ReviewCard({ id, item }: { id: string; item: TrialItem }) {
       <input ref={seconds} type="hidden" name="seconds" defaultValue="0" />
       <p>Choose the next step you would take for this role.</p>
       <div className="trial-actions">{([['SAVE','Save'],['VERIFY','Needs verification'],['DISMISS','Dismiss']] as const)
-        .map(([value,label]) => <button className="button button-white" key={value} name="decision" value={value} disabled={pending}>{label}</button>)}</div>
+        .map(([value,label]) => <button className="button" key={value} name="decision" value={value} disabled={pending}>{label}</button>)}</div>
       {error && <p role="alert">{error}</p>}
     </form></article>;
 }

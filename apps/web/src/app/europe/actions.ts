@@ -6,8 +6,8 @@ import { z } from 'zod';
 import { matchReviewAction } from '@career-radar/contracts';
 import { apiOrigin } from '../../lib/api.server';
 
-// Records Save, Needs verification, Dismiss or an undo for one Europe match. Same local-only rules as the trial.
-export async function reviewMatch(_previous: string, data: FormData): Promise<string> {
+// Records Save, Verify later, Dismiss or an undo for one Europe match. Same local-only rules as the trial.
+export async function reviewMatch(data: FormData): Promise<string> {
   const requestHeaders = await headers();
   try {
     const url = new URL(requestHeaders.get('origin') ?? '');

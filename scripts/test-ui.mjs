@@ -38,7 +38,7 @@ try {
   const url = new URL(databaseUrl);
   url.searchParams.set('options', `-c search_path=${schema},public`);
   const code = await new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url)), 'test'], {
+    const child = spawn(process.execPath, [fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url)), 'test', ...process.argv.slice(2)], {
       stdio: 'inherit', env: {
         ...process.env, DATABASE_URL: url.toString(), API_PORT: '3101', PORT: '3100',
         CAREER_RADAR_API_ORIGIN: 'http://127.0.0.1:3101', CAREER_RADAR_UI_URL: 'http://127.0.0.1:3100',

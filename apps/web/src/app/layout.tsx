@@ -1,12 +1,23 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import localFont from 'next/font/local';
 import Link from 'next/link';
-import { ChevronRight, LockKeyhole, Radar } from 'lucide-react';
-import { Navigation } from '../components/navigation';
+import { Navigation, RefreshButton } from '../components/navigation';
 import './globals.css';
 
-export const metadata: Metadata = { title: 'Career Radar — A clearer next move', description: 'A local-first workspace for exploring engineering jobs with source evidence and posting history.', robots: { index: false, follow: false } };
+// Served from this app, so the browser never contacts a font host.
+const host = localFont({ src: '../fonts/host-grotesk-latin.woff2', weight: '400 700', display: 'swap', variable: '--font', fallback: ['Segoe UI', 'system-ui', 'sans-serif'] });
+
+export const metadata: Metadata = { title: 'Career Radar', description: 'A local-first workspace for exploring engineering jobs with source evidence and posting history.', robots: { index: false, follow: false } };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><a href="#main-content" className="skip-link">Skip to content</a><aside className="sidebar"><Link href="/" className="brand" aria-label="Career Radar home" prefetch={false}><span className="brand-mark"><Radar size={25} /></span><span>Career<span className="brand-light">Radar</span></span></Link><div className="sidebar-caption">WORKSPACE</div><Navigation /><div className="sidebar-bottom"><div className="privacy-card"><LockKeyhole size={18} /><strong>Your search. Your space.</strong><p>Job data stays in your local workspace.</p></div><div className="workspace-label"><span className="workspace-icon">CR</span><div><strong>Local workspace</strong><small>Private by default</small></div><span className="status-dot" /></div></div></aside><div className="app-main"><div className="topbar"><span>Workspace<ChevronRight size={13} /><strong>Career Radar</strong></span><span className="topbar-note"><LockKeyhole size={13} />Local first</span></div><main id="main-content" className="page-content">{children}</main></div></body></html>;
+  return <html lang="en" className={host.variable}><body>
+    <a href="#main-content" className="skip-link">Skip to content</a>
+    <header className="site-header">
+      <Link href="/" className="brand" aria-label="Career Radar home" prefetch={false}>Career Radar</Link>
+      <Navigation />
+      <RefreshButton />
+    </header>
+    <main id="main-content" className="page-content">{children}</main>
+  </body></html>;
 }

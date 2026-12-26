@@ -2,9 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (new light blue look built on every page on codex/ui-ux; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
+
+- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The new look is built on every page (D042): layout A in the A4 style, on light blue. Jobs abroad groups jobs by company by default, as the owner chose. Next: an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32). Pushed to pull request #1 on 2026-12-27, not merged into `main`.
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -45,7 +47,32 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Recently done
 
+- 2026-12-27: Jobs abroad groups jobs by company by default (D042), with a switch to turn it off. A company keeps its place while its jobs are reviewed.
+
+- 2026-12-27: built the chosen look across the app (D042). Sources is a sortable table instead of 181 cards, Jobs abroad and All jobs show a table with the open job beside it, and Help and the trial match. Matching, stored decisions and the API are unchanged. See [verification](VERIFICATION.md).
+
+- 2026-12-27: replaced the rejected restyles with two quieter versions of layout A: neutral backgrounds, smaller and lighter type, company initials, and colour only for visa and collection states. Two screens each with fictional data. Clicked through the controls in desktop Chrome; the lowest text contrast measured was 5.02:1. No app code changed.
+
+- 2026-12-27: drew layout A in three new styles (type, colour and surfaces only; same columns, wording and behaviour), two screens each with fictional data. Clicked through the controls in desktop Chrome. Jobs abroad had no sideways scrolling at 1280, 1440 and 1920 px, nor did Sources at 1440 px. The lowest text contrast measured was 4.78:1. No app code changed.
+
+- 2026-12-27: drew three new looks as working mockups with fictional data, two screens each (Jobs abroad and Sources), guided by the antislop, taste and UI/UX Pro Max skills. Checked in Chrome at desktop and phone width. No app code changed.
+
+- 2026-12-27: rebuilt the Europe review page as Jobs abroad (D041): India or Abroad first, a country list with counts, roles grouped by company, readable postings, and a colour that shows the visa answer. Matching and stored decisions are unchanged.
+
+- 2026-12-27: rebased `codex/ui-ux` onto `main`. This fixed the Sources page, which had failed in the UI worktree because its older contract did not know Teamtailor.
+
 - 2026-12-27: built company discovery step 3 (D040): software jobs from companies' own career sites on Teamtailor, found through all current Swedish job ads. 145 sites list software jobs; the second digest has 80 openings at 45 companies. See [verification](VERIFICATION.md).
+
+- 2026-12-27: replaced the long Europe card list with a desktop queue and reader. Added country and sponsorship filters, keyboard navigation, persistent decision controls and immediate Undo in To review. Matching and data storage are unchanged.
+
+- 2026-12-27: fixed source selection when changing datasets, stale page recovery and clearing searches within a dataset. Desktop Chrome checks passed.
+
+- 2026-12-27: audited the production UI against local data in read-only mode. Measured the catalogue, 73 pending Europe matches and 36 source cards on desktop and mobile. No product or review changes.
+
+- 2026-12-26: condensed Europe matches into summaries with the sponsorship outlook, dates, skill names and decisions visible. Key facts and the stored posting expand independently. See [verification](VERIFICATION.md).
+
+- 2026-12-26: refreshed the shared navigation, dashboard, filters and posting inspector in the separate UI worktree. Added mobile return navigation and reset scroll when switching inspector tabs.
+
 - 2026-12-26: built company discovery step 2 (D040): Hacker News hiring threads, company identity by job board, and `npm run digest`, a private weekly list with quoted evidence. First digest: 329 openings at 200 companies. Made the Swedish requests smaller after the service became too slow for the time limit. See [verification](VERIFICATION.md).
 - 2026-12-26: built company discovery step 1 (D040): the Swedish public job API, company records identified by organisation number or domain, and flags for repeated openings. First run stored 1,285 ads and 372 companies; a second run added nothing. Kept out of Europe matches and trials. See [verification](VERIFICATION.md).
 - 2026-12-26: read-only check of company-discovery sources. Usable: the Swedish public employment service job API (CC0), Hacker News hiring threads, Northzone's portfolio pages, and the EU-Startups, Inc42 and YourStory feeds. Refused automated access: Creandum's and EQT Ventures' job boards and ArcticStartup. Northzone's job board host did not resolve, tech.eu's robots.txt disallows its feed, Breakit's feed was empty, and Dealroom's platform needs a paid API agreement. No sources, rules or stored data changed.

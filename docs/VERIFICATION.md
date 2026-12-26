@@ -1,5 +1,62 @@
 # Verification evidence
 
+## 2026-12-27 · Jobs abroad grouped by company (D042)
+
+- Production web build, lint, strict typecheck and 345 unit tests passed. Four new unit tests cover the order with and without groups, every sort, and a company keeping its place after its newest job is decided.
+- 35 desktop and mobile browser tests passed against the production build through a temporary Playwright configuration, with the desktop-only trial skipped on mobile.
+- `node scripts/test-review-reader.mjs` passed with 25 fictional roles at two companies. It now covers the groups, their job counts, column alignment, switching groups off, and keeping that choice between lists.
+- Read-only look at the real data at 1280 × 720, 1440 × 900 and 1920 × 1080: no sideways scrolling, no table text outside its cell, lowest measured text contrast 5.2:1. One page showed the "couldn't be loaded" message while every suite ran at once and loaded normally afterwards; the API then answered in about 0.5 seconds against a 5-second limit.
+- PostgreSQL integration tests were not rerun, because no API, contract or database code changed.
+
+## 2026-12-27 · Light blue look on every page (D042)
+
+- Production web build, lint, strict typecheck, 341 unit tests and 103 PostgreSQL integration tests passed. 35 desktop and mobile browser tests passed against the production build through a temporary Playwright configuration, with the desktop-only trial skipped on mobile. A new test covers searching, listing and sorting on Sources.
+- `node scripts/test-review-reader.mjs` passed with 25 fictional roles. It now also covers sorting by Visa and Posted, and an unknown sort in a pasted link.
+- Read-only look at the real data (browser limited to GET) on All jobs, India, demo data, Jobs abroad with three filters, Sources, Help and the trial at 1280 × 720, 1440 × 900 and 1920 × 1080. No page scrolled sideways, no table text left its cell, and the lowest measured text contrast was 5.2:1.
+- Viewed with fictional data: saved with Undo, a posting that changed since loading, an empty list, and one 390 px window.
+- Not checked: a real screen reader, and browsers other than Chrome.
+
+## 2026-12-27 · Jobs abroad review page (D041)
+
+- Production build, lint, strict typecheck, 338 unit tests and 103 PostgreSQL integration tests passed. 33 desktop and mobile browser tests passed against the production build through a temporary Playwright configuration, with the desktop-only trial skipped on mobile.
+- `node scripts/test-review-reader.mjs` passed with 25 fictional roles: arrow keys, reload, country and visa filters, register evidence, a long posting with the title and buttons still in view, a stale-revision error, Save, Verify later and Undo including the last role, unknown values in a pasted link, and, at 390 px, choosing a role and 44 px tap targets.
+- Read-only look at the real matches (read-only database session, browser limited to GET) at 1920 × 1080, 1440 × 900, 1280 × 720 and 390 × 844. No page-level horizontal overflow. Lowest measured text contrast on the review page was 6.0:1. The formatter kept every word of all 90 stored descriptions.
+- Not checked: a real screen reader, and browsers other than Chrome.
+
+## 2026-12-27 · UI branch rebased onto company discovery step 3
+
+- Before the rebase, Sources showed "Workspace unavailable" against the shared local database. The branch's response contract rejected the new Teamtailor provider. After it, the page loads all 181 sources and is 27,052 px tall at 1440 × 900.
+- Production build, lint, strict typecheck, 329 unit tests, 103 PostgreSQL integration tests and the desktop reader check passed.
+- 31 desktop and mobile browser tests passed, with the desktop-only trial skipped on mobile. They ran against the production build through a temporary Playwright configuration, because another development server was using this worktree.
+
+## 2026-12-27 · Desktop Europe reader
+
+- Production web build, lint, strict typecheck, 313 unit tests and 97 isolated PostgreSQL integration tests passed. All 16 desktop Playwright cases passed against the production Next server and isolated fixture API. Used a temporary Playwright config to leave the owner's preview running. The mobile project was excluded by request.
+- `node scripts/test-review-reader.mjs` passed with 25 fictional matches in a separate production server. Checked country and outlook filtering, keyboard focus, reload, long description scrolling, decision visibility, stale-revision error, Save, Needs verification and Undo including the last matching role. A separate fictional walkthrough also checked browser Back, Dismiss and Undo from Dismissed.
+- Read-only desktop walkthrough of 73 pending matches in the local preview. At 1440 × 900, 1366 × 768, 1280 × 720 and 1024 × 768, the first role's actions remained within the viewport after scrolling its full posting. No page-level horizontal overflow at those widths. Verified keyboard movement. No decision was submitted to the live API by the checks.
+
+## 2026-12-27 · Desktop catalogue recovery
+
+- Production web build and 14 desktop dashboard tests passed with a temporary Playwright configuration against the production frontend on port 3100 and the isolated fixture API on 3101. Kept the development preview on 3000 separate.
+- Verified switching from a compatible to an incompatible source scope, removing an unavailable source from a pasted link, returning to the last page with the same page size, and clearing an empty demo search without changing datasets. Desktop only by owner request.
+
+## 2026-12-27 · Local [UX audit](UX_AUDIT.md)
+
+- Audited the UI worktree at `d2b85bb` using the production build. The local API used a PostgreSQL pool with `default_transaction_read_only=on`, checked with `SHOW transaction_read_only`. Chrome requests were restricted to GET on the temporary loopback frontend. No collection, profile edits or review writes. Both temporary servers stopped.
+- Counts came from the employer dataset in `/jobs` with the listing, market and workplace filters, all purposes in `/sources`, and `/matches/europe`. The report records aggregate counts only. The latest employer collection was 23 December. The partial run was a provider demo.
+- For reproduction, use 1440 × 900 and 390 × 844 CSS pixels. Wait for route content to be visible. Compare the top of each pending card with its form in three states — collapsed, Key facts only and Full posting only. Take the median across cards. Also tested the inspector, the completed trial, Sources, Guide, an empty search, malformed filters, a missing path and an intentionally stopped audit API. Spot checks at 320, 768 and 1280 px covered navigation and action placement.
+- Reproduced hidden source after dataset switch, an out-of-range last page plus one, and two reset links to the employer default on an empty demo search. These remain open. Use fictional fixtures for regression tests when implementing fixes.
+
+## 2026-12-26 · Europe review cards
+
+- The production build, lint, strict typecheck and 313 unit tests passed. The full Playwright rerun passed 27 checks including new checks for expanding the selection rules and recovering from an invalid review tab. The desktop-only trial was skipped on mobile. The dashboard PostgreSQL checks below used a separate test database. No backend or database changes in this branch.
+- Separate production browser smoke check against a temporary loopback API with fictional matches at 320, 390, 820, 1024 and 1440 CSS pixels. Expanded both disclosures, checked licence evidence, description and page width, and exercised Save → Saved → Undo at 320px. This check used in-memory decisions. It did not write to the owner's profile or reviews.
+
+## 2026-12-26 · Dashboard and navigation
+
+- In the separate UI worktree, lint and strict typecheck passed, along with 313 unit and 97 PostgreSQL integration tests. Playwright passed 27 desktop/mobile checks with the existing desktop-only trial skipped on mobile.
+- Inspected both dashboard screenshots from fictional fixtures. Added a browser check for returning to the selected result with filters intact on mobile and resetting the panel scroll position between desktop tabs.
+
 ## 2026-12-27 · Company discovery, step 3: Teamtailor career sites (D040)
 
 - Before building: Teamtailor documents the public feed of each career site, and its own site advertises the JSON version. In a sample of 80 sites, 74 gave a feed, one disallowed it and five failed.

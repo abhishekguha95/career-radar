@@ -1,10 +1,10 @@
-.trial-view { max-width: 64rem; min-width: 0; }
-.trial-card { margin: 1rem 0; padding: clamp(1rem, 3vw, 2rem); border: 1px solid #cad5cf; border-radius: .75rem; background: white; }
-.trial-card summary { cursor: pointer; }
-.trial-description { margin: 1.25rem 0; max-width: 76ch; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
-.trial-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.trial-scroll { max-width: 100%; overflow-x: auto; }
-.trial-table { border-collapse: collapse; width: 100%; background: white; }
-.trial-table th, .trial-table td { padding: .75rem; text-align: left; border-bottom: 1px solid #cad5cf; }
-.trial-card form { position: sticky; bottom: 0; padding: .75rem 0 .25rem; background: white; border-top: 1px solid #e3ebe4; }
-.trial-description-heading { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #5f8269; margin-bottom: .6rem; }
+.trial-card { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.trial-card > p { margin-top: 6px; }
+.trial-description-heading { margin-top: 20px; }
+.trial-description { margin-top: 10px; white-space: pre-wrap; font-size: 15px; line-height: 1.62; color: var(--text); }
+.trial-card form { position: sticky; bottom: 0; margin-top: 16px; padding-block: 12px; background: var(--card); border-top: 1px solid var(--line); }
+.trial-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.trial-scroll { max-width: 100%; margin-top: 10px; overflow-x: auto; }
+.trial-table { width: 100%; border-collapse: collapse; }
+.trial-table :is(th, td) { padding: 10px 12px; text-align: left; font-weight: 400; border-bottom: 1px solid var(--line); }
+.trial-table th { font-weight: 500; }
