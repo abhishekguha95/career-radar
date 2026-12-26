@@ -6,7 +6,7 @@ Last updated: 2026-12-27 (layout A chosen for the UI, its colours and fonts stil
 
 ## Next action
 
-- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The owner chose the layout of A (Compare: a sortable table with the job open beside it) and found its fonts and colours too basic. Choose one of three styles for that layout on the page "Styles for layout A" of the private design canvas "Career Radar: three new looks": A1 lavender and lime, A2 wine and rose, A3 sky and red. Still open: whether the job table groups roles by company, as D041 does. Nothing in the app changes until the style is chosen; it would also replace the current Jobs abroad page (D041). After the choice: restyle Sources, All jobs, Help and Jobs abroad. Sources shows 181 cards, 147 of them from company discovery, so it needs a compact table. After that, an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists page size (#26) and collection dates and coverage warnings (#32). The remote branch still holds the commits from before the rebase.
+- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The owner chose the layout of A (Compare: a sortable table with the job open beside it) and found its fonts and colours too basic. The first three restyles (A1 to A3, large blocks of colour) looked dated to the owner, who wants a clean, modern look. Choose between A4 (soft cards) and A5 (crisp lines) on the page "Clean and modern" of the private design canvas "Career Radar: three new looks". Still open: whether the job table groups roles by company, as D041 does. Nothing in the app changes until the style is chosen; it would also replace the current Jobs abroad page (D041). After the choice: restyle Sources, All jobs, Help and Jobs abroad. Sources shows 181 cards, 147 of them from company discovery, so it needs a compact table. After that, an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists page size (#26) and collection dates and coverage warnings (#32). The remote branch still holds the commits from before the rebase.
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -46,6 +46,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-27: replaced the rejected restyles with two quieter versions of layout A: neutral backgrounds, smaller and lighter type, company initials, and colour only for visa and collection states. Two screens each with fictional data. Clicked through the controls in desktop Chrome; the lowest text contrast measured was 5.02:1. No app code changed.
 
 - 2026-12-27: drew layout A in three new styles (type, colour and surfaces only; same columns, wording and behaviour), two screens each with fictional data. Clicked through the controls in desktop Chrome. Jobs abroad had no sideways scrolling at 1280, 1440 and 1920 px, nor did Sources at 1440 px. The lowest text contrast measured was 4.78:1. No app code changed.
 
