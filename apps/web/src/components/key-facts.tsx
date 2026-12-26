@@ -4,7 +4,7 @@ import type { EmployerLicence, PostingFacts, VisaOutlook } from '@career-radar/c
 const regions = new Intl.DisplayNames(['en'], { type: 'region' });
 const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-function country(code: string): string {
+export function country(code: string): string {
   try { return regions.of(code) ?? code; } catch { return code; }
 }
 
@@ -39,7 +39,7 @@ function Licence({ licence }: { licence: EmployerLicence }) {
 }
 
 // D039: the one tag a card leads with. Each says what it rests on; the facts below hold the evidence.
-const outlook = {
+export const outlook = {
   NO_SPONSORSHIP: ['Says no sponsorship', 'negative', 'The posting refuses sponsorship or requires an existing right to work.'],
   SPONSORS: ['Sponsors visas', 'positive', 'The posting itself offers or indicates visa support.'],
   CONFLICT: ['Check sponsorship', 'caution', 'The posting offers visa support, but the employer is not on the UK register.'],
@@ -50,7 +50,7 @@ const outlook = {
 
 export function VisaTag({ value }: { value: VisaOutlook }) {
   const [label, tone, meaning] = outlook[value.kind];
-  return <p className="visa-tag"><span className={`badge badge-${tone}`}>{label}</span>
+  return <p className="visa-tag"><span className={`badge badge-${value.proposedMapping ? 'caution' : tone}`}>{label}{value.proposedMapping && ' · provisional'}</span>
     <small>{meaning}{value.proposedMapping ? ' (Register match not yet confirmed.)' : ''}</small></p>;
 }
 
@@ -68,25 +68,25 @@ function Quotes({ values, empty }: { values: string[]; empty: string }) {
 }
 
 // The same facts for every card. They point into the posting; the description below is the evidence.
-export function KeyFacts({ facts, licence }: { facts: PostingFacts; licence?: EmployerLicence | null }) {
+export function KeyFacts({ facts, licence, inReader = false }: { facts: PostingFacts; licence?: EmployerLicence | null; inReader?: boolean }) {
   const [label, tone] = sponsorship[facts.sponsorship.result];
   const posted = facts.postedAt ? dates.format(new Date(facts.postedAt))
     : `Not stated${facts.firstSeenAt ? ` · first seen ${dates.format(new Date(facts.firstSeenAt))}` : ''}`;
   return <section className="key-facts" aria-label="Key facts">
-    <h3>Key facts</h3>
+    {!inReader && <h3>Key facts</h3>}
     <dl>
+      <Row label="Your production skills"><Chips values={facts.skills} empty="None of your listed production skills named" /></Row>
       <Row label="Country">{facts.countries.length ? facts.countries.map(country).join(' · ') : <span className="fact-muted">Not recognised</span>}
         {facts.locations.length > 0 && <small>{facts.locations.slice(0, 6).join('; ')}{facts.locations.length > 6 ? ` and ${facts.locations.length - 6} more` : ''}</small>}</Row>
-      <Row label="Work model">{workModel[facts.workplace]}</Row>
-      <Row label="Posted">{posted}</Row>
+      {!inReader && <><Row label="Work model">{workModel[facts.workplace]}</Row>
+      <Row label="Posted">{posted}</Row></>}
       <Row label="Visa sponsorship"><span className={`badge badge-${tone}`}>{label}</span>
         {facts.sponsorship.evidence.map(text => <q key={text} className="fact-quote">{text}</q>)}</Row>
       {licence && <Row label="UK sponsor licence"><Licence licence={licence} /></Row>}
-      <Row label="Your production skills"><Chips values={facts.skills} empty="None of your listed production skills named" /></Row>
       <Row label="Your growth interests"><Chips values={facts.growth} empty="None named" /></Row>
       <Row label="Pay"><Quotes values={facts.pay} empty="Not stated" /></Row>
       <Row label="Other languages"><Quotes values={facts.language} empty="No other-language requirement found" /></Row>
     </dl>
-    <p className="fact-note">Found by fixed rules in the posting text. Confirm in the description below.{licence ? ' The licence comes from the employer register, not the posting.' : ''}</p>
+    <p className="fact-note">Found by fixed rules in the posting text. Confirm in the full posting.{licence ? ' The licence comes from the employer register, not the posting.' : ''}</p>
   </section>;
 }

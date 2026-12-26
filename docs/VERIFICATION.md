@@ -1,5 +1,11 @@
 # Verification evidence
 
+## 2026-12-27 · Desktop Europe reader
+
+- Production web build, lint, strict typecheck, 313 unit tests and 97 isolated PostgreSQL integration tests passed. All 16 desktop Playwright cases passed against the production Next server and isolated fixture API. Used a temporary Playwright config to leave the owner's preview running. The mobile project was excluded by request.
+- `node scripts/test-review-reader.mjs` passed with 25 fictional matches in a separate production server. Checked country and outlook filtering, keyboard focus, reload, long description scrolling, decision visibility, stale-revision error, Save, Needs verification and Undo including the last matching role. A separate fictional walkthrough also checked browser Back, Dismiss and Undo from Dismissed.
+- Read-only desktop walkthrough of 73 pending matches in the local preview. At 1440 × 900, 1366 × 768, 1280 × 720 and 1024 × 768, the first role's actions remained within the viewport after scrolling its full posting. No page-level horizontal overflow at those widths. Verified keyboard movement. No decision was submitted to the live API by the checks.
+
 ## 2026-12-27 · Desktop catalogue recovery
 
 - Production web build and 14 desktop dashboard tests passed with a temporary Playwright configuration against the production frontend on port 3100 and the isolated fixture API on 3101. Kept the development preview on 3000 separate.

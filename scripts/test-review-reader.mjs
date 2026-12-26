@@ -1,0 +1,104 @@
+// Run after npm run build. Uses only fictional, in-memory matches and a separate Next production server.
+import { randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { chromium, expect } from '@playwright/test';
+
+const now = '2026-12-26T00:00:00.000Z';
+const matches = Array.from({ length: 25 }, (_, index) => {
+  const uk = index === 0;
+  const location = uk ? 'London' : 'Stockholm';
+  return {
+    postingId: randomUUID(), snapshotId: randomUUID(), title: `Platform Engineer ${index + 1}`,
+    employer: 'Orbit Fictional Systems', location, canonicalUrl: null, review: null,
+    description: 'Long fictional posting for testing scrolling.\n'.repeat(300),
+    facts: {
+      countries: [uk ? 'GB' : 'SE'], locations: [location], workplace: 'HYBRID', postedAt: null, firstSeenAt: now,
+      sponsorship: { result: 'UNKNOWN', evidence: [] }, skills: ['PostgreSQL'], growth: [], pay: [], language: [],
+    },
+    employerLicence: uk ? {
+      status: 'LISTED', mapping: 'PROPOSED', registerDate: '2026-12-21', lastListedOn: null,
+      organisations: [{ name: 'Orbit Fictional UK Ltd', town: location, ratings: ['A'], routes: ['Skilled Worker'] }],
+    } : null,
+    visaOutlook: { kind: uk ? 'LICENSED' : 'UNKNOWN', proposedMapping: uk },
+  };
+});
+
+let conflict = false;
+const api = createServer((req, res) => {
+  if (req.method === 'GET' && req.url === '/matches/europe') {
+    res.setHeader('Content-Type', 'application/json');
+    return res.end(JSON.stringify({ profile: 'READY', collectedAt: now, destinationSize: 2, duplicateCopies: 0, matches }));
+  }
+  const [, route, area, id, snapshot, decision] = req.url.split('/');
+  const match = matches.find(item => item.postingId === id && item.snapshotId === snapshot);
+  if (req.method !== 'PUT' || route !== 'matches' || area !== 'europe' || !match ||
+      !['SAVE', 'VERIFY', 'DISMISS', 'CLEAR'].includes(decision)) return res.writeHead(400).end();
+  if (conflict) return res.writeHead(409).end();
+  match.review = decision === 'CLEAR' ? null : { decision, decidedAt: now, origin: 'VIEW' };
+  res.writeHead(204).end();
+});
+api.listen(0, '127.0.0.1');
+await once(api, 'listening');
+const origin = 'http://127.0.0.1:3290';
+const web = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3290'], {
+  cwd: 'apps/web', stdio: 'inherit',
+  env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', CAREER_RADAR_API_ORIGIN: `http://127.0.0.1:${api.address().port}` },
+});
+let browser;
+try {
+  // Require the random ID for this run before sending any decisions.
+  const url = origin + '/europe';
+  await expect.poll(async () => {
+    if (web.exitCode !== null) throw new Error('Could not start the desktop test server on port 3290.');
+    return fetch(url, { signal: AbortSignal.timeout(3000), redirect: 'error' })
+      .then(response => response.text()).then(html => html.includes(matches[0].postingId)).catch(() => false);
+  }, { timeout: 20000 }).toBe(true);
+  browser = await chromium.launch({ channel: 'chrome' });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.setDefaultTimeout(6000);
+  const button = name => page.getByRole('button', { name, exact: true });
+  const rows = page.locator('.match-row');
+  const reader = page.locator('.match-reader');
+  await page.goto(url);
+  await expect(rows).toHaveCount(25);
+  await expect(reader).toContainText('Orbit Fictional UK Ltd');
+  await rows.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(rows.nth(1)).toBeFocused();
+  await expect(reader.getByRole('heading')).toHaveText(matches[1].title);
+  await page.reload();
+  await expect(reader.getByRole('heading')).toHaveText(matches[1].title);
+  await page.getByLabel('Country', { exact: true }).selectOption('GB');
+  await expect(rows).toHaveCount(1);
+  await page.getByLabel('Sponsorship', { exact: true }).selectOption('UNKNOWN');
+  await expect(rows).toHaveCount(0);
+  await button('Clear filters').click();
+  await button('Full posting').click();
+  await reader.locator('.reader-body').evaluate(panel => { panel.scrollTop = panel.scrollHeight; });
+  await expect(button('Save')).toBeInViewport({ ratio: 1 });
+  await expect(reader.getByRole('heading')).toBeInViewport({ ratio: 1 });
+
+  conflict = true;
+  await button('Save').click();
+  await expect(page.locator('.review-receipt')).toContainText('posting changed');
+  await expect(reader.getByRole('heading')).toHaveText(matches[0].title);
+  await expect(button('Full posting')).toHaveAttribute('aria-pressed', 'true');
+  conflict = false;
+  await button('Save').click();
+  await expect(rows).toHaveCount(24);
+  await expect(reader.getByRole('heading')).toHaveText(matches[1].title);
+  await button('Undo').click();
+  await expect(rows).toHaveCount(25);
+  await page.getByLabel('Country', { exact: true }).selectOption('GB');
+  await button('Needs verification').click();
+  await expect(rows).toHaveCount(0);
+  await button('Undo').click();
+  await expect(reader.getByRole('heading')).toHaveText(matches[0].title);
+  console.log('Desktop review reader passed.');
+} finally {
+  await browser?.close();
+  web.kill();
+  api.close();
+}
