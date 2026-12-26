@@ -1,6 +1,6 @@
 import type { SearchProfile } from '@career-radar/contracts';
 
-export const matcherVersion = 'europe-title-skills-v5';
+export const matcherVersion = 'europe-title-skills-v6';
 
 export interface TrialCandidate {
   id: string;
@@ -168,8 +168,22 @@ function recency(candidate: TrialCandidate): number {
   return Number.isFinite(seen) ? seen : 0;
 }
 
+// Every run of three words in a text, or the whole text when it is shorter.
+function phrases(text: string): Set<string> {
+  const all = words(text).trim().split(' ').filter(Boolean);
+  if (all.length < 3) return new Set(all.length ? [all.join(' ')] : []);
+  return new Set(all.slice(2).map((_, at) => all.slice(at, at + 3).join(' ')));
+}
+
+// Two postings with one title are copies only if at least 70% of their phrases are shared. In the stored Europe jobs, copies
+// shared 81% or more and different openings 56% or less. A missing description proves nothing, so that posting stays.
+function sameText(left: Set<string>, right: Set<string>): boolean {
+  const shared = [...left].filter(phrase => right.has(phrase)).length;
+  return shared > 0 && shared / (left.size + right.size - shared) >= 0.7;
+}
+
 // The eligible Europe roles: a Europe destination, a matching title and no refusal of sponsorship.
-// One role posted per country or reposted under the same title is one role, as in the labelled set; the representative is
+// One role posted per country or reposted, with the same title and text, is one role; the representative is
 // the copy with the strongest profile evidence, such as the preferred destination. Ties keep input order.
 // Only eligible candidates need a description: every exclusion is decided from title, location and sponsorship.
 export function europeRoles<T extends TrialCandidate>(candidates: T[], profile: SearchProfile) {
@@ -178,13 +192,17 @@ export function europeRoles<T extends TrialCandidate>(candidates: T[], profile: 
     const match = assessEuropeCandidate(candidate, profile);
     return match ? [{ candidate, ...match }] : [];
   });
-  const roles = new Map<string, (typeof matches)[number]>();
+  const kept = new Set<(typeof matches)[number]>();
+  const texts = new Map<string, Set<string>[]>();
   for (const match of [...matches].sort(byPriority)) {
     const key = `${match.candidate.employer.toLowerCase()}
 ${words(match.candidate.title.split(' | ')[0]!)}`;
-    if (!roles.has(key)) roles.set(key, match);
+    const text = phrases(match.candidate.description ?? '');
+    const seen = texts.get(key) ?? [];
+    if (seen.some(other => sameText(other, text))) continue;
+    texts.set(key, [...seen, text]);
+    kept.add(match);
   }
-  const kept = new Set(roles.values());
   const eligible = matches.filter(match => kept.has(match));
   return { destinationSize: destination.length, duplicateCopies: matches.length - eligible.length, eligible };
 }

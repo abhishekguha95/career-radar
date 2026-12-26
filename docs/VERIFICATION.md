@@ -1,5 +1,12 @@
 # Verification evidence
 
+## 2026-12-27 · Jobs abroad keeps different jobs with one title (D037 update)
+
+- Production build, lint, strict typecheck, 351 unit tests and 104 PostgreSQL integration tests passed. A new unit test covers a copy with one changed line, a different job with the same title, and missing descriptions.
+- 35 desktop and mobile browser tests passed against the production build, with the desktop-only trial skipped on mobile. `node scripts/test-review-reader.mjs` passed.
+- Read-only comparison on the real data: 90 jobs and 27 merged before, 99 and 18 after. All 90 earlier jobs and all 17 decisions stayed. The nine added jobs are seven at MongoDB, one at Wolt and one at SumUp. India jobs is unchanged at 40.
+- Integration tests cannot run in parallel parts against one test database: the migration tool allows one migration at a time and fails the others.
+
 ## 2026-12-27 · India jobs review list (D043)
 
 - Production build, lint, strict typecheck, 350 unit tests and 104 PostgreSQL integration tests passed. New cases cover which jobs belong, same-title jobs staying separate, old and new city names, rupee pay, the `/matches/india` endpoint, its local-only checks, and one decision shared by both lists.

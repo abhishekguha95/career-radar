@@ -119,6 +119,21 @@ it('keeps a Java or Kotlin role only with a sponsorship statement, as a stretch'
   expect(assessEuropeCandidate({ ...jvm, sponsorship: 'INDICATED' }, profile)?.reasons[0]).toContain('stretch');
 });
 
+it('merges same-title jobs only when their descriptions match too', () => {
+  const text = 'We run the billing platform and turn customer usage into invoices for every region that we serve today.';
+  const jobs = [
+    { ...base, id: 'billing', description: text },
+    // A copy for another office changes a line, not the job.
+    { ...base, id: 'copy', description: `${text} Based in Berlin.` },
+    { ...base, id: 'search', description: 'We are building a new search team that makes vector search easier to understand and to operate.' },
+    { ...base, id: 'no-text', description: null },
+    { ...base, id: 'also-no-text', description: '' },
+  ];
+  const result = europeMatches(jobs, profile);
+  expect(result.roles.map(role => role.id)).toEqual(['billing', 'search', 'no-text', 'also-no-text']);
+  expect(result.duplicateCopies).toBe(1);
+});
+
 it('treats per-country copies and same-title reposts as one card, keeping the preferred destination', () => {
   const [first, second] = profile.tracks.europeRelocation.countryPriorityTiers.map(tier => tier[0]!);
   const preferred = { ...base, id: 'uk', snapshotId: 'u', title: 'Backend Engineer | First | Remote', countries: [first!] };
