@@ -1,5 +1,12 @@
 # Verification evidence
 
+## 2026-12-27 · Local [UX audit](UX_AUDIT.md)
+
+- Audited the UI worktree at `d2b85bb` using the production build. The local API used a PostgreSQL pool with `default_transaction_read_only=on`, checked with `SHOW transaction_read_only`. Chrome requests were restricted to GET on the temporary loopback frontend. No collection, profile edits or review writes. Both temporary servers stopped.
+- Counts came from the employer dataset in `/jobs` with the listing, market and workplace filters, all purposes in `/sources`, and `/matches/europe`. The report records aggregate counts only. The latest employer collection was 23 December. The partial run was a provider demo.
+- For reproduction, use 1440 × 900 and 390 × 844 CSS pixels. Wait for route content to be visible. Compare the top of each pending card with its form in three states — collapsed, Key facts only and Full posting only. Take the median across cards. Also tested the inspector, the completed trial, Sources, Guide, an empty search, malformed filters, a missing path and an intentionally stopped audit API. Spot checks at 320, 768 and 1280 px covered navigation and action placement.
+- Reproduced hidden source after dataset switch, an out-of-range last page plus one, and two reset links to the employer default on an empty demo search. These remain open. Use fictional fixtures for regression tests when implementing fixes.
+
 ## 2026-12-26 · Europe review cards
 
 - The production build, lint, strict typecheck and 313 unit tests passed. The full Playwright rerun passed 27 checks including new checks for expanding the selection rules and recovering from an invalid review tab. The desktop-only trial was skipped on mobile. The dashboard PostgreSQL checks below used a separate test database. No backend or database changes in this branch.
