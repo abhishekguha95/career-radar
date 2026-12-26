@@ -6,7 +6,7 @@ Last updated: 2026-12-27 (India review list built and hidden jobs restored in Jo
 
 ## Next action
 
-- **UI worktree** (`codex/india-review`, from `main` after pull request #1 was merged on 2026-12-27). Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both are committed, not pushed. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
+- **UI worktree** (`codex/india-review`, from `main` after pull request #1 was merged on 2026-12-27). Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both are in pull request #2, opened on 2026-12-27 and not merged into `main`. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
