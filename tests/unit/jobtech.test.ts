@@ -38,6 +38,11 @@ describe('JobTech normalization', () => {
     expect(stored).toContain('5560000001');
   });
 
+  it('drops a personal profile given as the employer site', () => {
+    const { raw } = normalizeJobtech({ ...minimal, employer: { name: 'Harbor Fictional AB', url: 'https://linkedin.com/in/fictional-person' } }, source, provenance);
+    expect(raw.employer).toMatchObject({ url: null });
+  });
+
   it('removes phone numbers without touching years, versions, pay or organisation numbers', () => {
     expect(redactContacts('Ring 08-000 00 00, +46 (0)70-000 00 00 eller 0700-00 00 00.')).toBe('Ring [phone removed], [phone removed] eller [phone removed].');
     for (const text of ['Founded 2015-2020', 'Pay 45 000 - 60 000 SEK', 'Handles 1 000 000 000 events', '+24/7/365', '.NET 8.0 and Java 21', 'Org 556000-0001', '2027-01-31', 'ISO 27001']) expect(redactContacts(text)).toBe(text);
@@ -70,18 +75,20 @@ describe('bounded JobTech fetching', () => {
   };
 
   it('pages the fixed query until every listed ad was seen', async () => {
-    const first = Array.from({ length: 100 }, (_, index) => ad(index + 1));
-    const http = options([{ total: { value: 101 }, hits: first }, { total: { value: 101 }, hits: [ad(101)] }]);
+    const first = Array.from({ length: 25 }, (_, index) => ad(index + 1));
+    const http = options([{ total: { value: 26 }, hits: first }, { total: { value: 26 }, hits: [ad(26)] }]);
     const adapter = new JobtechAdapter(http);
     expect(await adapter.fetchPage(source, 0)).toMatchObject({ hasMore: true });
     expect(await adapter.fetchPage(source, 1)).toMatchObject({ hasMore: false });
     const url = new URL(String(http.fetch.mock.calls[1]![0]));
-    expect([url.origin + url.pathname, url.searchParams.get('offset'), url.searchParams.get('limit')]).toEqual(['https://jobsearch.api.jobtechdev.se/search', '100', '100']);
+    expect([url.origin + url.pathname, url.searchParams.get('offset'), url.searchParams.get('limit')]).toEqual(['https://jobsearch.api.jobtechdev.se/search', '25', '25']);
+    // Recruiter contact fields are not even requested.
+    expect(new Headers(http.fetch.mock.calls[1]![1]!.headers).get('x-fields')).not.toMatch(/email|phone|contact/);
   });
 
   it('reports ads skipped by shifting pages as incomplete, never as success', async () => {
-    const first = Array.from({ length: 100 }, (_, index) => ad(index + 1));
-    const adapter = new JobtechAdapter(options([{ total: { value: 102 }, hits: first }, { total: { value: 102 }, hits: [ad(100), ad(101)] }, { total: { value: 102 }, hits: [] }]));
+    const first = Array.from({ length: 25 }, (_, index) => ad(index + 1));
+    const adapter = new JobtechAdapter(options([{ total: { value: 27 }, hits: first }, { total: { value: 27 }, hits: [ad(25), ad(26)] }, { total: { value: 27 }, hits: [] }]));
     await adapter.fetchPage(source, 0);
     expect(await adapter.fetchPage(source, 1)).toMatchObject({ hasMore: true });
     await expect(adapter.fetchPage(source, 2)).rejects.toMatchObject({ code: 'INCOMPLETE_ENUMERATION' });
@@ -92,7 +99,7 @@ describe('bounded JobTech fetching', () => {
     const adapter = new JobtechAdapter(http);
     await expect(adapter.fetchPage({ ...source, site: 'anything-else' }, 0)).rejects.toMatchObject({ code: 'SOURCE_NOT_FOUND' });
     await expect(adapter.fetchPage({ ...source, provider: 'LEVER' }, 0)).rejects.toMatchObject({ code: 'SOURCE_MISMATCH' });
-    await expect(adapter.fetchPage(source, 21)).rejects.toMatchObject({ code: 'INCOMPLETE_ENUMERATION' });
+    await expect(adapter.fetchPage(source, 81)).rejects.toMatchObject({ code: 'INCOMPLETE_ENUMERATION' });
     expect(http.fetch).not.toHaveBeenCalled();
   });
 

@@ -32,7 +32,7 @@ function latestAssessment(context: 'INDIA_REMOTE' | 'EUROPE_SPONSORSHIP'): strin
 const latestComplete = `SELECT rc.id,rc.started_at,rc.finished_at FROM ingestion_runs rc
   WHERE rc.source_id=p.source_id AND rc.status='SUCCEEDED' AND rc.complete ORDER BY rc.started_at DESC,rc.id DESC LIMIT 1`;
 // Not seen: the posting's last observing run started before that run. Run start times only, never source/fixture times.
-const notSeen = `EXISTS (SELECT 1 FROM ingestion_runs lr, LATERAL (${latestComplete}) lc WHERE lr.id=p.last_run_id AND lr.started_at<lc.started_at)`;
+export const notSeen = `EXISTS (SELECT 1 FROM ingestion_runs lr, LATERAL (${latestComplete}) lc WHERE lr.id=p.last_run_id AND lr.started_at<lc.started_at)`;
 
 const latestMarkets = `(SELECT m.markets FROM location_market_assessments m WHERE m.snapshot_id=p.current_snapshot_id
   AND m.classifier_version='${activeDetectorVersions.LOCATION_MARKET}')`;

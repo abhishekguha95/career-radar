@@ -1,0 +1,16 @@
+{
+  "source": { "provider": "HACKERNEWS", "region": "global", "site": "who-is-hiring", "employer": "Hacker News hiring threads" },
+  "observedAt": "2026-12-26T06:00:00.000Z",
+  "pages": [
+    { "items": [
+      { "id": "90000101", "thread": "90000100", "created_at": "2026-12-01T16:05:00Z",
+        "text": "Harbor Fictional (YC F26) | Senior Backend Engineer, Senior Frontend Engineer | Stockholm, Sweden or REMOTE (US&#x2F;EU) | HYBRID | Full-time | Visa sponsorship | <a href=\"https:&#x2F;&#x2F;harborfictional.example&#x2F;jobs\" rel=\"nofollow\">https:&#x2F;&#x2F;harborfictional.example&#x2F;j...</a><p>We&#x27;re profitable and build payment services in TypeScript and PostgreSQL.<p>Apply: <a href=\"https:&#x2F;&#x2F;jobs.ashbyhq.com&#x2F;harbor-fictional&#x2F;0001\" rel=\"nofollow\">https:&#x2F;&#x2F;jobs.ashbyhq.com&#x2F;harbor-fictional&#x2F;0001</a> or anna.fiktiv [at] harborfictional [dot] example. I am <a href=\"https:&#x2F;&#x2F;www.linkedin.com&#x2F;in&#x2F;fictional-person\">https:&#x2F;&#x2F;www.linkedin.com&#x2F;in&#x2F;fict...</a>" },
+      { "id": "90000102", "thread": "90000100", "created_at": "2026-12-01T17:00:00Z",
+        "text": "Quill Fictional | Berkeley, CA | ONSITE | Full-time<p>We cannot sponsor visas." }
+    ] },
+    { "items": [
+      { "id": "90000051", "thread": "90000050", "created_at": "2026-11-02T16:05:00Z",
+        "text": "Lumen Fictional -- Staff Platform Engineer -- Berlin -- REMOTE<p>We are a seed-stage team." }
+    ] }
+  ]
+}

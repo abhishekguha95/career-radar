@@ -10,6 +10,8 @@ export interface JsonHttpOptions {
   now?: () => Date;
   random?: () => number;
   signal?: AbortSignal;
+  userAgent?: string;
+  headers?: Record<string, string>;
 }
 
 // Provider adapters construct URLs; posting content never supplies request targets.
@@ -20,7 +22,8 @@ export class BoundedJsonClient {
     this.options = {
       timeoutMs: 10_000, maxResponseBytes: 8 * 1024 * 1024, maxAttempts: 3,
       fetch: globalThis.fetch, sleep: (ms) => delay(ms, undefined, { signal: options.signal }),
-      now: () => new Date(), random: Math.random, signal: new AbortController().signal, ...options,
+      now: () => new Date(), random: Math.random, signal: new AbortController().signal,
+      userAgent: 'CareerRadar/0.1 (+https://github.com/abhishekguha95/career-radar)', headers: {}, ...options,
     };
     const { timeoutMs, maxResponseBytes, maxAttempts } = this.options;
     if (!Number.isFinite(timeoutMs) || timeoutMs < 1 || timeoutMs > 10_000
@@ -49,7 +52,7 @@ export class BoundedJsonClient {
     try {
       const response = await this.options.fetch(url, {
         method: 'GET', redirect: 'error', signal: AbortSignal.any([controller.signal, this.options.signal]),
-        headers: { Accept: 'application/json', 'User-Agent': 'CareerRadar/0.1 (+https://github.com/abhishekguha95/career-radar)' },
+        headers: { ...this.options.headers, Accept: 'application/json', 'User-Agent': this.options.userAgent },
       });
       if (!response.ok) {
         await response.body?.cancel();

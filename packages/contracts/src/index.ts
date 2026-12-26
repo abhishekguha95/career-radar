@@ -14,7 +14,7 @@ export const activeDetectorVersions = {
   LOCATION_MARKET: 'location-market-v2',
 } as const;
 
-export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE', 'ASHBY', 'JOBTECH']);
+export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE', 'ASHBY', 'JOBTECH', 'HACKERNEWS']);
 // EMPLOYER is real-search data; PROVIDER_DEMO and SAMPLE are demonstrations, whatever their collection mode.
 // DISCOVERY lists many employers' ads to find new companies. It never feeds matches, trials or coverage (D040).
 export const sourcePurposeSchema = z.enum(['EMPLOYER', 'DISCOVERY', 'PROVIDER_DEMO', 'SAMPLE']);

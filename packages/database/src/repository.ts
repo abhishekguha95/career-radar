@@ -26,6 +26,7 @@ const providerPolicy = {
   GREENHOUSE: { documentationUrl: 'https://docs.greenhouse.io/job-board.html', reviewedAt: '2026-10-22' },
   ASHBY: { documentationUrl: 'https://developers.ashbyhq.com/docs/public-job-posting-api', reviewedAt: '2026-11-07' },
   JOBTECH: { documentationUrl: 'https://jobsearch.api.jobtechdev.se/', reviewedAt: '2026-12-26' },
+  HACKERNEWS: { documentationUrl: 'https://hn.algolia.com/api', reviewedAt: '2026-12-26' },
 } as const;
 
 export class JobRepository {

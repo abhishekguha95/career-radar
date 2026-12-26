@@ -6,3 +6,4 @@ export * from './trials.js';
 export * from './reviews.js';
 export * from './sponsor-register.js';
 export * from './companies.js';
+export * from './digests.js';

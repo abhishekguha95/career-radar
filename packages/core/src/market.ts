@@ -91,6 +91,15 @@ function segments(place: string): string[] {
   return [...parts, ...inner];
 }
 
+// "City, ST" with a United States state code. Codes that are also European country codes (DE, MT, MD) are left out.
+const usState = /,\s*(?:CA|WA|NY|TX|MA|CO|IL|NC|NJ|VA|GA|OR|PA|AZ|UT|OH|MI|MN|FL|TN|WI|DC)$/;
+// The places named in free text such as "HYBRID (Berlin) or REMOTE (US/EU)". Unrecognized text yields nothing.
+export function placesNamed(text: string): string[] {
+  const plain = text.replace(/\bU\.S\.(?:A\.)?/g, 'US').replace(/\b(?:(?:SF|San Francisco) )?Bay Area\b|\bSF\b/g, 'San Francisco');
+  return plain.split(/[();&+:/→]|\s[–—-]\s|\b(?:in|and|or|near|from|only|based|preferred|anywhere)\b/i).map((part) => part.replace(/^[\s,.-]+|[\s,.-]+$/g, ''))
+    .flatMap((part) => !part || part.length > 120 ? [] : segments(part).some(lookup) ? [part] : usState.test(part) ? [`${part}, United States`] : []);
+}
+
 function addressCountries(record: NormalizedRecord): string[] {
   // Ashby's structured addresses carry country names; read them defensively from the raw snapshot.
   if (!record.provenance.mappingVersion.startsWith('ashby-')) return [];

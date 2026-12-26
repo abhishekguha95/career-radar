@@ -10,9 +10,13 @@ import { sourceWebUrlSchema } from './text.js';
 
 // JobTech JobSearch: the public API over the Swedish Public Employment Service's job board (D040).
 export const JOBTECH_MAPPING_VERSION = 'jobtech-v1';
-const PAGE_SIZE = 100;
-// The API refuses offsets above 2,000, so one query can list at most 2,100 ads.
-const MAX_LISTED = 2_100;
+const PAGE_SIZE = 25;
+// The API refuses offsets above 2,000, so one query can list at most 2,025 ads.
+const MAX_LISTED = 2_025;
+// Only the fields that are mapped below. Full records are twice the size, too slow at times for the request limit, and
+// carry recruiters' contact fields, which are never wanted.
+const FIELDS = 'total,hits{id,headline,webpage_url,publication_date,application_deadline,description{text},employer{name,organization_number,url},'
+  + 'application_details{url},occupation,employment_type,duration,working_hours_type,workplace_model,workplace_address,workplace_addresses,must_have,nice_to_have}';
 // Fixed queries only. A source names one of these; it never supplies request parameters.
 const queries: Record<string, Record<string, string>> = {
   // Occupation group 2512, software and system developers, in all of Sweden.
@@ -49,14 +53,18 @@ const countries: Record<string, { code: string; name: string }> = {
 };
 
 // Recruiters' contact details are personal data and are never stored. Names in free text cannot be found reliably.
+const personalPage = /(?:https?:\/\/)?(?:[a-z]+\.)?linkedin\.com\/in\/[^\s|)]*/gi;
 export function redactContacts(value: string): string {
-  return value.replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu, '[email removed]')
+  return value.replace(personalPage, '[profile removed]')
+    .replace(/[\p{L}\p{N}._%+-]+\s*[[({<]\s*(?:at|@)\s*[\])}>]\s*[\p{L}\p{N}-]+(?:\s*(?:\.|[[({<]\s*(?:dot|\.)\s*[\])}>])\s*[\p{L}\p{N}-]+)+/giu, '[email removed]')
+    .replace(/[\p{L}\p{N}._%+-]+ at [\p{L}\p{N}-]+(?: dot [\p{L}\p{N}-]+)*? dot [a-z]{2,4}(?![\p{L}\p{N}])/giu, '[email removed]')
+    .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu, '[email removed]')
     .replace(/(?<![\d/=-]|\d\s)(?:\+|00)[1-9]\d{0,2}[\d\s()–-]{6,16}\d(?!\d)|(?<![\d/=.-]|\d\s)0[1-9]\d{0,2}[\s/–-]{0,3}\d[\d\s–-]{4,10}\d(?!\d)/g, '[phone removed]');
 }
 
 function webUrl(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
-  if (!trimmed || /[\s@]/.test(trimmed)) return null;
+  if (!trimmed || /[\s@]|linkedin\.com\/in\//i.test(trimmed)) return null;
   const parsed = sourceWebUrlSchema.safeParse(/^[a-z][a-z\d+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`);
   return parsed.success && new URL(parsed.data).hostname.includes('.') ? parsed.data : null;
 }
@@ -133,7 +141,7 @@ export class JobtechAdapter implements PostingAdapter {
   private readonly seen = new Set<string>();
 
   constructor(options: JsonHttpOptions = {}) {
-    this.client = new BoundedJsonClient('JobTech', options);
+    this.client = new BoundedJsonClient('JobTech', { userAgent: 'job-ad-reader/0.1', headers: { 'X-Fields': FIELDS }, ...options });
     this.now = options.now ?? (() => new Date());
   }
 
