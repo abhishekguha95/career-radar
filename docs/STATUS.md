@@ -6,7 +6,7 @@ Last updated: 2026-12-27 (desktop Europe reader and catalogue recovery on codex/
 
 ## Next action
 
-- **UI worktree** (`codex/ui-ux`). Desktop browsers only for now. Review the new Europe reader. Next candidates from the [UX audit](UX_AUDIT.md) are page size (#26) and collection dates and coverage warnings (#32).
+- **UI worktree** (`codex/ui-ux`). Desktop browsers only for now. Review the new Europe reader. Next candidates from the [UX audit](UX_AUDIT.md) are page size (#26) and collection dates and coverage warnings (#32). Sources now shows 181 cards, 147 of them from company discovery, so it needs a compact layout.
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -47,6 +47,10 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Recently done
 
+- 2026-12-27: rebased `codex/ui-ux` onto `main`. This fixed the Sources page, which had failed in the UI worktree because its older contract did not know Teamtailor.
+
+- 2026-12-27: built company discovery step 3 (D040): software jobs from companies' own career sites on Teamtailor, found through all current Swedish job ads. 145 sites list software jobs; the second digest has 80 openings at 45 companies. See [verification](VERIFICATION.md).
+
 - 2026-12-27: replaced the long Europe card list with a desktop queue and reader. Added country and sponsorship filters, keyboard navigation, persistent decision controls and immediate Undo in To review. Matching and data storage are unchanged.
 
 - 2026-12-27: fixed source selection when changing datasets, stale page recovery and clearing searches within a dataset. Desktop Chrome checks passed.
@@ -56,7 +60,6 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - 2026-12-26: condensed Europe matches into summaries with the sponsorship outlook, dates, skill names and decisions visible. Key facts and the stored posting expand independently. See [verification](VERIFICATION.md).
 
 - 2026-12-26: refreshed the shared navigation, dashboard, filters and posting inspector in the separate UI worktree. Added mobile return navigation and reset scroll when switching inspector tabs.
-- 2026-12-27: built company discovery step 3 (D040): software jobs from companies' own career sites on Teamtailor, found through all current Swedish job ads. 145 sites list software jobs; the second digest has 80 openings at 45 companies. See [verification](VERIFICATION.md).
 
 - 2026-12-26: built company discovery step 2 (D040): Hacker News hiring threads, company identity by job board, and `npm run digest`, a private weekly list with quoted evidence. First digest: 329 openings at 200 companies. Made the Swedish requests smaller after the service became too slow for the time limit. See [verification](VERIFICATION.md).
 - 2026-12-26: built company discovery step 1 (D040): the Swedish public job API, company records identified by organisation number or domain, and flags for repeated openings. First run stored 1,285 ads and 372 companies; a second run added nothing. Kept out of Europe matches and trials. See [verification](VERIFICATION.md).

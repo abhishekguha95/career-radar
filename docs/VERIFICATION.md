@@ -1,5 +1,11 @@
 # Verification evidence
 
+## 2026-12-27 · UI branch rebased onto company discovery step 3
+
+- Before the rebase, Sources showed "Workspace unavailable" against the shared local database. The branch's response contract rejected the new Teamtailor provider. After it, the page loads all 181 sources and is 27,052 px tall at 1440 × 900.
+- Production build, lint, strict typecheck, 329 unit tests, 103 PostgreSQL integration tests and the desktop reader check passed.
+- 31 desktop and mobile browser tests passed, with the desktop-only trial skipped on mobile. They ran against the production build through a temporary Playwright configuration, because another development server was using this worktree.
+
 ## 2026-12-27 · Desktop Europe reader
 
 - Production web build, lint, strict typecheck, 313 unit tests and 97 isolated PostgreSQL integration tests passed. All 16 desktop Playwright cases passed against the production Next server and isolated fixture API. Used a temporary Playwright config to leave the owner's preview running. The mobile project was excluded by request.
