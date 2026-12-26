@@ -2,11 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (system design rewritten as a study document; the India review list and restored jobs are merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (AI reading of visa wording tried and proposed in D044, waiting for a decision; system design rewritten as a study document; the India review list and restored jobs are merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
 
-- **AI reading of visa wording** (`feat/ai-posting-reader`). Two trials with Claude Haiku are done. Next: the owner decides whether to have the design written up. Nothing is approved to build yet.
+- **AI reading of visa wording** (`feat/ai-posting-reader`). Two trials with Claude Haiku are done, and D044 in [DECISIONS.md](DECISIONS.md) proposes a design. It is open for review. Next: the owner answers its three questions. Nothing is approved to build yet.
 - **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. It was merged into `main` with pull request #3 on 2026-12-27. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
 - **Review pages.** Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both were merged into `main` with pull request #2 on 2026-12-27. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
 

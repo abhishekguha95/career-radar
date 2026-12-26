@@ -117,6 +117,64 @@ Hosting stance: build for one user now, without closing the door on hosting for 
 
 D037 update (2026-12-27). Jobs abroad merges same-title jobs only when their descriptions match too, as the owner chose. Evidence: merging by employer and title hid 9 real openings among 27 merged on the 2026-12-23 collection. Seven were MongoDB "Senior Software Engineer" jobs on other teams, one was at Wolt and one at SumUp. Two postings now count as copies when they share at least 70% of their three-word phrases. Stored copies share 81% or more, and the different openings 56% or less. A posting without a description is never merged. The list went from 90 jobs to 99, and every earlier job and decision stayed. The trial takes its jobs from the same list, so a new trial would follow this rule too (matcher `europe-title-skills-v6`); the finished trial is unchanged. Alternatives: comparing single words (the gap is narrower, 73% to 85%), or requiring identical text (splits copies that differ only in the office named). Cost: a job rewritten when it is reposted shows twice. Revisit if a pair falls between 56% and 81%.
 
+D044 (2026-12-27). **Proposed, not approved.** Let Claude read the visa wording in saved postings, beside the existing rule. The owner asked whether AI would help with ingestion and parsing while the app runs only on their computer, and chose Claude Haiku for now. Nothing here is built.
+
+*Problem.* The sponsorship rule (D025) matches whole sentences seen in earlier postings, so it misses ordinary refusals in other words. 25 of the 99 jobs in Jobs abroad ask for existing permission to work in wording it doesn't know. Unless the UK register has an answer, the page then says the posting doesn't mention visas.
+
+*Evidence.* Two trials, each scored against answers written before the run:
+
+| | First trial, 13 postings | Second trial, 60 postings |
+|---|---|---|
+| Haiku, sponsorship | 12 of 13 | 60 of 60 |
+| Haiku, work permission | 13 of 13 | 60 of 60 |
+| Current rule, sponsorship | Not scored | 54 of 60 |
+| Refusals caught, Haiku / rule | 6 of 6 / 1 of 5 (one was fictional) | 12 of 12 / 6 of 12 |
+| False refusals, Haiku | 0 | 0 of 48 |
+
+Every quote was found word for word in its posting, and instructions planted in the fictional posting were ignored. The one wrong answer led to a clearer definition of "visa support" before the second trial. Limits: with samples this small, the real miss rate for refusals could still be as high as about 22%, and false refusals 6% (95% upper bounds). Claude wrote 26 of the 60 sponsorship answers and all the work permission answers; the owner has not confirmed them.
+
+*Why not during ingestion.* Employer feeds are already structured, so AI adds nothing to fetching, identity, hashing or "not seen". It would make collection slower, dependent on an outside service and harder to repeat.
+
+Proposed design:
+- *A separate command.* `npm run read:visas` runs by hand after `daily`. Collection never waits for it or fails because of it.
+- *What it reads.* The title, location and description of jobs that pass the Jobs abroad place and title rules: 117 today, with 108 different texts. India jobs doesn't use visa answers (D043), so it is left out. The search profile and decisions are never sent.
+- *When it reads again.* Only when the text or the reader version changes. A hash of the exact input decides this, because many new versions repeat the same text. For the jobs listed today, the largest single collection brought 87 new texts.
+- *Two questions.* Sponsorship: offered, support mentioned, refused, depends on location, or not stated. Work permission: required or not stated. Needing permission is not treated as a refusal. Every answer except "not stated" needs a quote.
+- *Checks in code.* The reply must fit the schema, and each quote must appear in the posting. An answer that fails is saved as rejected and never shown.
+- *Storage.* One new table, `posting_readings`: input hash, posting version, both answers and quotes, status, model, reader version and time. The reader version covers the model, prompt and schema. The rule's results stay where they are and are never overwritten.
+- *How it calls Claude.* A small `PostingReader` interface in core, with one adapter in `apps/ingest` that runs the installed Claude Code program (`claude -p`) with the owner's own login. Tests use a fake reader. The model is pinned to `claude-haiku-5-5`, not the moving name `haiku`.
+- *Untrusted text.* Claude gets no tools, project settings, MCP servers or saved session, and runs in an empty folder. A posting can at worst cause a wrong answer about itself.
+- *Limits and cost.* Four calls at a time, a maximum per run, and a stop at the first error or usage limit. Finished answers are kept, so the next run continues. A posting took about 4,200 input and 310 output tokens; all 60 took one minute. This shares the usage limits of the owner's Claude login. The command removes API keys from its environment, so it can't switch to API billing. If extra usage is turned on for that login, passing the limit can cost money.
+
+*What the page shows.* The posting's own words still come before the register (D039). The rule's answer is used when it has one. Otherwise the reading is used, with its quote and "Read by Claude":
+
+| Reading | Table | Beside the open job |
+|---|---|---|
+| Refused | Refused | The posting refuses sponsorship |
+| Permission required, sponsorship not stated | Check first | The posting asks for existing permission to work and doesn't say whether it sponsors |
+| Depends on location | Check first | Sponsorship depends on the location |
+| Offered or support mentioned | Offered or Suggested, or Check first if the employer isn't on the register | As today |
+| Nothing stated, rejected or not read yet | As today | As today |
+
+If the rule and the reading disagree, the rule's answer is shown and the command reports the difference.
+
+Decisions for the owner:
+1. *Label or hide a refusal found only by Claude.* Recommended: label. A wrong answer then can't cost a job. Cost: until this changes, a refusal found by the rule removes a job, and one found by Claude only marks it. For the same reason, a reading never adds a job, such as a Java or Kotlin title that needs visa support to be listed.
+2. *How to treat "permission required" with no word on sponsorship.* Recommended: Check first. Calling it a refusal would mark every Dutch job as refused, because one Nebius sentence is in all of them.
+3. *By hand or inside `daily`.* Recommended: by hand until it has worked for a few collections.
+
+Alternatives:
+- *Add the missed sentences to the rule.* Free, repeatable and still possible. It fixes only wording already seen, which is how the current gap arose.
+- *Claude Sonnet.* Might handle subtle wording better, at 20 times Haiku's API list price. The trials left no errors for it to fix.
+- *The Claude API.* Clearer limits and billing, but needs a separate account and payment. The interface keeps this open. It is required if other people ever use the app, because [a Claude login can't be offered to them](https://code.claude.com/docs/en/legal-and-compliance).
+- *A model on this computer.* No usage limits and no outside service. Untested, and more to install and maintain.
+
+This fits the Phase 4 conditions in the [roadmap](ROADMAP.md): a measured improvement, recorded cost, and no paid service needed, because the app works the same without any readings.
+
+Increments, each verified separately: (1) the table, interface and command, tested with a fake reader; (2) a first full reading, where the owner checks every job whose visa answer would change; (3) the page. Increment 3 starts only if that check finds no false refusal.
+
+Revisit if a false refusal appears, if readings and the rule often disagree, if Claude Code's terms or limits change, or before using Claude for titles, language or Hacker News comments. Each of those needs its own trial.
+
 D043 (2026-12-27). An India review list, **India jobs** (`/india`), beside Jobs abroad. The owner chose which jobs belong in it: jobs in India, plus remote jobs whose posting clearly says people in India can do them. Choices:
 - *Which jobs.* A title from the profile (the same title rules as Jobs abroad), and either India among the recognised countries or an ELIGIBLE India-remote result. On the 2026-12-23 collection that is 40 jobs at 9 companies. All 40 are in India: no stored posting has an ELIGIBLE result yet.
 - *Not used here.* Visa statements, so there is no Visa column, filter or sort. The Java and Kotlin title rule of Jobs abroad depends on visa support, so it is not applied; those titles stay as a stretch. No current India title is affected.
