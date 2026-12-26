@@ -6,7 +6,7 @@ Last updated: 2026-12-27 (new light blue look built on every page on codex/ui-ux
 
 ## Next action
 
-- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The new look is built on every page (D042): layout A in the A4 style, on light blue. For the owner to decide: whether Jobs abroad should group roles by company by default (today it starts with the newest; the Company heading sorts by company). After that, an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32). Nothing is pushed or merged. The remote branch still holds the commits from before the rebase.
+- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The new look is built on every page (D042): layout A in the A4 style, on light blue. For the owner to decide: whether Jobs abroad should group roles by company by default (today it starts with the newest; the Company heading sorts by company). After that, an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32). Pushed to pull request #1 on 2026-12-27, not merged into `main`.
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
