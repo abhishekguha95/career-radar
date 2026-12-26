@@ -176,7 +176,7 @@ blockquote footer { margin-top: 4px; font-size: 13px; color: var(--soft); }
 .history-list :is(time, small) { font-size: 13px; color: var(--soft); }
 .history-list time { margin-right: 10px; }
 
-/* Jobs abroad */
+/* Review lists: Jobs abroad and India jobs */
 .pickers { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .pickers .field { max-width: 210px; }
 .badge[data-tone=plain] { padding-inline: 0; background: none; color: var(--soft); font-weight: 400; }

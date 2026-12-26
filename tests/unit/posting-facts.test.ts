@@ -22,6 +22,17 @@ it('finds salary lines and ignores funding, volumes and small benefits', () => {
   ]);
 });
 
+it('reads pay in rupees and ignores insurance cover', () => {
+  const text = [
+    'Medical: INR 5,00,000 floater cover for you and up to 5 dependents.',
+    'Accident & Life: 2x Annual Base Pay (minimum INR 10L, maximum INR 50L).',
+    'Wellness Benefit: INR 10,000/year for gym or yoga.',
+    'Salary: ₹40,00,000 a year',
+    'We offer 25-40 LPA for this role.',
+  ].join('\n');
+  expect(payLines(text)).toEqual(['Salary: ₹40,00,000 a year', 'We offer 25-40 LPA for this role.']);
+});
+
 it('reports other-language requirements, not markets that happen to name a language', () => {
   const text = 'Fictional Co serves German and French SMEs.\n* Fluent in German.\n* Additional language is a plus: French/German preferred\nWork with French partners.';
   expect(languageLines(text)).toEqual(['Fluent in German.', 'Additional language is a plus: French/German preferred']);

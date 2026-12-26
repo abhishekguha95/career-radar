@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { BadRequestException, Catch, ConsoleLogger, Controller, Get, HttpException, Inject, Injectable, Module, NotFoundException, Param, Query, ServiceUnavailableException } from '@nestjs/common';
 import type { ArgumentsHost, DynamicModule, ExceptionFilter } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { europeMatchesResponseSchema, jobsQuerySchema, matchReviewAction, reviewDecision, safeWebUrl, sourcesQuerySchema } from '@career-radar/contracts';
-import type { EuropeMatchesResponse } from '@career-radar/contracts';
-import { assessEuropeCandidate, europeMatches, postingFacts, readSearchProfile, readSponsorMapping, registerKey, ukLicence, visaOutlook } from '@career-radar/core';
+import { europeMatchesResponseSchema, indiaMatchesResponseSchema, jobsQuerySchema, matchReviewAction, matchTrack, reviewDecision, safeWebUrl, sourcesQuerySchema } from '@career-radar/contracts';
+import type { EuropeMatchesResponse, IndiaMatchesResponse, MatchProfileState, SearchProfile } from '@career-radar/contracts';
+import { assessEuropeCandidate, europeMatches, indiaMatches, postingFacts, readSearchProfile, readSponsorMapping, registerKey, ukLicence, visaOutlook } from '@career-radar/core';
 import { ConflictException, ForbiddenException, Headers, Put } from '@nestjs/common';
 import { postingDetails, postingReviews, readTrial, recordPostingReview, recordTrialDecision, registerStatus, trialPool } from '@career-radar/database';
 import { JobsReader, pendingMigrations } from '@career-radar/database';
@@ -107,48 +107,82 @@ class TrialController {
   }
 }
 
-// D037: every eligible Europe role newest first, with card facts and the owner's current decision.
-@Controller('matches/europe')
-class EuropeMatchesController {
+type Scanned = Awaited<ReturnType<typeof trialPool>>;
+
+// The review lists: every eligible role newest first, with card facts and the owner's current decision.
+// A decision belongs to the posting, so a job in both lists has one decision.
+@Controller('matches')
+class MatchesController {
   constructor(@Inject(DATABASE) private readonly pool: Pool) {}
 
-  @Get()
-  async list(@Headers('host') host: string): Promise<EuropeMatchesResponse> {
+  // The reviewed private profile, or the reason there is nothing to match against.
+  private async profile(): Promise<{ state: 'READY'; profile: SearchProfile } | { state: Exclude<MatchProfileState, 'READY'> }> {
+    try {
+      const { profile } = await readSearchProfile(process.env.CAREER_RADAR_PROFILE ?? '.local/search-profile.json');
+      return profile.review.status === 'REVIEWED' ? { state: 'READY', profile } : { state: 'UNREVIEWED' };
+    } catch (error) { return { state: error instanceof Error && 'code' in error && error.code === 'PROFILE_READ_FAILED' ? 'MISSING' : 'INVALID' }; }
+  }
+
+  private collectedAt(scanned: Scanned): string | null {
+    return scanned.reduce<Date | null>((max, row) => !max || row.lastSeenAt > max ? row.lastSeenAt : max, null)?.toISOString() ?? null;
+  }
+
+  private common(role: Scanned[number], profile: SearchProfile, reviews: Awaited<ReturnType<typeof postingReviews>>) {
+    return { postingId: role.id, snapshotId: role.snapshotId, title: role.title, employer: role.employer,
+      location: role.location, description: role.description, review: reviews.get(role.id) ?? null, facts: postingFacts(role, profile),
+      canonicalUrl: safeWebUrl.safeParse(role.canonicalUrl).success ? role.canonicalUrl : null };
+  }
+
+  // D043
+  @Get('india')
+  async india(@Headers('host') host: string): Promise<IndiaMatchesResponse> {
     requireLocalHost(host);
-    const empty = (profile: 'MISSING' | 'UNREVIEWED' | 'INVALID') => ({ profile, collectedAt: null, destinationSize: 0, duplicateCopies: 0, matches: [] });
-    let profile;
-    try { ({ profile } = await readSearchProfile(process.env.CAREER_RADAR_PROFILE ?? '.local/search-profile.json')); }
-    catch (error) { return empty(error instanceof Error && 'code' in error && error.code === 'PROFILE_READ_FAILED' ? 'MISSING' : 'INVALID'); }
-    if (profile.review.status !== 'REVIEWED') return empty('UNREVIEWED');
+    const read = await this.profile();
+    if (read.state !== 'READY') return { profile: read.state, collectedAt: null, matches: [] };
+    const { profile } = read;
+    const scanned = await trialPool(this.pool, { light: true });
+    const kept = indiaMatches(scanned, profile);
+    const details = await postingDetails(this.pool, kept.map(role => role.id));
+    // Posting dates arrive with the details, so the order is settled only now.
+    const roles = indiaMatches(kept.map(row => ({ ...row, ...details.get(row.id) })), profile);
+    const reviews = await postingReviews(this.pool, roles.map(role => role.id));
+    return indiaMatchesResponseSchema.parse({ profile: 'READY', collectedAt: this.collectedAt(scanned),
+      matches: roles.map(role => ({ ...this.common(role, profile, reviews), inIndia: role.countries.includes('IN'),
+        openToIndia: role.indiaRemote === 'ELIGIBLE' ? (role.indiaRemoteEvidence ?? []).slice(0, 5).map(item => item.text.slice(0, 400)) : [] })) });
+  }
+
+  // D037
+  @Get('europe')
+  async europe(@Headers('host') host: string): Promise<EuropeMatchesResponse> {
+    requireLocalHost(host);
+    const read = await this.profile();
+    if (read.state !== 'READY') return { profile: read.state, collectedAt: null, destinationSize: 0, duplicateCopies: 0, matches: [] };
+    const { profile } = read;
     // Eligibility needs no stored posting fields, so only the kept postings' details are loaded.
     const scanned = await trialPool(this.pool, { light: true });
     const kept = scanned.filter(candidate => assessEuropeCandidate(candidate, profile)).map(candidate => candidate.id);
     const details = await postingDetails(this.pool, kept);
     const { destinationSize, duplicateCopies, roles } = europeMatches(scanned.map(row => ({ ...row, ...details.get(row.id) })), profile);
     const reviews = await postingReviews(this.pool, roles.map(role => role.id));
-    const latest = scanned.reduce<Date | null>((max, row) => !max || row.lastSeenAt > max ? row.lastSeenAt : max, null);
     // D038: the employer's UK sponsor licence, from the hand-reviewed mapping and the latest stored register.
     const mapping = await readSponsorMapping(process.env.CAREER_RADAR_SPONSOR_MAPPING ?? 'config/uk-sponsor-register.json').catch(() => {
       console.error(JSON.stringify({ level: 'error', code: 'SPONSOR_MAPPING_INVALID' }));
       return null;
     });
     const register = mapping ? await registerStatus(this.pool, mapping.employers.flatMap(entry => entry.registerNames.map(registerKey))) : null;
-    return europeMatchesResponseSchema.parse({ profile: 'READY', collectedAt: latest?.toISOString() ?? null, destinationSize, duplicateCopies,
+    return europeMatchesResponseSchema.parse({ profile: 'READY', collectedAt: this.collectedAt(scanned), destinationSize, duplicateCopies,
       matches: roles.map(role => {
-        const facts = postingFacts(role, profile);
+        const match = this.common(role, profile, reviews);
         const employerLicence = ukLicence({ employer: role.employer, countries: role.countries }, mapping, register);
-        return { postingId: role.id, snapshotId: role.snapshotId, title: role.title, employer: role.employer,
-          location: role.location, description: role.description, review: reviews.get(role.id) ?? null, facts,
-          canonicalUrl: safeWebUrl.safeParse(role.canonicalUrl).success ? role.canonicalUrl : null,
-          employerLicence, visaOutlook: visaOutlook(facts.sponsorship.result, employerLicence) };
+        return { ...match, employerLicence, visaOutlook: visaOutlook(match.facts.sponsorship.result, employerLicence) };
       }) });
   }
 
-  @Put(':posting/:snapshot/:action')
+  @Put(':track/:posting/:snapshot/:action')
   async review(@Param() input: unknown, @Headers('host') host: string,
     @Headers('origin') origin: string | undefined, @Headers('x-career-radar-review') marker: string | undefined) {
     requireLocalReview(host, origin, marker);
-    const parsed = z.object({ posting: z.uuid(), snapshot: z.uuid(), action: matchReviewAction }).strict().safeParse(input);
+    const parsed = z.object({ track: matchTrack, posting: z.uuid(), snapshot: z.uuid(), action: matchReviewAction }).strict().safeParse(input);
     if (!parsed.success) throw new BadRequestException();
     const { posting, snapshot, action } = parsed.data;
     if (!await recordPostingReview(this.pool, posting, snapshot, action === 'CLEAR' ? null : action)) throw new ConflictException();
@@ -181,7 +215,7 @@ class HealthController {
 @Module({})
 class ApiModule {
   static register(pool: Pool): DynamicModule {
-    return { module: ApiModule, controllers: [HealthController, JobsController, SourcesController, TrialController, EuropeMatchesController], providers: [{ provide: DATABASE, useValue: pool }, JobsService] };
+    return { module: ApiModule, controllers: [HealthController, JobsController, SourcesController, TrialController, MatchesController], providers: [{ provide: DATABASE, useValue: pool }, JobsService] };
   }
 }
 

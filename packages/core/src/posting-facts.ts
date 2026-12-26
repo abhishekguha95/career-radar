@@ -6,13 +6,14 @@ import type { TrialCandidate } from './shortlist.js';
 // Facts for a posting card, drawn from the posting by fixed rules and computed identically for every card.
 // Each is a pointer into the text, not a verdict: the reviewer reads the posting to confirm.
 
-const currency = String.raw`(?:£|€|\$|\b(?:GBP|EUR|USD|SEK|DKK|NOK|CHF|PLN)\b)`;
+// LPA is lakhs of rupees a year, as in "25-40 LPA".
+const currency = String.raw`(?:£|€|₹|\$|\b(?:GBP|EUR|USD|SEK|DKK|NOK|CHF|PLN|INR|LPA)\b)`;
 const amount = String.raw`\d[\d,.]*\s?[kK]?`;
 const hasCurrency = new RegExp(`${currency}\\s?\\d|\\d[\\d,.]*\\s?[kK]?\\s?${currency}`);
 const currencyRange = new RegExp(`${currency}?\\s?${amount}\\s?${currency}?\\s*(?:-|–|—|to)\\s*${currency}?\\s?${amount}`);
 const payWords = /\b(?:salary|compensation|pay|OTE|base)\b|💰/i;
-// Observed in stored postings: company funding, payment volumes and small benefits also carry amounts.
-const notPay = /\b(?:funding|raised|valuation|ARR|processed|deployed|investors?|budget|allowance|per week|retainer|installation|attending)\b/i;
+// Observed in stored postings: company funding, payment volumes, insurance cover and small benefits also carry amounts.
+const notPay = /\b(?:funding|raised|valuation|ARR|processed|deployed|investors?|budget|allowance|per week|retainer|installation|attending|accident|floater)\b/i;
 
 const languages = /\b(?:German|Dutch|Swedish|Danish|Norwegian|Finnish|French|Spanish|Italian|Portuguese|Polish|Lithuanian|Estonian|Czech)\b/;
 // A language name alone often means a market ("French SMEs"); a proficiency word makes it a requirement or preference.

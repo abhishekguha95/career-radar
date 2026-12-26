@@ -3,18 +3,20 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useActionState, useEffect, useRef } from 'react';
-import type { EuropeMatch, MatchReviewAction } from '@career-radar/contracts';
-import { EmployerMark } from '../../components/employer-mark';
-import { country as countryName } from '../../components/key-facts';
-import { SortHeader } from '../../components/sort-header';
-import { shortPlace } from '../../lib/places';
-import { dayLabel, formatDate } from '../../lib/presentation';
-import { readSort, setUrl } from '../../lib/url-state';
-import { visaAnswer, visaFilters } from '../../lib/visa';
-import type { VisaKind } from '../../lib/visa';
+import type { ReactNode } from 'react';
+import type { MatchReviewAction, MatchTrack } from '@career-radar/contracts';
+import { EmployerMark } from '../components/employer-mark';
+import { SortHeader } from '../components/sort-header';
+import { shortPlace } from '../lib/places';
+import { dayLabel, formatDate } from '../lib/presentation';
+import { readSort, setUrl } from '../lib/url-state';
+import { visaAnswer, visaFilters } from '../lib/visa';
+import type { VisaKind } from '../lib/visa';
 import { reviewMatch } from './actions';
 import { defaultSort, orderJobs, sortColumns } from './order';
 import { Reader } from './reader';
+import { tracks } from './tracks';
+import type { JobMatch } from './tracks';
 import { views } from './views';
 import type { MatchIndex, View } from './views';
 
@@ -25,32 +27,40 @@ const headHeight = 36;
 
 interface Receipt { posting: string; snapshot: string; message: string; undo: boolean; error: string }
 
-export function Workspace({ matches, index, view, collectedAt, merged }: {
-  matches: EuropeMatch[]; index: MatchIndex[]; view: View; collectedAt: string | null; merged: number;
+// The table says what the place alone leaves out: a job abroad that accepts people in India, or a remote one.
+function placeNote(match: JobMatch, place: string): string {
+  if (!('openToIndia' in match)) return '';
+  if (!match.inIndia) return 'Open to India';
+  return match.facts.workplace === 'REMOTE' && !/remote/i.test(place) ? 'Remote' : '';
+}
+
+export function Workspace({ track, matches, index, view, collectedAt, rules, more }: {
+  track: MatchTrack; matches: JobMatch[]; index: MatchIndex[]; view: View; collectedAt: string | null; rules: ReactNode; more: ReactNode;
 }) {
+  const { path, title, param, placeName, visa: hasVisa, ...words } = tracks[track];
   const params = useSearchParams();
   const list = useRef<HTMLDivElement>(null);
   const reader = useRef<HTMLElement>(null);
   const focusSelection = useRef(false);
-  // An unknown country or visa value in a pasted link is ignored, so it can never hide jobs silently.
-  const requested = params.get('country') ?? '';
-  const country = index.some(item => item.countries.includes(requested)) ? requested : '';
-  const visaParam = params.get('visa');
+  // An unknown place or visa value in a pasted link is ignored, so it can never hide jobs silently.
+  const requested = params.get(param) ?? '';
+  const place = index.some(item => item.places.includes(requested)) ? requested : '';
+  const visaParam = hasVisa ? params.get('visa') : null;
   const visa = visaParam && Object.hasOwn(visaFilters, visaParam) ? visaParam as VisaKind : '';
-  const passes = (item: { countries: string[]; answer: string }) => (!country || item.countries.includes(country)) && (!visa || item.answer === visa);
-  const sort = readSort(params.get('sort'), sortColumns, defaultSort);
+  const passes = (item: MatchIndex) => (!place || item.places.includes(place)) && (!visa || item.answer === visa);
+  const sort = readSort(params.get('sort'), sortColumns.filter(column => hasVisa || column !== 'visa'), defaultSort);
   const grouped = params.get('group') !== 'off';
   const byId = new Map(matches.map(match => [match.postingId, match]));
   const ordered = orderJobs(index.filter(passes), view, sort, grouped).flatMap(job => byId.get(job.id) ?? []);
   const position = Math.max(0, ordered.findIndex(match => match.postingId === params.get('job')));
   const selected = ordered[position];
 
-  // Each country counts the jobs in this list. Countries with the most jobs still to review come first and keep their place.
+  // Each place counts the jobs in this list. Places with the most jobs still to review come first and keep their position.
   const listed = index.filter(item => item.view === view && (!visa || item.answer === visa));
-  const count = (items: MatchIndex[], code: string) => items.filter(item => item.countries.includes(code)).length;
+  const count = (items: MatchIndex[], value: string) => items.filter(item => item.places.includes(value)).length;
   const waiting = index.filter(item => item.view === 'review');
-  const countries = [...new Set(index.flatMap(item => item.countries))]
-    .sort((a, b) => count(waiting, b) - count(waiting, a) || countryName(a).localeCompare(countryName(b)));
+  const options = [...new Set(index.flatMap(item => item.places))]
+    .sort((a, b) => count(waiting, b) - count(waiting, a) || placeName(a).localeCompare(placeName(b)));
 
   // Scroll the list alone. A selection should never move the page or the open job.
   useEffect(() => {
@@ -70,7 +80,7 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
     const snapshot = String(form.get('snapshot'));
     const action = form.get('action') as MatchReviewAction;
     const undo = form.has('undo');
-    const error = await reviewMatch(form);
+    const error = await reviewMatch(track, form);
     if (error) return { posting, snapshot, error, message: '', undo: undo && !!previous?.undo };
     const next = ordered[position + 1] ?? ordered[position - 1];
     focusSelection.current = true;
@@ -94,15 +104,15 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
   function viewHref(key: View) {
     const query = new URLSearchParams();
     if (key !== 'review') query.set('show', key);
-    if (country) query.set('country', country);
+    if (place) query.set(param, place);
     if (visa) query.set('visa', visa);
     if (sort !== defaultSort) query.set('sort', sort);
     if (!grouped) query.set('group', 'off');
-    return query.size ? `/europe?${query}` : '/europe';
+    return query.size ? `${path}?${query}` : path;
   }
 
   // A date from before the collection year names its year, so an old posting never looks recent.
-  function rowDate({ facts }: EuropeMatch): string {
+  function rowDate({ facts }: JobMatch): string {
     const value = facts.postedAt ?? facts.firstSeenAt;
     if (!value) return 'No date';
     return `${facts.postedAt ? '' : 'Seen '}${dayLabel(value, collectedAt ?? value)}`;
@@ -122,16 +132,16 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
   return <div className={selected ? 'split' : undefined}>
     <section className="card fill" aria-label="Jobs">
       <div className="card-head">
-        <h1>Jobs abroad</h1>
+        <h1>{title}</h1>
         <div className="pickers">
-          <label className="labelled">Country <select className="field" aria-label="Country" value={country} disabled={pending} onChange={event => setUrl({ country: event.target.value, job: '' })}>
-            <option value="">All countries ({listed.length})</option>
-            {countries.map(code => <option key={code} value={code}>{countryName(code)} ({count(listed, code)})</option>)}
+          <label className="labelled">{words.place} <select className="field" aria-label={words.place} value={place} disabled={pending} onChange={event => setUrl({ [param]: event.target.value, job: '' })}>
+            <option value="">{words.all} ({listed.length})</option>
+            {options.map(value => <option key={value} value={value}>{placeName(value)} ({count(listed, value)})</option>)}
           </select></label>
-          <label className="labelled">Visa <select className="field" aria-label="Visa" value={visa} disabled={pending} onChange={event => setUrl({ visa: event.target.value, job: '' })}>
+          {hasVisa && <label className="labelled">Visa <select className="field" aria-label="Visa" value={visa} disabled={pending} onChange={event => setUrl({ visa: event.target.value, job: '' })}>
             <option value="">Any answer</option>
             {Object.entries(visaFilters).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select></label>
+          </select></label>}
         </div>
       </div>
       <div className="list-bar"><nav className="tabs" aria-label="Your decisions">{(Object.keys(views) as View[]).map(key =>
@@ -141,17 +151,18 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
           onChange={event => setUrl({ group: event.target.checked ? '' : 'off' }, true)} />Group by company</label>}</div>
       <div className="table-scroll" ref={list}>
         {selected ? <table className="table matches-table">
-          <colgroup><col style={{ width: '37%' }} /><col style={{ width: '17%' }} /><col style={{ width: '16%' }} /><col style={{ width: '15%' }} /><col style={{ width: '15%' }} /></colgroup>
+          <colgroup>{(hasVisa ? [37, 17, 16, 15, 15] : [44, 20, 20, 16]).map((width, at) => <col key={at} style={{ width: `${width}%` }} />)}</colgroup>
           <thead><tr>
             <th scope="col">Job</th>
             <SortHeader name="company" label="Company" {...header} />
             <th scope="col">Place</th>
-            <SortHeader name="visa" label="Visa" {...header} />
+            {hasVisa && <SortHeader name="visa" label="Visa" {...header} />}
             <SortHeader name="posted" label="Posted" highFirst end {...header} />
           </tr></thead>
           <tbody>{ordered.map((match, at) => {
-            const { answer, tag } = visaAnswer(match);
-            const place = shortPlace(match);
+            const visa = 'visaOutlook' in match ? visaAnswer(match) : null;
+            const where = shortPlace(match);
+            const note = placeNote(match, where);
             const starts = grouped && match.employer !== ordered[at - 1]?.employer;
             const size = starts ? ordered.filter(item => item.employer === match.employer).length : 0;
             return <tr key={match.postingId} data-starts={starts || undefined}>
@@ -163,24 +174,23 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
                   move(at + (event.key === 'ArrowDown' ? 1 : -1));
                 }}><EmployerMark employer={match.employer} /><span>{match.title}</span></button></th>
               <td><span className="clip" title={match.employer}>{match.employer}</span>{size > 1 && <span className="note">{size} jobs</span>}</td>
-              <td><span className="clip" title={place}>{place}</span></td>
-              <td><span className="badge" data-tone={states[answer]}>{tag}</span></td>
+              <td><span className="clip" title={where}>{where}</span>{note && <span className="note">{note}</span>}</td>
+              {visa && <td><span className="badge" data-tone={states[visa.answer]}>{visa.tag}</span></td>}
               <td className="end">{rowDate(match)}</td>
             </tr>;
           })}</tbody>
         </table> : <div className="notice">
-          <h2>{!index.length ? 'No matching jobs yet' : visa || country ? `Nothing left in ${views[view]} here` : view === 'review' ? 'You’ve reviewed every job' : `Nothing in ${views[view]} yet`}</h2>
+          <h2>{!index.length ? 'No matching jobs yet' : visa || place ? `Nothing left in ${views[view]} here` : view === 'review' ? 'You’ve reviewed every job' : `Nothing in ${views[view]} yet`}</h2>
           <p>{!index.length ? 'No stored job passes your filter. Check Sources, or collect again later.'
-            : visa || country ? 'Pick another country or visa answer to keep going.' : 'Choose another list, or collect new jobs later.'}</p>
-          {(visa || country) && index.length > 0 && <button type="button" className="button" onClick={() => setUrl({ country: '', visa: '', job: '' })}>Show all countries</button>}
+            : visa || place ? `Pick another ${words.place.toLowerCase()}${hasVisa ? ' or visa answer' : ''} to keep going.` : 'Choose another list, or collect new jobs later.'}</p>
+          {(visa || place) && index.length > 0 && <button type="button" className="button" onClick={() => setUrl({ [param]: '', visa: '', job: '' })}>Show {words.all.toLowerCase()}</button>}
           {receiptLine}
         </div>}
       </div>
       <details className="card-foot">
         <summary><span className="link">How jobs are chosen</span>{collectedAt && <span>Collected {formatDate(collectedAt)}</span>}</summary>
-        <p>Each job has a location in one of your European destinations and a title from your profile. Jobs that refuse sponsorship are left out.
-          Copies of one job in several countries appear once ({merged} merged).</p>
-        <p>{grouped ? 'Companies with the newest jobs come first, unless you sort by a column. A company keeps its place while you review its jobs.' : 'The newest jobs come first, unless you sort by a column.'} Your skills don’t affect the order. <Link className="link" href="/trial" prefetch={false}>See the test behind that</Link></p>
+        <p>{rules}</p>
+        <p>{grouped ? 'Companies with the newest jobs come first, unless you sort by a column. A company keeps its place while you review its jobs.' : 'The newest jobs come first, unless you sort by a column.'} Your skills don’t affect the order. {more}</p>
       </details>
     </section>
     {selected && <article className="card fill reader" ref={reader}>

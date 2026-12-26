@@ -2,7 +2,7 @@
 
 Compiled 2026-11-08 from an owner-requested whole-application review plus an independent detailed review. Ordered by priority. Sizes: S ≈ a day or less, M ≈ a few days, L longer. Significant items still need a DECISIONS entry before implementation.
 
-**Active priorities (2026-12-19, D032 update).** Advance India & Global Remote employer coverage (#22–23) alongside UK/EU Relocation sponsor checks and salary comparisons (#24). Both tracks share on-demand collection. The India matches view (#14) remains open.
+**Active priorities (2026-12-19, D032 update).** Advance India & Global Remote employer coverage (#22–23) alongside UK/EU Relocation sponsor checks and salary comparisons (#24). Both tracks share on-demand collection. The India review list (#14) was built on 2026-12-27 (D043).
 
 General sequence outside these priorities is P0 → P1 → P2 (owner review) → P3 → P4 (#18–19) → P5. Other P6 work can run alongside it. P7 UI items land with the features they depend on.
 
@@ -51,7 +51,7 @@ See [decisions D029–D038](DECISIONS.md) and [current verification](STATUS.md).
 
 | # | Item | Why | Size | Status |
 |---|---|---|---|---|
-| 14 | Track views: India & Global Remote and Europe Relocation, applying the private profile | The validated profile has no effect on results | M | |
+| 14 | Track views: India & Global Remote and Europe Relocation, applying the private profile | The validated profile has no effect on results | M | Review lists done: Jobs abroad (D037, D041) and India jobs (D043). City order and seniority remain open. |
 | 15 | Fit signals: role family, seniority, skills match, structured compensation (currency, period, location, missing explicit) | Prerequisites for ranking | M | |
 | 16 | Explainable deterministic prioritization replacing `last_seen_at` ordering: strong / promising-needs-verification / stretch with gaps / blocked with evidence; technical fit, career value and eligibility kept separate | First page currently reflects the last employer collected | L | |
 | 17 | Search: description/skills full-text (PostgreSQL), role synonyms, multiple countries/employers, exclusions, seniority and employment filters | Title search misses most relevant jobs | M | |

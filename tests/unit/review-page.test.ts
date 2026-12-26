@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { EuropeMatch, VisaOutlook } from '../../packages/contracts/src/index.js';
-import { defaultSort, orderJobs } from '../../apps/web/src/app/europe/order.js';
-import type { MatchIndex } from '../../apps/web/src/app/europe/views.js';
+import type { EuropeMatch, IndiaMatch, VisaOutlook } from '../../packages/contracts/src/index.js';
+import { defaultSort, orderJobs } from '../../apps/web/src/review/order.js';
+import type { MatchIndex } from '../../apps/web/src/review/views.js';
 import { postingBlocks } from '../../apps/web/src/lib/posting-text.js';
-import { places, shortPlace } from '../../apps/web/src/lib/places.js';
+import { indiaPlaces, places, shortPlace } from '../../apps/web/src/lib/places.js';
 import { visaAnswer } from '../../apps/web/src/lib/visa.js';
 
 describe('postingBlocks', () => {
@@ -58,7 +58,7 @@ describe('visaAnswer', () => {
 
 describe('orderJobs', () => {
   // Newest first: Orbit's newest job, then Quill, then two older Orbit jobs and Fennel.
-  const job = (id: string, employer: string, answer: MatchIndex['answer'] = 'silent', view: MatchIndex['view'] = 'review') => ({ id, employer, answer, view, countries: ['SE'] });
+  const job = (id: string, employer: string, answer: MatchIndex['answer'] = 'silent', view: MatchIndex['view'] = 'review') => ({ id, employer, answer, view, places: ['SE'] });
   const jobs = [job('o1', 'Orbit'), job('q1', 'Quill'), job('o2', 'Orbit', 'yes'), job('f1', 'Fennel', 'check'), job('o3', 'Orbit')];
   const ids = (list: MatchIndex[]) => list.map(item => item.id).join(' ');
 
@@ -97,4 +97,28 @@ describe('shortPlace', () => {
   });
 
   it('does not invent a missing location', () => expect(shortPlace(at(null))).toBe('Location not provided'));
+
+  it('reads the old and new names of an Indian city as one place', () => {
+    expect(shortPlace(at('Bangalore, IN', 'Bengaluru, Karnataka, India'))).toBe('Bangalore, IN');
+    expect(shortPlace(at('Bengaluru', 'Bengaluru', 'India'))).toBe('Bengaluru');
+    expect(shortPlace(at('Bangalore, India; Pune, India'))).toBe('Bangalore, India and 1 more');
+    expect(shortPlace(at('Dublin', 'India'))).toBe('Dublin and 1 more');
+  });
+});
+
+describe('indiaPlaces', () => {
+  const at = (location: string | null, { workplace = 'UNKNOWN', inIndia = true, locations = [] as string[] } = {}) =>
+    indiaPlaces({ location, inIndia, facts: { locations, workplace } } as unknown as IndiaMatch);
+
+  it('counts a job under each city it names, and under Remote when the source says so', () => {
+    expect(at('Bangalore, India', { locations: ['Bengaluru, Karnataka, India'] })).toEqual(['Bengaluru']);
+    expect(at('Bangalore, India - Remote', { workplace: 'REMOTE' })).toEqual(['Bengaluru', 'Remote']);
+    expect(at('Gurgaon; Pune')).toEqual(['Gurugram', 'Pune']);
+  });
+
+  it('never leaves a job out of the filter', () => {
+    expect(at('Nagpur, India')).toEqual(['Other places in India']);
+    expect(at('India', { workplace: 'REMOTE' })).toEqual(['Other places in India', 'Remote']);
+    expect(at(null, { inIndia: false })).toEqual(['Remote']);
+  });
 });

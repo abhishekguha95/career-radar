@@ -25,15 +25,31 @@ const matches = Array.from({ length: 25 }, (_, index) => {
   };
 });
 
+// India jobs: a city under its old and new name, a remote job with no city, and a job abroad that accepts people in India.
+const permission = 'This role is open to remote applicants residing in India.';
+const india = [
+  ['Orbit Fictional Systems', 'Backend Engineer 1', 'Bangalore, India', ['Bengaluru, Karnataka, India'], 'UNKNOWN', true, []],
+  ['Quill Fictional Labs', 'Backend Engineer 2', 'India', [], 'REMOTE', true, []],
+  ['Fennel Fictional Works', 'Backend Engineer 3', 'Stockholm, Sweden', [], 'UNKNOWN', false, [permission]],
+  ['Orbit Fictional Systems', 'Backend Engineer 1', 'Pune', [], 'UNKNOWN', true, []],
+].map(([employer, title, location, locations, workplace, inIndia, openToIndia]) => ({
+  postingId: randomUUID(), snapshotId: randomUUID(), title, employer, location, canonicalUrl: null, review: null, description: 'Fictional posting.',
+  facts: { ...matches[1].facts, countries: [inIndia ? 'IN' : 'SE'], locations, workplace }, inIndia, openToIndia,
+}));
+
 let conflict = false;
 const api = createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/matches/europe') {
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({ profile: 'READY', collectedAt: now, destinationSize: 2, duplicateCopies: 0, matches }));
   }
+  if (req.method === 'GET' && req.url === '/matches/india') {
+    res.setHeader('Content-Type', 'application/json');
+    return res.end(JSON.stringify({ profile: 'READY', collectedAt: now, matches: india }));
+  }
   const [, route, area, id, snapshot, decision] = req.url.split('/');
-  const match = matches.find(item => item.postingId === id && item.snapshotId === snapshot);
-  if (req.method !== 'PUT' || route !== 'matches' || area !== 'europe' || !match ||
+  const match = { europe: matches, india }[area]?.find(item => item.postingId === id && item.snapshotId === snapshot);
+  if (req.method !== 'PUT' || route !== 'matches' || !match ||
       !['SAVE', 'VERIFY', 'DISMISS', 'CLEAR'].includes(decision)) return res.writeHead(400).end();
   if (conflict) return res.writeHead(409).end();
   match.review = decision === 'CLEAR' ? null : { decision, decidedAt: now, origin: 'VIEW' };
@@ -141,7 +157,39 @@ try {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   expect(await page.locator('main :is(nav a, button, select, summary, .toggle):visible').evaluateAll(items =>
     items.filter(item => item.getBoundingClientRect().height < 43.5).map(item => item.textContent))).toEqual([]);
-  console.log('Review page passed.');
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(origin + '/india');
+  const place = page.getByLabel('Place', { exact: true });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('India jobs');
+  await expect(page.getByRole('columnheader')).toHaveText(['Job', 'Company', 'Place', 'Posted']);
+  // Two openings share a title and both stay, together under their company.
+  await expect(rows).toHaveCount(4);
+  await expect(page.locator('tr[data-starts]').first()).toContainText('2 jobs');
+  const cells = page.locator('.matches-table tbody td:nth-child(3)');
+  await expect(cells).toHaveText(['Bangalore, India', 'Pune', 'IndiaRemote', 'Stockholm, SwedenOpen to India']);
+  await expect(place.locator('option')).toHaveText(['All places (4)', 'Remote (2)', 'Bengaluru (1)', 'Other places in India (1)', 'Pune (1)']);
+  await expect(reader).not.toContainText(/visa/i);
+  await place.selectOption('Remote');
+  await expect(rows).toHaveCount(2);
+  await expect(page).toHaveURL(/place=Remote/);
+  await rows.nth(1).click();
+  await expect(reader).toContainText('Remote from India');
+  await expect(reader).toContainText(permission);
+  await button('Save').click();
+  await expect(rows).toHaveCount(1);
+  await page.getByRole('link', { name: 'Saved 1' }).click();
+  await expect(page).toHaveURL(/\/india\?show=saved&place=Remote$/);
+  await expect(title).toHaveText('Backend Engineer 3');
+  await button('Move back to review').click();
+  await expect(rows).toHaveCount(0);
+  await button('Show all places').click();
+  await expect(page.getByRole('heading', { name: 'Nothing in Saved yet' })).toBeVisible();
+  // A visa filter or sort carried over from Jobs abroad cannot hide or reorder India jobs.
+  await page.goto(origin + '/india?visa=yes&sort=visa&country=SE');
+  await expect(rows).toHaveCount(4);
+  await expect(rows.first()).toContainText('Backend Engineer 1');
+  console.log('Review pages passed.');
 } finally {
   await browser?.close();
   web.kill();

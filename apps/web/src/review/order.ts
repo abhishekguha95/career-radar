@@ -1,11 +1,11 @@
-import type { VisaKind } from '../../lib/visa.js';
+import type { VisaKind } from '../lib/visa.js';
 import type { MatchIndex, View } from './views.js';
 
 // Matches arrive newest first, and that order breaks every tie.
 const visaRank: Record<VisaKind, number> = { yes: 0, check: 1, silent: 2 };
 const columns: Record<string, (a: MatchIndex, b: MatchIndex) => number> = {
   company: (a, b) => a.employer.localeCompare(b.employer, 'en', { sensitivity: 'base' }),
-  visa: (a, b) => visaRank[a.answer] - visaRank[b.answer],
+  visa: (a, b) => visaRank[a.answer ?? 'silent'] - visaRank[b.answer ?? 'silent'],
   posted: () => 0,
 };
 export const sortColumns = Object.keys(columns);
