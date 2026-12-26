@@ -20,5 +20,5 @@ export default async function EuropePage({ searchParams }: { searchParams: Promi
   if (response.profile !== 'READY') return <section className="card fill notice"><h1>Set up your search profile</h1><p>{setup[response.profile]}</p></section>;
   return <Workspace view={view} collectedAt={response.collectedAt} merged={response.duplicateCopies}
     matches={response.matches.filter(match => viewOf(match) === view)}
-    index={response.matches.map(match => ({ view: viewOf(match), countries: match.facts.countries, answer: visaAnswer(match).answer }))} />;
+    index={response.matches.map(match => ({ id: match.postingId, employer: match.employer, view: viewOf(match), countries: match.facts.countries, answer: visaAnswer(match).answer }))} />;
 }

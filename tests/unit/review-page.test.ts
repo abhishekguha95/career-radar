@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EuropeMatch, VisaOutlook } from '../../packages/contracts/src/index.js';
+import { defaultSort, orderJobs } from '../../apps/web/src/app/europe/order.js';
+import type { MatchIndex } from '../../apps/web/src/app/europe/views.js';
 import { postingBlocks } from '../../apps/web/src/lib/posting-text.js';
 import { places, shortPlace } from '../../apps/web/src/lib/places.js';
 import { visaAnswer } from '../../apps/web/src/lib/visa.js';
@@ -51,6 +53,36 @@ describe('visaAnswer', () => {
 
   it('never says that a licence covers the job itself', () => {
     expect(answer('LICENSED').sentence).toContain('Ask if this job qualifies');
+  });
+});
+
+describe('orderJobs', () => {
+  // Newest first: Orbit's newest job, then Quill, then two older Orbit jobs and Fennel.
+  const job = (id: string, employer: string, answer: MatchIndex['answer'] = 'silent', view: MatchIndex['view'] = 'review') => ({ id, employer, answer, view, countries: ['SE'] });
+  const jobs = [job('o1', 'Orbit'), job('q1', 'Quill'), job('o2', 'Orbit', 'yes'), job('f1', 'Fennel', 'check'), job('o3', 'Orbit')];
+  const ids = (list: MatchIndex[]) => list.map(item => item.id).join(' ');
+
+  it('puts each company at its newest job and keeps its jobs newest first', () => {
+    expect(ids(orderJobs(jobs, 'review', defaultSort, true))).toBe('o1 o2 o3 q1 f1');
+    expect(ids(orderJobs(jobs, 'review', defaultSort, false))).toBe('o1 q1 o2 f1 o3');
+  });
+
+  it('keeps companies together in every other order', () => {
+    expect(ids(orderJobs(jobs, 'review', 'posted', true))).toBe('o3 o2 o1 f1 q1');
+    expect(ids(orderJobs(jobs, 'review', 'company', true))).toBe('f1 o1 o2 o3 q1');
+    expect(ids(orderJobs(jobs, 'review', 'visa', true))).toBe('o2 o1 o3 f1 q1');
+    expect(ids(orderJobs(jobs, 'review', 'visa', false))).toBe('o2 f1 o1 q1 o3');
+  });
+
+  it('holds a company’s place after its newest job is decided, and lists that job only where it was moved', () => {
+    const decided = [job('o1', 'Orbit', 'silent', 'saved'), ...jobs.slice(1)];
+    expect(ids(orderJobs(decided, 'review', defaultSort, true))).toBe('o2 o3 q1 f1');
+    expect(ids(orderJobs(decided, 'saved', defaultSort, true))).toBe('o1');
+  });
+
+  it('orders a decided list by its own jobs, not by newer ones still to review', () => {
+    const decided = [jobs[0]!, job('q1', 'Quill', 'silent', 'saved'), job('o2', 'Orbit', 'silent', 'saved')];
+    expect(ids(orderJobs(decided, 'saved', defaultSort, true))).toBe('q1 o2');
   });
 });
 

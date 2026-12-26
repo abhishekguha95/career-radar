@@ -6,7 +6,7 @@ Last updated: 2026-12-27 (new light blue look built on every page on codex/ui-ux
 
 ## Next action
 
-- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The new look is built on every page (D042): layout A in the A4 style, on light blue. For the owner to decide: whether Jobs abroad should group roles by company by default (today it starts with the newest; the Company heading sorts by company). After that, an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32). Pushed to pull request #1 on 2026-12-27, not merged into `main`.
+- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The new look is built on every page (D042): layout A in the A4 style, on light blue. Jobs abroad groups jobs by company by default, as the owner chose. Next: an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32). Pushed to pull request #1 on 2026-12-27, not merged into `main`.
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -46,6 +46,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-27: Jobs abroad groups jobs by company by default (D042), with a switch to turn it off. A company keeps its place while its jobs are reviewed.
 
 - 2026-12-27: built the chosen look across the app (D042). Sources is a sortable table instead of 181 cards, Jobs abroad and All jobs show a table with the open job beside it, and Help and the trial match. Matching, stored decisions and the API are unchanged. See [verification](VERIFICATION.md).
 

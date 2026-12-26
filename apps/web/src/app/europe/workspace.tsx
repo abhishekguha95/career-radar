@@ -13,6 +13,7 @@ import { readSort, setUrl } from '../../lib/url-state';
 import { visaAnswer, visaFilters } from '../../lib/visa';
 import type { VisaKind } from '../../lib/visa';
 import { reviewMatch } from './actions';
+import { defaultSort, orderJobs, sortColumns } from './order';
 import { Reader } from './reader';
 import { views } from './views';
 import type { MatchIndex, View } from './views';
@@ -23,21 +24,6 @@ const states = { yes: 'ok', check: 'warn', silent: 'plain' } as const;
 const headHeight = 36;
 
 interface Receipt { posting: string; snapshot: string; message: string; undo: boolean; error: string }
-
-// Matches arrive newest first, and that order breaks every tie.
-const answers = Object.keys(visaFilters);
-const columns: Record<string, (a: EuropeMatch, b: EuropeMatch) => number> = {
-  company: (a, b) => a.employer.localeCompare(b.employer, 'en', { sensitivity: 'base' }),
-  visa: (a, b) => answers.indexOf(visaAnswer(a).answer) - answers.indexOf(visaAnswer(b).answer),
-  posted: () => 0,
-};
-const defaultSort = '-posted';
-function sorted(matches: EuropeMatch[], sort: string): EuropeMatch[] {
-  if (sort === defaultSort) return matches;
-  if (sort === 'posted') return [...matches].reverse();
-  const direction = sort.startsWith('-') ? -1 : 1;
-  return [...matches].sort((a, b) => direction * columns[sort.replace(/^-/, '')]!(a, b));
-}
 
 export function Workspace({ matches, index, view, collectedAt, merged }: {
   matches: EuropeMatch[]; index: MatchIndex[]; view: View; collectedAt: string | null; merged: number;
@@ -52,8 +38,10 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
   const visaParam = params.get('visa');
   const visa = visaParam && Object.hasOwn(visaFilters, visaParam) ? visaParam as VisaKind : '';
   const passes = (item: { countries: string[]; answer: string }) => (!country || item.countries.includes(country)) && (!visa || item.answer === visa);
-  const sort = readSort(params.get('sort'), Object.keys(columns), defaultSort);
-  const ordered = sorted(matches.filter(match => passes({ countries: match.facts.countries, answer: visaAnswer(match).answer })), sort);
+  const sort = readSort(params.get('sort'), sortColumns, defaultSort);
+  const grouped = params.get('group') !== 'off';
+  const byId = new Map(matches.map(match => [match.postingId, match]));
+  const ordered = orderJobs(index.filter(passes), view, sort, grouped).flatMap(job => byId.get(job.id) ?? []);
   const position = Math.max(0, ordered.findIndex(match => match.postingId === params.get('job')));
   const selected = ordered[position];
 
@@ -109,6 +97,7 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
     if (country) query.set('country', country);
     if (visa) query.set('visa', visa);
     if (sort !== defaultSort) query.set('sort', sort);
+    if (!grouped) query.set('group', 'off');
     return query.size ? `/europe?${query}` : '/europe';
   }
 
@@ -145,9 +134,11 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
           </select></label>
         </div>
       </div>
-      <nav className="tabs" aria-label="Your decisions">{(Object.keys(views) as View[]).map(key =>
+      <div className="list-bar"><nav className="tabs" aria-label="Your decisions">{(Object.keys(views) as View[]).map(key =>
         <Link key={key} href={viewHref(key)} prefetch={false} aria-current={key === view ? 'page' : undefined}>
           {views[key]} <span>{index.filter(item => item.view === key && passes(item)).length}</span></Link>)}</nav>
+        {selected && <label className="toggle"><input type="checkbox" checked={grouped} disabled={pending}
+          onChange={event => setUrl({ group: event.target.checked ? '' : 'off' }, true)} />Group by company</label>}</div>
       <div className="table-scroll" ref={list}>
         {selected ? <table className="table matches-table">
           <colgroup><col style={{ width: '37%' }} /><col style={{ width: '17%' }} /><col style={{ width: '16%' }} /><col style={{ width: '15%' }} /><col style={{ width: '15%' }} /></colgroup>
@@ -161,7 +152,9 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
           <tbody>{ordered.map((match, at) => {
             const { answer, tag } = visaAnswer(match);
             const place = shortPlace(match);
-            return <tr key={match.postingId}>
+            const starts = grouped && match.employer !== ordered[at - 1]?.employer;
+            const size = starts ? ordered.filter(item => item.employer === match.employer).length : 0;
+            return <tr key={match.postingId} data-starts={starts || undefined}>
               <th scope="row"><button type="button" className="row-link job" aria-current={at === position ? 'true' : undefined}
                 tabIndex={at === position ? 0 : -1} disabled={pending} onClick={() => open(at)}
                 onKeyDown={event => {
@@ -169,7 +162,7 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
                   event.preventDefault();
                   move(at + (event.key === 'ArrowDown' ? 1 : -1));
                 }}><EmployerMark employer={match.employer} /><span>{match.title}</span></button></th>
-              <td><span className="clip" title={match.employer}>{match.employer}</span></td>
+              <td><span className="clip" title={match.employer}>{match.employer}</span>{size > 1 && <span className="note">{size} jobs</span>}</td>
               <td><span className="clip" title={place}>{place}</span></td>
               <td><span className="badge" data-tone={states[answer]}>{tag}</span></td>
               <td className="end">{rowDate(match)}</td>
@@ -187,7 +180,7 @@ export function Workspace({ matches, index, view, collectedAt, merged }: {
         <summary><span className="link">How jobs are chosen</span>{collectedAt && <span>Collected {formatDate(collectedAt)}</span>}</summary>
         <p>Each job has a location in one of your European destinations and a title from your profile. Jobs that refuse sponsorship are left out.
           Copies of one job in several countries appear once ({merged} merged).</p>
-        <p>The newest jobs come first. Your skills don’t affect the order. <Link className="link" href="/trial" prefetch={false}>See the test behind that</Link></p>
+        <p>{grouped ? 'Companies with the newest jobs come first, unless you sort by a column. A company keeps its place while you review its jobs.' : 'The newest jobs come first, unless you sort by a column.'} Your skills don’t affect the order. <Link className="link" href="/trial" prefetch={false}>See the test behind that</Link></p>
       </details>
     </section>
     {selected && <article className="card fill reader" ref={reader}>

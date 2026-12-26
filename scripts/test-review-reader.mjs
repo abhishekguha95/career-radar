@@ -11,7 +11,7 @@ const matches = Array.from({ length: 25 }, (_, index) => {
   const location = uk ? 'London' : 'Stockholm';
   return {
     postingId: randomUUID(), snapshotId: randomUUID(), title: `Platform Engineer ${index + 1}`,
-    employer: 'Orbit Fictional Systems', location, canonicalUrl: null, review: null,
+    employer: index === 1 ? 'Quill Fictional Labs' : 'Orbit Fictional Systems', location, canonicalUrl: null, review: null,
     description: 'Long fictional posting for testing scrolling.\n'.repeat(300),
     facts: {
       countries: [uk ? 'GB' : 'SE'], locations: [location], workplace: 'HYBRID', postedAt: null, firstSeenAt: now,
@@ -68,12 +68,20 @@ try {
   await expect(reader).toContainText('company match isn’t confirmed yet');
   await reader.getByText('Where these facts come from').click();
   await expect(reader.getByText('Orbit Fictional UK Ltd', { exact: false })).toBeVisible();
+  // Grouped by company, so Quill's job follows every Orbit job although it is newer than most of them.
+  await expect(page.getByLabel('Group by company')).toBeChecked();
+  await expect(rows.last()).toContainText(matches[1].title);
+  await expect(page.locator('tr[data-starts]')).toHaveCount(2);
+  await expect(page.locator('tr[data-starts]').first()).toContainText('24 jobs');
+  // Every row must line up with the first one, column by column.
+  expect(await page.locator('.matches-table tbody tr').evaluateAll(items => new Set(items.map(item =>
+    [...item.cells].map(cell => Math.round(cell.getBoundingClientRect().left)).join())).size)).toBe(1);
   await rows.first().focus();
   await page.keyboard.press('ArrowDown');
   await expect(rows.nth(1)).toBeFocused();
-  await expect(title).toHaveText(matches[1].title);
+  await expect(title).toHaveText(matches[2].title);
   await page.reload();
-  await expect(title).toHaveText(matches[1].title);
+  await expect(title).toHaveText(matches[2].title);
   await expect(country).toContainText('Sweden (24)');
   await country.selectOption({ label: 'United Kingdom (1)' });
   await expect(rows).toHaveCount(1);
@@ -93,7 +101,9 @@ try {
   conflict = false;
   await button('Save').click();
   await expect(rows).toHaveCount(24);
-  await expect(title).toHaveText(matches[1].title);
+  await expect(title).toHaveText(matches[2].title);
+  // Orbit keeps its place, although Quill now has the newest job left.
+  await expect(rows.first()).toContainText(matches[2].title);
   await button('Undo').click();
   await expect(rows).toHaveCount(25);
   await country.selectOption({ label: 'United Kingdom (1)' });
@@ -107,6 +117,13 @@ try {
   await page.goto(`${url}?country=ZZ&visa=constructor&show=all&sort=constructor`);
   await expect(rows).toHaveCount(25);
   await expect(rows.first()).toContainText(matches[0].title);
+  await page.getByLabel('Group by company').click();
+  await expect(rows.nth(1)).toContainText(matches[1].title);
+  await expect(page.locator('tr[data-starts]')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Saved 0' }).click();
+  await expect(page).toHaveURL(/show=saved.*group=off/);
+  await page.getByRole('link', { name: 'To review 25' }).click();
+  await expect(page.getByLabel('Group by company')).not.toBeChecked();
   await button('Visa').click();
   await expect(page.getByRole('columnheader', { name: 'Visa' })).toHaveAttribute('aria-sort', 'ascending');
   await expect(rows.first()).toContainText(matches[0].title);
@@ -119,10 +136,10 @@ try {
   await page.goto(url);
   await page.setViewportSize({ width: 390, height: 844 });
   await rows.nth(2).click();
-  await expect(title).toHaveText(matches[2].title);
+  await expect(title).toHaveText(matches[3].title);
   await expect(title).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  expect(await page.locator('main :is(nav a, button, select, summary):visible').evaluateAll(items =>
+  expect(await page.locator('main :is(nav a, button, select, summary, .toggle):visible').evaluateAll(items =>
     items.filter(item => item.getBoundingClientRect().height < 43.5).map(item => item.textContent))).toEqual([]);
   console.log('Review page passed.');
 } finally {

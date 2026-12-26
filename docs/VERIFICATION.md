@@ -1,5 +1,13 @@
 # Verification evidence
 
+## 2026-12-27 · Jobs abroad grouped by company (D042)
+
+- Production web build, lint, strict typecheck and 345 unit tests passed. Four new unit tests cover the order with and without groups, every sort, and a company keeping its place after its newest job is decided.
+- 35 desktop and mobile browser tests passed against the production build through a temporary Playwright configuration, with the desktop-only trial skipped on mobile.
+- `node scripts/test-review-reader.mjs` passed with 25 fictional roles at two companies. It now covers the groups, their job counts, column alignment, switching groups off, and keeping that choice between lists.
+- Read-only look at the real data at 1280 × 720, 1440 × 900 and 1920 × 1080: no sideways scrolling, no table text outside its cell, lowest measured text contrast 5.2:1. One page showed the "couldn't be loaded" message while every suite ran at once and loaded normally afterwards; the API then answered in about 0.5 seconds against a 5-second limit.
+- PostgreSQL integration tests were not rerun, because no API, contract or database code changed.
+
 ## 2026-12-27 · Light blue look on every page (D042)
 
 - Production web build, lint, strict typecheck, 341 unit tests and 103 PostgreSQL integration tests passed. 35 desktop and mobile browser tests passed against the production build through a temporary Playwright configuration, with the desktop-only trial skipped on mobile. A new test covers searching, listing and sorting on Sources.

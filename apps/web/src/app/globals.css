@@ -66,6 +66,11 @@ select.field { appearance: none; padding-right: 32px; text-overflow: ellipsis; b
 .tabs > *:hover { color: var(--ink); }
 .tabs > :is([aria-pressed=true], [aria-selected=true], [aria-current]) { background: var(--field); color: var(--ink); box-shadow: var(--lift); }
 .tabs span { font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
+.list-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.toggle { display: flex; align-items: center; gap: 8px; margin: 6px 28px 0; color: var(--soft); cursor: pointer; }
+.toggle:hover { color: var(--ink); }
+.toggle:has(:disabled) { cursor: progress; }
+.toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--go); cursor: inherit; }
 
 /* Tables. The link or button in the first cell covers its whole row. */
 .table-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; scrollbar-width: thin; scrollbar-color: #bccbdd transparent; }
@@ -81,6 +86,8 @@ select.field { appearance: none; padding-right: 32px; text-overflow: ellipsis; b
 .table tbody tr > :first-child { border-radius: 10px 0 0 10px; }
 .table tbody tr > :last-child { border-radius: 0 10px 10px 0; }
 .table .end { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table tbody tr[data-starts]:not(:first-child) .row-link::before { content: ''; position: absolute; inset: 0 12px auto; height: 1px; background: var(--line); }
+.table tbody tr[data-starts] td:nth-child(2) .clip { color: var(--ink); }
 .row-link { display: flex; align-items: center; gap: 11px; width: 100%; font-weight: 500; line-height: 1.35; color: var(--ink); text-align: left; }
 .row-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 10px; }
 .row-link:focus-visible { outline: 0; }
@@ -235,6 +242,7 @@ details.card-foot p { max-width: 80ch; margin-top: 8px; }
   .split { grid-template-columns: minmax(0, 1fr) minmax(400px, 40%); }
   .card-head, .filters, .results-head, .card-foot { padding-inline: 20px; }
   .tabs { margin-inline: 12px; }
+  .toggle { margin-inline: 20px; }
   .table-scroll { padding-inline: 8px; }
   .reader-head, .reader-scroll { padding-inline: 22px; }
   .inspector .tabs { margin-inline: 22px; }
@@ -242,7 +250,7 @@ details.card-foot p { max-width: 80ch; margin-top: 8px; }
 @media (max-width: 960px) {
   .site-header { flex-wrap: wrap; gap: 0 12px; height: auto; padding: 8px 16px; }
   .site-nav { order: 1; width: 100%; justify-content: space-between; }
-  .site-nav a, .refresh, .tabs > *, .field, .filter-options .field, .search-fields .button, .row-link, .receipt button { min-height: 44px; }
+  .site-nav a, .refresh, .tabs > *, .field, .filter-options .field, .search-fields .button, .row-link, .receipt button, .toggle { min-height: 44px; }
   .site-nav a { padding-inline: 9px; }
   .split { grid-template-columns: minmax(0, 1fr); }
   .fill { height: auto; min-height: 0; overflow: visible; }
