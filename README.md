@@ -32,7 +32,7 @@ npm run frontend
 
 Both reload on code changes. `npm run backend` builds once, then recompiles `contracts`, `database` and `api` with `tsc --watch` and restarts the API with Node's `--watch` (about two seconds after a save). Use `npm run backend:once` for a single non-watching run. `npm run frontend` uses Next's dev server for `apps/web`; changes to shared `packages/contracts` still need a frontend restart. Only one Next dev server can run per app directory, so stop your own frontend before `npm run test:ui`.
 
-The dashboard shows stored jobs, title/location/workplace/dataset/observation-date filters, pagination, posting details, geography evidence, version history and source health. Refresh reloads stored data; collecting jobs remains an explicit CLI command. The dashboard opens on **Real employer jobs**; choose **Demo data** for samples and provider demos, or **All stored data**. Overview totals follow the same choice. Each source has a stored purpose: **Employer feed**, **Provider demo** or **Sample data**.
+The dashboard shows stored jobs, title/location/workplace/dataset/observation-date filters, pagination, posting details, geography evidence, version history and source health. Refresh reloads stored data; collecting jobs remains an explicit CLI command. The dashboard opens on **Real employer jobs**; choose **Demo data** for samples and provider demos, or **All stored data**. Overview totals follow the same choice. Each source has a stored purpose: **Employer feed**, **Company discovery**, **Provider demo** or **Sample data**. Company discovery appears only under **All stored data**.
 
 `npm run demo` imports three fictional postings from [baseline.json](fixtures/lever/baseline.json), simulating two Lever response pages without a network request. Repeating it reports three unchanged postings without duplicates. It is optional when using real employer sources. Baseline observation dates are fixed; a narrow observation-date filter may hide these samples.
 
@@ -99,7 +99,7 @@ npm run ingest -- --provider ashby --site checkout.com --employer "Checkout.com"
 npm run ingest -- --site zopa --employer "Zopa" --region global
 ```
 
-Use an independently verified employer board/site, not a guessed identifier. Lever supports `--region global|eu` and `--page-size 1..100`; Greenhouse and Ashby use only `global` (the API endpoint, not the hiring country), and reject `--page-size` because each documented job list is a full-board response. Only Ashby board names may contain single dots. There is no automatic employer discovery. See the [coverage study](docs/EMPLOYER_COVERAGE.md) for verified boards and unresolved gaps.
+Use an independently verified employer board/site, not a guessed identifier. Lever supports `--region global|eu` and `--page-size 1..100`; Greenhouse and Ashby use only `global` (the API endpoint, not the hiring country), and reject `--page-size` because each documented job list is a full-board response. Only Ashby board names may contain single dots. These boards are added by hand; [company discovery](#company-discovery) is separate. See the [coverage study](docs/EMPLOYER_COVERAGE.md) for verified boards and unresolved gaps.
 
 Requests are GET-only with fixed provider hosts, 250 ms pacing, a 10-second timeout per attempt, an 8 MiB response limit, at most three attempts, and at most 100 Lever pages. Long Retry-After values stop collection instead of retrying early. A full Lever page at the page cap is incomplete. Greenhouse validates its jobs envelope against `meta.total` and duplicate posting IDs; a mismatch is explicitly incomplete, with accepted records preserved. Byte/record caps and malformed responses are errors, never successful empty feeds. No application submission endpoint is implemented.
 
@@ -120,6 +120,10 @@ The fictional [Greenhouse fixture](fixtures/greenhouse/baseline.json) is availab
 The [India coverage study](docs/INDIA_COVERAGE.md) explains the [employer list](docs/INDIA_EMPLOYERS.csv), which tracks leads separately from active sources. Editing that list does not change collection. The [UK sponsor review](docs/UK_SPONSOR_REVIEW.md) documents confirmed mappings and unresolved hiring entities.
 
 To measure India coverage, start PostgreSQL and run `npm run coverage:india` with a reviewed local profile (`.local/search-profile.json` or `CAREER_RADAR_PROFILE`). The command builds the ingestion workspace and reads stored postings. It needs no label manifest and never prepares a trial. The JSON summary gives totals, counts by provider/region/site, last successful run and warnings. `INCOMPLETE` means the latest run has no complete success, so any counts reflect the available observations. `EMPTY_POOL` flags a successful feed with no current published postings. A feed with no successful run has null counts. Title hits are for coverage research. They do not establish eligibility.
+
+### Company discovery
+
+`npm run discover` collects software job ads for all of Sweden from the Swedish Public Employment Service's public API, then links them to companies by organisation number or web domain (D040). It is separate from `npm run daily`, and its ads never reach Europe matches, trials or India coverage. Run `npm run db:migrate` once first. It prints one JSON summary: the run's counters, companies created, ads without a usable identifier (`unidentified`), doubtful domains (`conflicts`), and openings that repeat a tracked feed or another ad (`repeats`). A repeated run adds only what changed. Exit codes match the ingestion CLI, with 2 for a partial run. Recruiter emails and phone numbers are removed before storage. There is no page or digest for companies yet. The fictional [fixture](fixtures/jobtech/baseline.json) follows the API's recorded shape.
 
 ### Daily collection, backups and scheduling
 
@@ -148,7 +152,7 @@ TEST_DATABASE_URL must name a dedicated database ending in `_test`. Tests create
 
 A validated private search configuration can be kept in `.local/search-profile.json` (ignored by Git). Run `npm run profile:validate`; see [profile layout and flow](docs/SEARCH_PROFILE.md) and the [fictional example](fixtures/profiles/example.json). It shares candidate/skills/roles across both tracks and keeps location/employment requirements separate. Schema version 2 adds languages, UK/Ireland and other relocation countries, sponsorship-evidence dimensions and flexible relocation pay guides. It currently records preferences only; ingestion, dashboard reads, ranking and scheduling do not consume it.
 
-- No ranking, profile-driven matching/UI, embeddings, LLMs, resume generation, email, applications, deployment, hosted scheduler, or ATS connectors beyond Lever, Greenhouse and Ashby. Collection runs on demand; an optional local Windows task can schedule it.
+- No ranking, profile-driven matching/UI, embeddings, LLMs, resume generation, email, applications, deployment, hosted scheduler, or ATS connectors beyond Lever, Greenhouse and Ashby. Company discovery reads one Swedish public API and has no page or digest yet. Collection runs on demand; an optional local Windows task can schedule it.
 - Geography rules recognize a small whitelist of explicit statements. Most real descriptions can remain UNKNOWN; no real-job precision/recall benchmark is claimed.
 - No fuzzy cross-source merging or automatic closure. A posting absent from its source's latest complete collection is marked "Not seen in latest collection" but stays PUBLISHED.
 - Offset pagination is internally consistent per response; separate pages can shift during ingestion.

@@ -1,5 +1,15 @@
 # Verification evidence
 
+## 2026-12-26 · Company discovery, step 1 (D040)
+
+- A PostgreSQL backup (20,715,773 bytes) preceded one migration. No restore test this session. The down migration ran cleanly inside a rolled-back transaction, before any discovery data existed. With data present it is meant to fail; that was not tried.
+- `discover` ran twice against the live API. First run: SUCCEEDED, 1,285 fetched and created, zero rejected, 81 seconds. Second run: 1,285 unchanged, no new postings, companies or links, 68 seconds. Employer feed (4,523), demo (10) and sample (3) posting counts stayed the same.
+- 372 companies from 379 organisation numbers and 206 domains. Five ads had no usable identifier. 42 ads from 32 companies carry an unconfirmed domain; none carried another company's domain. Four companies hold more than one legal entity; each group shares its name and domain. 167 companies have no domain yet.
+- Repeats: 11 ads share an application page and title with an earlier ad, and 48 are flagged as possible repeats. None matched a tracked employer feed, so that comparison is proven only on fictional examples.
+- Personal data: a PostgreSQL search found no email address in any stored discovery snapshot. An offline check of the same ads with the final rules removed 504 emails and 280 phone numbers from descriptions and left no Swedish mobile or +46 number. Names in free text can remain.
+- Strict typecheck, 262 unit tests, 91 PostgreSQL integration tests and 25 browser tests passed (the desktop-only trial is skipped on mobile). Integration tests cover a crash during linking, concurrent linking, an incomplete run and the database checks. ESLint passes on `apps`, `packages`, `tests` and `scripts`. `npm run lint` reports one unused variable in a private Git-ignored script, which was left alone.
+- Not tested: a real ad changing its employer details, more ads than the API's 2,100 limit on live data, and how well the results cover the private test list.
+
 ## 2026-12-23 · Five EU employer feeds
 
 - A PostgreSQL backup (13,792,171 bytes) preceded the additions. No restore test this session. Greenhouse `nebius`, `stripe`, `mongodb`, `sumup` and Ashby `GetYourGuide` were ingested twice. The first pass created 309, 727, 450, 313 and 74 postings (1,873). The second returned all of them unchanged, zero rejected. Largest response was 5.7 MB (Stripe), under the 8 MiB limit, which was not changed. One separate Stripe download took 10.7 seconds against the adapter's 10-second timeout, so watch that feed.
