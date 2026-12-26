@@ -1,6 +1,6 @@
 # Career Radar UX audit · 27 December 2026
 
-**Follow-up.** The desktop catalogue recovery and Europe reader have since been implemented on `codex/ui-ux`. The observations below describe the earlier build. Mobile work is deferred. See [verification](VERIFICATION.md).
+**Follow-up.** The desktop catalogue recovery and Europe reader have since been implemented on `codex/ui-ux`, and the India review list on `codex/india-review` (D043). The observations below describe the earlier build. Mobile work is deferred. See [verification](VERIFICATION.md).
 
 **Original recommendation.** Fix misleading empty results first. Then make the existing Europe queue easier to read and resume. Keep the catalogue available at `/` while we test that workflow. No change to matching, ranking, stored decisions or collection is proposed for these first two increments.
 

@@ -2,11 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (new light blue look built on every page on codex/ui-ux; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (India review list built on codex/india-review; the light blue look is merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
 
-- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The new look is built on every page (D042): layout A in the A4 style, on light blue. Jobs abroad groups jobs by company by default, as the owner chose. Next: an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32). Pushed to pull request #1 on 2026-12-27, not merged into `main`.
+- **UI worktree** (`codex/india-review`, from `main` after pull request #1 was merged on 2026-12-27). Desktop browsers first. India jobs (`/india`, D043) is built and committed, not pushed. Next: review its 40 jobs. For the owner to decide: whether Jobs abroad should stop merging different jobs that share a title (see "Noticed"). The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -29,6 +29,9 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Noticed, not yet acted on
 
+- Jobs abroad merges jobs with the same employer and title, and hides some real openings that way. Of 27 merged on the 2026-12-23 collection, 5 have clearly different text: four MongoDB "Senior Software Engineer" jobs (Dublin and Munich) and one Wolt "Software Engineer" job in London. Comparing the text as well as the title would keep them.
+- Stripe leaves the location of some postings as "N/A" or "na", so they have no country. One, "Software Engineer, Data Orchestration", names Bengaluru as its office in the text and is missing from India jobs.
+- No stored posting is recognised as remote from India yet (D043). The rules accept a few complete sentences and the location "India (Remote)".
 - The location rules can miss a destination. A CircleCI location listing Canada, United States and United Kingdom (Remote) plus Mexico City loses the UK, and a ClickHouse role open to "Europe or US" gets only the US. Such roles never reach Europe matches.
 - `INDIA_EMPLOYERS.csv` has stage labels that look swapped: Glean and Sarvam are marked Active but are not collected, while HackerRank and SigNoz are collected but marked Measured.
 - Employers repost the same role under a new external ID; Monzo did this with both backend roles on 2026-11-25. Exact identity treats each repost as a new posting. This is input for cross-source duplicate suggestions (BACKLOG #25).
@@ -46,6 +49,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-27: built India jobs (D043), a review list with Save, Verify later and Dismiss for jobs in India and remote jobs that say they accept people in India. 40 jobs at 9 companies, none reviewed yet. See [verification](VERIFICATION.md).
 
 - 2026-12-27: Jobs abroad groups jobs by company by default (D042), with a switch to turn it off. A company keeps its place while its jobs are reviewed.
 

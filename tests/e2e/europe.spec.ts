@@ -24,10 +24,20 @@ test('switches between India and abroad', async ({ page }) => {
   await page.goto('/europe');
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   await nav.getByRole('link', { name: 'India' }).click();
+  await expect(page).toHaveURL(/\/india$/);
+  await expect(page.getByRole('heading', { name: 'India jobs', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No matching jobs yet' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'India' })).toHaveAttribute('aria-current', 'page');
+  // A visa answer means nothing for a job in India, so the list has no such filter.
+  await expect(page.getByLabel('Place', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Visa', { exact: true })).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Your decisions' }).getByRole('link', { name: 'Saved 0' }).click();
+  await expect(page).toHaveURL(/\/india\?show=saved$/);
+  await page.getByText('How jobs are chosen').click();
+  await page.getByRole('link', { name: 'See every job in India' }).click();
   await expect(page).toHaveURL(/\/\?market=INDIA&listing=current$/);
   await expect(page.getByRole('heading', { name: 'Jobs in India', exact: true })).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'India' })).toHaveAttribute('aria-current', 'page');
-  await expect(nav.getByRole('link', { name: 'All jobs' })).not.toHaveAttribute('aria-current');
+  await expect(nav.getByRole('link', { name: 'All jobs' })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('link', { name: 'Abroad', exact: true }).click();
   await expect(nav.getByRole('link', { name: 'Abroad' })).toHaveAttribute('aria-current', 'page');
 });

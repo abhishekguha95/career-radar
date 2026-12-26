@@ -1,5 +1,14 @@
 # Verification evidence
 
+## 2026-12-27 · India jobs review list (D043)
+
+- Production build, lint, strict typecheck, 350 unit tests and 104 PostgreSQL integration tests passed. New cases cover which jobs belong, same-title jobs staying separate, old and new city names, rupee pay, the `/matches/india` endpoint, its local-only checks, and one decision shared by both lists.
+- 35 desktop and mobile browser tests passed against the production build, with the desktop-only trial skipped on mobile. They ran through a temporary Playwright configuration, because a development server was already open in this folder and Next.js allows only one.
+- `node scripts/test-review-reader.mjs` passed. It now also covers India jobs: columns, places and counts, the quoted permission, saving and moving back, and ignoring a visa filter or sort carried over from Jobs abroad.
+- Read-only look at the real data: 40 jobs at 9 companies (Bengaluru 27, Gurugram 8, Pune 3, no city named 2; 6 remote). No sideways scrolling at 1280, 1440 and 1920 px. Jobs abroad is unchanged at 90 jobs, 27 merged and 73 to review.
+- The pay rule before and after, over all 6,723 stored postings: 4 changed, each from no pay line to a correct rupee one.
+- Not checked on real data: a remote job abroad that accepts people in India, because none is stored. Fictional data covers it.
+
 ## 2026-12-27 · Jobs abroad grouped by company (D042)
 
 - Production web build, lint, strict typecheck and 345 unit tests passed. Four new unit tests cover the order with and without groups, every sort, and a company keeping its place after its newest job is decided.

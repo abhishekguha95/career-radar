@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
 import { searchProfileSchema } from '../../packages/contracts/src/index.js';
-import { assessEuropeCandidate, europeMatches, indiaCoverageBy, roleFit, skillMentioned, skillsMentioned, trialLists } from '../../packages/core/src/shortlist.js';
+import { assessEuropeCandidate, europeMatches, indiaCoverageBy, indiaMatches, roleFit, skillMentioned, skillsMentioned, trialLists } from '../../packages/core/src/shortlist.js';
 import type { TrialCandidate } from '../../packages/core/src/shortlist.js';
 
 const profile = searchProfileSchema.parse(JSON.parse(await readFile('fixtures/profiles/example.json','utf8')));
@@ -47,6 +47,23 @@ it('lists every eligible role newest first without the trial cap, keeping each c
   expect(result.duplicateCopies).toBe(1);
   expect(result.roles.map(role => role.id)).toEqual(roles.map(role => role.id).reverse());
   expect(result.roles[0]!.location).toBe(`Fictional City ${roles.length - 1}`);
+});
+
+it('lists jobs in India and remote jobs that say they are open to India, newest first', () => {
+  const india = { ...base, countries: ['IN'] };
+  const jobs = [
+    { ...india, id: 'pune', postedAt: '2026-11-01T00:00:00Z' },
+    // Same employer and title: in the stored India jobs these were different openings, so both stay.
+    { ...india, id: 'other-team', postedAt: '2026-12-01T00:00:00Z' },
+    { ...base, id: 'open', countries: [], indiaRemote: 'ELIGIBLE', postedAt: '2026-11-20T00:00:00Z' },
+    { ...base, id: 'open-in-sweden', countries: ['SE'], indiaRemote: 'ELIGIBLE', postedAt: '2026-11-10T00:00:00Z' },
+    // Neither a visa refusal nor an unclear remote statement removes a job that is in India.
+    { ...india, id: 'no-visa', sponsorship: 'NOT_OFFERED', indiaRemote: 'UNKNOWN', postedAt: '2026-10-01T00:00:00Z' },
+    { ...base, id: 'remote-unclear', countries: [], indiaRemote: 'UNKNOWN', workplace: 'REMOTE' as const },
+    { ...base, id: 'remote-excluded', countries: ['US'], indiaRemote: 'INELIGIBLE' },
+    { ...india, id: 'wrong-title', title: 'Office Manager' },
+  ];
+  expect(indiaMatches(jobs, profile).map(job => job.id)).toEqual(['other-team', 'open', 'open-in-sweden', 'pune', 'no-visa']);
 });
 
 it('reports the same skills in one pass as one at a time', () => {

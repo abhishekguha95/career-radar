@@ -6,7 +6,7 @@ interface TrialPoolRow {
   id: string; sourceId: string; snapshotId: string; title: string; employer: string; description: string | null;
   countries: string[]; sponsorship: string | null; indiaRemote: string | null; lastSeenAt: Date;
   postedAt: string | null; firstSeenAt: Date; seenInTrial: boolean;
-  allLocations: string[]; workplace: 'REMOTE' | 'HYBRID' | 'ON_SITE' | 'UNKNOWN'; sponsorshipEvidence: { text: string }[] | null;
+  allLocations: string[]; workplace: 'REMOTE' | 'HYBRID' | 'ON_SITE' | 'UNKNOWN'; sponsorshipEvidence: { text: string }[] | null; indiaRemoteEvidence: { text: string }[] | null;
   location: string | null; canonicalUrl: string | null;
 }
 
@@ -22,7 +22,7 @@ export async function trialPool(pool: Pool, options: { light?: boolean } = {}) {
     ${field("p.normalized->>'canonicalUrl'")} AS "canonicalUrl",p.last_seen_at AS "lastSeenAt",
     ${field("p.normalized->>'postedAt'")} AS "postedAt",p.first_seen_at AS "firstSeenAt",coalesce(m.countries,'{}') AS countries,
     ${field("coalesce(p.normalized->'allLocations','[]'::jsonb)", "'[]'::jsonb")} AS "allLocations",p.workplace,sp.evidence AS "sponsorshipEvidence",
-    sp.result AS sponsorship,ir.result AS "indiaRemote",EXISTS (
+    sp.result AS sponsorship,ir.result AS "indiaRemote",ir.evidence AS "indiaRemoteEvidence",EXISTS (
       SELECT 1 FROM job_snapshots old JOIN shortlist_trial_items ti ON ti.snapshot_id=old.id WHERE old.posting_id=p.id
         AND EXISTS (SELECT 1 FROM shortlist_trial_items d WHERE d.trial_id=ti.trial_id AND d.decision IS NOT NULL)
     ) AS "seenInTrial"

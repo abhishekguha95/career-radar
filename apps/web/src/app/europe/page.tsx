@@ -1,24 +1,23 @@
+import Link from 'next/link';
 import { readEuropeMatches } from '../../lib/api.server';
 import { visaAnswer } from '../../lib/visa';
-import { isView, viewOf } from './views';
-import { Workspace } from './workspace';
+import { LoadProblem, ProfileNotice } from '../../review/notices';
+import { isView, viewOf } from '../../review/views';
+import { Workspace } from '../../review/workspace';
 
 export const dynamic = 'force-dynamic';
-
-const setup = {
-  MISSING: 'No search profile was found at .local/search-profile.json. Add one with your destinations, roles and skills to see matching jobs.',
-  UNREVIEWED: 'Your search profile is still a draft. Mark it reviewed to see matching jobs.',
-  INVALID: 'Your search profile could not be read. Check it against the example in fixtures/profiles.',
-} as const;
 
 export default async function EuropePage({ searchParams }: { searchParams: Promise<{ show?: string | string[] }> }) {
   const { show } = await searchParams;
   const view = isView(show) ? show : 'review';
   let response;
   try { response = await readEuropeMatches(); }
-  catch { return <section className="card fill notice" role="alert"><h1>Jobs abroad couldn’t be loaded</h1><p>Check that the local API is running, then refresh.</p></section>; }
-  if (response.profile !== 'READY') return <section className="card fill notice"><h1>Set up your search profile</h1><p>{setup[response.profile]}</p></section>;
-  return <Workspace view={view} collectedAt={response.collectedAt} merged={response.duplicateCopies}
+  catch { return <LoadProblem title="Jobs abroad" />; }
+  if (response.profile !== 'READY') return <ProfileNotice state={response.profile} />;
+  return <Workspace track="europe" view={view} collectedAt={response.collectedAt}
     matches={response.matches.filter(match => viewOf(match) === view)}
-    index={response.matches.map(match => ({ id: match.postingId, employer: match.employer, view: viewOf(match), countries: match.facts.countries, answer: visaAnswer(match).answer }))} />;
+    index={response.matches.map(match => ({ id: match.postingId, employer: match.employer, view: viewOf(match), places: match.facts.countries, answer: visaAnswer(match).answer }))}
+    rules={<>Each job has a location in one of your European destinations and a title from your profile. Jobs that refuse sponsorship are left out.
+      Copies of one job in several countries appear once ({response.duplicateCopies} merged).</>}
+    more={<Link className="link" href="/trial" prefetch={false}>See the test behind that</Link>} />;
 }

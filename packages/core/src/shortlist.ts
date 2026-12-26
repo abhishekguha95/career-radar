@@ -103,6 +103,11 @@ export function roleFit(title: string, profile: SearchProfile): 'target' | 'stre
   return 'target';
 }
 
+// D043: located in India, or a posting that says people in India can do the job remotely. "Remote" alone is not enough.
+export function openFromIndia({ countries, indiaRemote }: Pick<TrialCandidate, 'countries' | 'indiaRemote'>): boolean {
+  return countries.includes('IN') || indiaRemote === 'ELIGIBLE';
+}
+
 // D032 measures title coverage, independently of Europe eligibility, ranking and trial membership.
 export function indiaCoverageBy<T extends Pick<TrialCandidate, 'title' | 'countries' | 'indiaRemote'>>(
   candidates: readonly T[], profile: SearchProfile, keyOf: (candidate: T) => string,
@@ -115,7 +120,7 @@ export function indiaCoverageBy<T extends Pick<TrialCandidate, 'title' | 'countr
     const counts = groups.get(key) ?? empty();
     groups.set(key, counts);
     const remote = row.indiaRemote === 'ELIGIBLE';
-    const inPool = remote || row.countries.includes('IN');
+    const inPool = openFromIndia(row);
     const fit = inPool ? roleFit(row.title, profile) : null;
     for (const bucket of [counts, totals]) {
       bucket.current++;
@@ -198,6 +203,12 @@ const newestFirst = (left: TrialCandidate, right: TrialCandidate) => recency(rig
 export function europeMatches<T extends TrialCandidate>(candidates: T[], profile: SearchProfile) {
   const { destinationSize, duplicateCopies, eligible } = europeRoles(candidates, profile);
   return { destinationSize, duplicateCopies, roles: eligible.map(match => match.candidate).sort(newestFirst) };
+}
+
+// D043: every matching title open from India, newest first. Visa statements do not matter here. Same-title postings stay
+// separate, because in the stored India jobs most of them were different openings on different teams.
+export function indiaMatches<T extends TrialCandidate>(candidates: T[], profile: SearchProfile): T[] {
+  return candidates.filter(candidate => openFromIndia(candidate) && roleFit(candidate.title, profile)).sort(newestFirst);
 }
 
 // Both trial lists draw from the same eligible roles. The baseline orders them newest first (source posting date,
