@@ -2,12 +2,13 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-26 (35 employer boards checked, 24 proposed; nothing added yet)
+Last updated: 2026-12-26 (company discovery proposed, awaiting the owner; 24 employers still undecided)
 
 ## Next action
 
 Run both tracks in parallel (D032 update). The owner is applying in India while looking abroad. Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
+- **Company discovery** (proposed, no code). Find lesser-known employers, then track their openings through the existing pipeline. The design is awaiting the owner's approval; record it as D040 once agreed.
 - **Next 24 employers** (#22–24), awaiting the owner's decision. ClickHouse, Toast, Lovable, Deliveroo, Elastic, Ashby, Resend, Codesphere, Griffin, Taktile, Attio, Smartly, CircleCI, Upvest, Ebury, Dust, Yubico, Braze, Okta, Payoneer, Sarvam, Smallest AI, 100ms and Zapier. Raise the 5,000-posting limit in `packages/database/src/trials.ts` first: these boards would take the pool to about 5,770, and the Europe matches API and India coverage report fail above it. UK register names are not researched yet.
 - **India & Global Remote** (#22–23). Review six examples in `.local/india-review-2026-12-20.md` before changing matching rules. Check the [pilot findings](INDIA_COVERAGE.md) for Paytm, remote wording and next employers.
 - **UK/EU Relocation** (#24). Discuss the [salary comparison proposal](VISA_SALARY_PROPOSAL.md) before implementing D039 step 2. Start with UK evidence. Verify the hiring entity for Wolt, Cleo and TrueLayer, and review the two proposed names from the pilot (Zeta Global and HackerRank).
@@ -44,6 +45,7 @@ Run both tracks in parallel (D032 update). The owner is applying in India while 
 
 ## Recently done
 
+- 2026-12-26: read-only check of company-discovery sources. Usable: the Swedish public employment service job API (CC0), Hacker News hiring threads, Northzone's portfolio pages, and the EU-Startups, Inc42 and YourStory feeds. Refused automated access: Creandum's and EQT Ventures' job boards and ArcticStartup. Northzone's job board host did not resolve, tech.eu's robots.txt disallows its feed, Breakit's feed was empty, and Dealroom's platform needs a paid API agreement. No sources, rules or stored data changed.
 - 2026-12-26: read-only check of 35 more employer boards on supported providers. 31 are confirmed from the employer's own site. 24 can be read now and have title and location matches (101 UK/EU, 61 India, not reviewed for fit). Granola, Asana, Kota and Oura have none under current rules. OpenAI and Anthropic exceed the 8 MiB response limit, and Protex AI's board name contains a space. Legora, Parloa, Twilio and BitGo are unconfirmed. No sources, rules or stored data changed. Refreshed the private product roadmap doc to match.
 - 2026-12-23: backed up, added Nebius, Stripe, MongoDB, SumUp and GetYourGuide (1,873 postings) and ran the full collection. Title rules now also exclude "grad" titles (matcher v5). See [verification](VERIFICATION.md).
 - 2026-12-23: read-only check of public job boards for employers in the Netherlands, Ireland, Germany and Denmark, using the app's title rules. Matching titles are plentiful in Dublin and Berlin and concentrated at Nebius in Amsterdam. Most ask for Java, Kotlin or Go. Checked Dutch employers against the IND recognised-sponsor register. No sources, rules or stored data changed.
