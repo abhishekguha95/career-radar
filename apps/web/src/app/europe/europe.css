@@ -1,19 +1,46 @@
-.europe-view { max-width: 64rem; min-width: 0; }
-.match-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.25rem 0 .5rem; }
-.match-tabs a { padding: .4rem .8rem; border: 1px solid #cad5cf; border-radius: 999px; background: white; color: #3f5a48; font-size: .85rem; text-decoration: none; }
-.match-tabs a span { margin-left: .25rem; color: #7c8d7f; }
-.match-tabs a.active { background: #1f5f3a; border-color: #1f5f3a; color: white; }
-.match-tabs a.active span { color: #d7eadc; }
-.match-card { margin: 1rem 0; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid #cad5cf; border-radius: .75rem; background: white; }
-.match-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-.match-heading h2 { margin: 0 0 .25rem; }
-.match-heading p { margin: 0; color: #5c7464; }
-.match-heading .badge { flex: none; }
-.match-heading .visa-tag { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0 0; color: #5c7464; }
-.match-posting summary { cursor: pointer; font-weight: 600; color: #3f6a4b; }
-.match-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-top: 1rem; }
-.match-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-.match-actions [role="alert"] { flex-basis: 100%; margin: 0; color: #8b2f2f; }
-.match-footer .button-green { display: inline-flex; align-items: center; gap: .35rem; }
-.match-empty { margin: 2rem 0; color: #5c7464; }
-@media (max-width: 640px) { .match-heading { flex-direction: column; gap: .5rem; } }
+.europe-view { max-width: 1040px; margin-inline: auto; }
+.europe-view .page-heading { margin-bottom: 10px; }
+.match-info { color: var(--muted); font-size: 13px; }
+.match-info summary { color: var(--green); font-weight: 600; padding-block: 5px; }
+.match-info p { margin-block: 6px; }
+.match-tabs, .match-actions, .match-footer, .match-heading, .visa-tag, .match-details summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.match-tabs { margin: 18px 0; gap: 6px; }
+.match-tabs a {
+  display: flex; align-items: center; gap: 8px; padding: 9px 13px;
+  border-radius: 8px; font-weight: 600; color: var(--muted); font-size: 14px;
+}
+.match-tabs a:hover { background: var(--mint); color: var(--green); }
+.match-tabs a.active { background: #123b40; color: white; }
+.match-tabs span { color: var(--ink); background: #e3eaeb; border-radius: 5px; padding: 1px 6px; font-size: 12px; }
+.match-tabs .active span { color: white; background: #ffffff24; }
+.match-card { margin-bottom: 16px; padding: 22px 24px 18px; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: var(--shadow); }
+.match-heading { gap: 12px; }
+.match-heading > div { flex: 1 1 16rem; min-width: 0; }
+.match-heading p { margin-top: 3px; color: var(--muted); }
+.match-heading .badge { align-self: start; }
+.visa-tag { margin-block: 14px; gap: 6px 10px; }
+.visa-tag small { color: var(--muted); font-size: 13px; }
+.match-card > .fact-chips { margin-bottom: 10px; }
+.match-card .fact-chip { background: #edf3f4; color: #334f5b; }
+.match-details summary { padding-block: 10px; font-weight: 600; color: var(--green); width: fit-content; }
+.match-details summary::-webkit-details-marker { display: none; }
+.match-details:not([open]) summary svg { transform: rotate(-90deg); }
+.match-details summary small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.match-details .key-facts { margin: 2px 0 8px; }
+.match-description { max-width: 80ch; white-space: pre-wrap; line-height: 1.75; font-size: 15px; padding: 6px 0 18px; }
+.match-footer { justify-content: space-between; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 16px; }
+.match-actions [role="alert"] { flex-basis: 100%; color: #973c36; }
+.europe-view > .small-note { margin-block: 22px; }
+@media (max-width: 700px) {
+  .match-card { padding: 16px; }
+  .match-heading { gap: 9px; align-items: flex-start; }
+  .match-heading > div { flex-basis: calc(100% - 54px); }
+  .match-heading h2 { font-size: 18px; }
+  .match-tabs a { padding: 9px 7px; gap: 5px; font-size: 13px; }
+  .match-footer > *, .match-actions button { flex-grow: 1; }
+  .match-actions { gap: 6px; }
+  .match-actions button { padding: 11px 8px; }
+  .match-details .key-facts { padding: 12px; }
+}

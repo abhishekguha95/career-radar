@@ -2,11 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (UI worktree, dashboard refreshed; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (UI worktree, dashboard and Europe cards refreshed; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
 
-- **UI worktree** (`codex/ui-ux`). Streamline Europe match cards and verify evidence and decisions on small screens.
+- **UI worktree** (`codex/ui-ux`). Try a review session on `/europe` and check whether the collapsed facts keep the right information visible. The UI branch uses the existing API. The original checkout retains its private configuration.
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -46,6 +46,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-26: condensed Europe matches into summaries with the sponsorship outlook, dates, skill names and decisions visible. Key facts and the stored posting expand independently. See [verification](VERIFICATION.md).
 
 - 2026-12-26: refreshed the shared navigation, dashboard, filters and posting inspector in the separate UI worktree. Added mobile return navigation and reset scroll when switching inspector tabs.
 - 2026-12-27: built company discovery step 3 (D040): software jobs from companies' own career sites on Teamtailor, found through all current Swedish job ads. 145 sites list software jobs; the second digest has 80 openings at 45 companies. See [verification](VERIFICATION.md).

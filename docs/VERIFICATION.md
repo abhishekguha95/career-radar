@@ -1,5 +1,10 @@
 # Verification evidence
 
+## 2026-12-26 · Europe review cards
+
+- The production build, lint, strict typecheck and 313 unit tests passed. The full Playwright rerun passed 27 checks including new checks for expanding the selection rules and recovering from an invalid review tab. The desktop-only trial was skipped on mobile. The dashboard PostgreSQL checks below used a separate test database. No backend or database changes in this branch.
+- Separate production browser smoke check against a temporary loopback API with fictional matches at 320, 390, 820, 1024 and 1440 CSS pixels. Expanded both disclosures, checked licence evidence, description and page width, and exercised Save → Saved → Undo at 320px. This check used in-memory decisions. It did not write to the owner's profile or reviews.
+
 ## 2026-12-26 · Dashboard and navigation
 
 - In the separate UI worktree, lint and strict typecheck passed, along with 313 unit and 97 PostgreSQL integration tests. Playwright passed 27 desktop/mobile checks with the existing desktop-only trial skipped on mobile.
