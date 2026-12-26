@@ -14,9 +14,10 @@ export const activeDetectorVersions = {
   LOCATION_MARKET: 'location-market-v2',
 } as const;
 
-export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE', 'ASHBY']);
+export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE', 'ASHBY', 'JOBTECH']);
 // EMPLOYER is real-search data; PROVIDER_DEMO and SAMPLE are demonstrations, whatever their collection mode.
-export const sourcePurposeSchema = z.enum(['EMPLOYER', 'PROVIDER_DEMO', 'SAMPLE']);
+// DISCOVERY lists many employers' ads to find new companies. It never feeds matches, trials or coverage (D040).
+export const sourcePurposeSchema = z.enum(['EMPLOYER', 'DISCOVERY', 'PROVIDER_DEMO', 'SAMPLE']);
 export type SourcePurpose = z.infer<typeof sourcePurposeSchema>;
 export type LiveSourcePurpose = Exclude<SourcePurpose, 'SAMPLE'>;
 export const datasetSchema = z.enum(['REAL', 'DEMO']);
@@ -24,7 +25,7 @@ export type Dataset = z.infer<typeof datasetSchema>;
 const sourceIdentitySchema = z.object({
   provider: sourceProviderSchema,
   region: z.enum(['global', 'eu']),
-}).refine((source) => source.provider === 'LEVER' || source.region === 'global', 'Greenhouse and Ashby support only their documented global endpoints');
+}).refine((source) => source.provider === 'LEVER' || source.region === 'global', 'Only Lever has a regional endpoint');
 
 export const sourceConfigSchema = sourceIdentitySchema.safeExtend({
   site: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/),

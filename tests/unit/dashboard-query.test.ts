@@ -6,6 +6,7 @@ describe('dashboard URL state', () => {
     expect(sourceLabel({ purpose: 'PROVIDER_DEMO' })).toBe('Provider demo');
     expect(sourceLabel({ purpose: 'EMPLOYER' })).toBe('Employer feed');
     expect(sourceLabel({ purpose: 'SAMPLE' })).toBe('Sample data');
+    expect(sourceLabel({ purpose: 'DISCOVERY' })).toBe('Company discovery');
   });
   it('defaults to real employer data and maps dataset choices to the API', () => {
     expect(parseFilters({})).toMatchObject({ query: { dataset: 'REAL' }, filters: { dataset: 'real' }, sourcesQuery: { dataset: 'REAL' } });
@@ -65,6 +66,7 @@ describe('dashboard URL state', () => {
   });
   it('browses demonstration sources inside the demo dataset', () => {
     expect(sourceBrowseHref({ id: 'a', purpose: 'EMPLOYER' })).toBe('/?source=a');
+    expect(sourceBrowseHref({ id: 'd', purpose: 'DISCOVERY' })).toBe('/?source=d&dataset=all');
     expect(sourceBrowseHref({ id: 'b', purpose: 'SAMPLE' })).toBe('/?source=b&dataset=demo');
     expect(sourceBrowseHref({ id: 'c', purpose: 'PROVIDER_DEMO' })).toBe('/?source=c&dataset=demo');
   });

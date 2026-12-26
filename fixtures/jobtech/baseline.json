@@ -1,0 +1,376 @@
+{
+  "source": {
+    "provider": "JOBTECH",
+    "region": "global",
+    "site": "software-sweden",
+    "employer": "Swedish Public Employment Service"
+  },
+  "observedAt": "2026-12-26T06:00:00.000Z",
+  "pages": [
+    {
+      "items": [
+        {
+          "id": "90000001",
+          "external_id": null,
+          "webpage_url": "https://jobs.example.com/platsbanken/90000001",
+          "logo_url": null,
+          "headline": "Senior Backend Engineer",
+          "application_deadline": "2027-01-31T23:59:59",
+          "number_of_vacancies": 1,
+          "description": {
+            "text": "We build payment services in TypeScript. Questions? Write to anna.fiktiv@example.com or call 070-000 00 00. You will work in English with the team.",
+            "text_formatted": "<p>unused</p>"
+          },
+          "employment_type": {
+            "concept_id": "x",
+            "label": "Tillsvidareanställning (inkl. eventuell provanställning)"
+          },
+          "duration": {
+            "concept_id": "x",
+            "label": "Tills vidare"
+          },
+          "working_hours_type": {
+            "concept_id": "x",
+            "label": "Heltid"
+          },
+          "employer": {
+            "phone_number": "+46 8 000 00 00",
+            "email": "jobs@example.com",
+            "workplace": "Harbor Fictional AB",
+            "name": "Harbor Fictional AB",
+            "organization_number": "5560000001",
+            "url": "www.harborfictional.se"
+          },
+          "application_details": {
+            "information": null,
+            "reference": null,
+            "email": "recruiter@example.com",
+            "via_af": false,
+            "url": "https://jobs.example.com/harbor/1001-senior-backend-engineer?utm_source=board",
+            "other": null
+          },
+          "occupation": {
+            "concept_id": "x",
+            "label": "Mjukvaruutvecklare"
+          },
+          "workplace_address": {
+            "municipality": "Stockholm",
+            "municipality_code": null,
+            "region": "Stockholms län",
+            "country": "Sverige",
+            "country_code": "199",
+            "street_address": "Fiktivgatan 1",
+            "postcode": "00000",
+            "city": "Stockholm",
+            "coordinates": [
+              18,
+              59.3
+            ]
+          },
+          "workplace_addresses": [],
+          "must_have": {
+            "skills": [
+              {
+                "concept_id": "x",
+                "label": "TypeScript"
+              }
+            ],
+            "languages": [
+              {
+                "concept_id": "x",
+                "label": "Engelska"
+              }
+            ]
+          },
+          "nice_to_have": {
+            "skills": [],
+            "languages": []
+          },
+          "application_contacts": [
+            {
+              "name": "Fictional Recruiter",
+              "description": null,
+              "email": "recruiter@example.com",
+              "telephone": "070-000 00 00",
+              "contact_type": null
+            }
+          ],
+          "publication_date": "2026-12-20T10:20:10",
+          "removed": false,
+          "source_type": "VIA_ANNONSERA",
+          "timestamp": 1798000000000,
+          "workplace_model": {
+            "concept_id": "x",
+            "label": "Hybridarbete"
+          }
+        },
+        {
+          "id": "90000002",
+          "external_id": null,
+          "webpage_url": "https://jobs.example.com/platsbanken/90000002",
+          "logo_url": null,
+          "headline": "Platform Engineer",
+          "application_deadline": "2027-01-31T23:59:59",
+          "number_of_vacancies": 1,
+          "description": {
+            "text": "We build reliable services in TypeScript. You will work with our team in English.",
+            "text_formatted": "<p>unused</p>"
+          },
+          "employment_type": {
+            "concept_id": "x",
+            "label": "Tillsvidareanställning (inkl. eventuell provanställning)"
+          },
+          "duration": {
+            "concept_id": "x",
+            "label": "Tills vidare"
+          },
+          "working_hours_type": {
+            "concept_id": "x",
+            "label": "Heltid"
+          },
+          "employer": {
+            "phone_number": "+46 8 000 00 00",
+            "email": "jobs@example.com",
+            "workplace": "Harbor Fictional AB",
+            "name": "Harbor Fictional AB",
+            "organization_number": "5560000001",
+            "url": null
+          },
+          "application_details": {
+            "information": null,
+            "reference": null,
+            "email": "recruiter@example.com",
+            "via_af": false,
+            "url": null,
+            "other": null
+          },
+          "occupation": {
+            "concept_id": "x",
+            "label": "Mjukvaruutvecklare"
+          },
+          "workplace_address": {
+            "municipality": "Stockholm",
+            "municipality_code": null,
+            "region": "Stockholms län",
+            "country": "Sverige",
+            "country_code": "199",
+            "street_address": "Fiktivgatan 1",
+            "postcode": "00000",
+            "city": "Stockholm",
+            "coordinates": [
+              18,
+              59.3
+            ]
+          },
+          "workplace_addresses": [],
+          "must_have": {
+            "skills": [
+              {
+                "concept_id": "x",
+                "label": "TypeScript"
+              }
+            ],
+            "languages": [
+              {
+                "concept_id": "x",
+                "label": "Engelska"
+              }
+            ]
+          },
+          "nice_to_have": {
+            "skills": [],
+            "languages": []
+          },
+          "application_contacts": [
+            {
+              "name": "Fictional Recruiter",
+              "description": null,
+              "email": "recruiter@example.com",
+              "telephone": "070-000 00 00",
+              "contact_type": null
+            }
+          ],
+          "publication_date": "2026-12-20T10:20:10",
+          "removed": false,
+          "source_type": "VIA_ANNONSERA",
+          "timestamp": 1798000000000,
+          "workplace_model": {
+            "concept_id": "x",
+            "label": "Distansarbete"
+          }
+        },
+        {
+          "id": "90000003",
+          "external_id": null,
+          "webpage_url": "https://jobs.example.com/platsbanken/90000003",
+          "logo_url": null,
+          "headline": "Systemutvecklare",
+          "application_deadline": "2027-01-31T23:59:59",
+          "number_of_vacancies": 1,
+          "description": {
+            "text": "Vi söker dig som har erfarenhet av att bygga tjänster och som är van att arbeta med TypeScript på ett strukturerat sätt.",
+            "text_formatted": "<p>unused</p>"
+          },
+          "employment_type": {
+            "concept_id": "x",
+            "label": "Tillsvidareanställning (inkl. eventuell provanställning)"
+          },
+          "duration": {
+            "concept_id": "x",
+            "label": "Tills vidare"
+          },
+          "working_hours_type": {
+            "concept_id": "x",
+            "label": "Heltid"
+          },
+          "employer": {
+            "phone_number": "+46 8 000 00 00",
+            "email": "jobs@example.com",
+            "workplace": "Northwind Fictional Labs AB",
+            "name": "Northwind Fictional Labs AB",
+            "organization_number": "5560000002",
+            "url": "https://northwind.teamtailor.com"
+          },
+          "application_details": {
+            "information": null,
+            "reference": null,
+            "email": "recruiter@example.com",
+            "via_af": false,
+            "url": null,
+            "other": null
+          },
+          "occupation": {
+            "concept_id": "x",
+            "label": "Mjukvaruutvecklare"
+          },
+          "workplace_address": {
+            "municipality": "Stockholm",
+            "municipality_code": null,
+            "region": "Stockholms län",
+            "country": "Sverige",
+            "country_code": "199",
+            "street_address": "Fiktivgatan 1",
+            "postcode": "00000",
+            "city": "Stockholm",
+            "coordinates": [
+              18,
+              59.3
+            ]
+          },
+          "workplace_addresses": [],
+          "must_have": {
+            "skills": [
+              {
+                "concept_id": "x",
+                "label": "TypeScript"
+              }
+            ],
+            "languages": [
+              {
+                "concept_id": "x",
+                "label": "Svenska"
+              }
+            ]
+          },
+          "nice_to_have": {
+            "skills": [],
+            "languages": []
+          },
+          "application_contacts": [
+            {
+              "name": "Fictional Recruiter",
+              "description": null,
+              "email": "recruiter@example.com",
+              "telephone": "070-000 00 00",
+              "contact_type": null
+            }
+          ],
+          "publication_date": "2026-12-20T10:20:10",
+          "removed": false,
+          "source_type": "VIA_ANNONSERA",
+          "timestamp": 1798000000000,
+          "workplace_model": null
+        },
+        {
+          "id": "90000004",
+          "external_id": null,
+          "webpage_url": "https://jobs.example.com/platsbanken/90000004",
+          "logo_url": null,
+          "headline": "Utvecklare",
+          "application_deadline": "2027-01-31T23:59:59",
+          "number_of_vacancies": 1,
+          "description": {
+            "text": "We build reliable services in TypeScript. You will work with our team in English.",
+            "text_formatted": "<p>unused</p>"
+          },
+          "employment_type": {
+            "concept_id": "x",
+            "label": "Tillsvidareanställning (inkl. eventuell provanställning)"
+          },
+          "duration": {
+            "concept_id": "x",
+            "label": "Tills vidare"
+          },
+          "working_hours_type": {
+            "concept_id": "x",
+            "label": "Heltid"
+          },
+          "employer": {
+            "phone_number": "+46 8 000 00 00",
+            "email": "jobs@example.com",
+            "workplace": "Fictional Sole Trader",
+            "name": "Fictional Sole Trader",
+            "organization_number": "8001010000",
+            "url": null
+          },
+          "application_details": {
+            "information": null,
+            "reference": null,
+            "email": "recruiter@example.com",
+            "via_af": false,
+            "url": null,
+            "other": null
+          },
+          "occupation": {
+            "concept_id": "x",
+            "label": "Mjukvaruutvecklare"
+          },
+          "workplace_address": null,
+          "workplace_addresses": [],
+          "must_have": {
+            "skills": [
+              {
+                "concept_id": "x",
+                "label": "TypeScript"
+              }
+            ],
+            "languages": [
+              {
+                "concept_id": "x",
+                "label": "Engelska"
+              }
+            ]
+          },
+          "nice_to_have": {
+            "skills": [],
+            "languages": []
+          },
+          "application_contacts": [
+            {
+              "name": "Fictional Recruiter",
+              "description": null,
+              "email": "recruiter@example.com",
+              "telephone": "070-000 00 00",
+              "contact_type": null
+            }
+          ],
+          "publication_date": "2026-12-20T10:20:10",
+          "removed": false,
+          "source_type": "VIA_ANNONSERA",
+          "timestamp": 1798000000000,
+          "workplace_model": null
+        }
+      ]
+    }
+  ]
+}

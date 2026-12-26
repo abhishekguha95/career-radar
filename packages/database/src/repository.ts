@@ -25,6 +25,7 @@ const providerPolicy = {
   LEVER: { documentationUrl: 'https://github.com/lever/postings-api', reviewedAt: '2026-10-21' },
   GREENHOUSE: { documentationUrl: 'https://docs.greenhouse.io/job-board.html', reviewedAt: '2026-10-22' },
   ASHBY: { documentationUrl: 'https://developers.ashbyhq.com/docs/public-job-posting-api', reviewedAt: '2026-11-07' },
+  JOBTECH: { documentationUrl: 'https://jobsearch.api.jobtechdev.se/', reviewedAt: '2026-12-26' },
 } as const;
 
 export class JobRepository {
@@ -33,7 +34,7 @@ export class JobRepository {
   async upsertSource(source: SourceConfig, mode: 'FIXTURE' | 'LIVE', purpose?: LiveSourcePurpose): Promise<string> {
     const config = sourceConfigSchema.parse(source);
     if (mode === 'FIXTURE' && purpose) throw new PersistenceError('INVALID_SOURCE_PURPOSE', 'Fixture sources are always sample data');
-    if (purpose && !['EMPLOYER', 'PROVIDER_DEMO'].includes(purpose)) throw new PersistenceError('INVALID_SOURCE_PURPOSE', 'Unsupported source purpose');
+    if (purpose && !['EMPLOYER', 'DISCOVERY', 'PROVIDER_DEMO'].includes(purpose)) throw new PersistenceError('INVALID_SOURCE_PURPOSE', 'Unsupported source purpose');
     const result = await this.pool.query<{ id: string; purpose: SourcePurpose }>(`
       INSERT INTO job_sources (provider, region, site, mode, employer, configuration, policy, purpose)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)

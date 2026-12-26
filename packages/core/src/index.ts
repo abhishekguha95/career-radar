@@ -2,6 +2,8 @@ export * from './adapter.js';
 export * from './lever.js';
 export * from './greenhouse.js';
 export * from './ashby.js';
+export * from './jobtech.js';
+export * from './company.js';
 export * from './sponsorship.js';
 export * from './market.js';
 export * from './fixture.js';

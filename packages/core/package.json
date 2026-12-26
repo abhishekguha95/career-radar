@@ -8,6 +8,7 @@
   "dependencies": {
     "@career-radar/contracts": "workspace:*",
     "html-to-text": "10.0.1",
+    "tldts": "7.6.10",
     "zod": "4.6.7"
   },
   "devDependencies": { "@types/html-to-text": "9.0.4" }

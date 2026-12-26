@@ -78,11 +78,11 @@ export function observedAgo(value: string, now: string): string {
   return `${Math.floor(minutes / 1440)}d ago`;
 }
 export function sourceLabel(source: Pick<SourceStatus, 'purpose'>): string {
-  return { EMPLOYER: 'Employer feed', PROVIDER_DEMO: 'Provider demo', SAMPLE: 'Sample data' }[source.purpose];
+  return { EMPLOYER: 'Employer feed', DISCOVERY: 'Company discovery', PROVIDER_DEMO: 'Provider demo', SAMPLE: 'Sample data' }[source.purpose];
 }
 // Browse links from the sources view must land in a dataset that contains that source.
 export function sourceBrowseHref(source: Pick<SourceStatus, 'id' | 'purpose'>): string {
-  return `/?source=${encodeURIComponent(source.id)}${source.purpose === 'EMPLOYER' ? '' : '&dataset=demo'}`;
+  return `/?source=${encodeURIComponent(source.id)}${{ EMPLOYER: '', DISCOVERY: '&dataset=all', PROVIDER_DEMO: '&dataset=demo', SAMPLE: '&dataset=demo' }[source.purpose]}`;
 }
 export const workplaceLabel = (value: JobSummary['workplace']) => ({ REMOTE: 'Remote', HYBRID: 'Hybrid', ON_SITE: 'On-site', UNKNOWN: 'Workplace unspecified' })[value];
 export const employmentLabel = (value: JobSummary['employmentType']) => ({ FULL_TIME: 'Full-time', PART_TIME: 'Part-time', CONTRACT: 'Contract', INTERNSHIP: 'Internship', TEMPORARY: 'Temporary', UNKNOWN: 'Type unspecified' })[value];
