@@ -2,11 +2,12 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (system design rewritten as a study document; the India review list and restored jobs are merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (AI reading of visa wording tried and proposed in D044, waiting for a decision; system design rewritten as a study document; the India review list and restored jobs are merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
 
-- **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. It is on `feat/system-design-doc`, open for review. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
+- **AI reading of visa wording** (`feat/ai-posting-reader`). Two trials with Claude Haiku are done, and D044 in [DECISIONS.md](DECISIONS.md) proposes a design. It is open for review. Next: the owner answers its three questions. Nothing is approved to build yet.
+- **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. It was merged into `main` with pull request #3 on 2026-12-27. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
 - **Review pages.** Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both were merged into `main` with pull request #2 on 2026-12-27. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
@@ -54,6 +55,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Recently done
 
+- 2026-12-27: second trial of Claude Haiku 5.5 on visa wording, with the expected answers saved before the run: the other 34 labelled postings, 12 refusals in different wordings and 14 random postings that mention visa or work permission words. Haiku matched all 60 on sponsorship and on work permission, with every quote found in its posting. The current rule matched 54 of 60 on sponsorship, missing 6 of the 12 refusals. The 26 unlabelled answers were written by Claude, not confirmed by the owner. The owner chose Haiku for now. Trial files are in `.local/ai-trial`. Nothing was added to the app or the database.
+- 2026-12-27: tried Claude Haiku 5.5 as a reader of visa wording, run by hand through Claude Code, on 12 stored postings and 1 fictional posting with planted instructions. It gave 25 of 26 expected answers, including 4 refusals the current rule misses, and every quote was found in its posting. The one difference: it read "relocation package with visa support" as a sponsorship offer, where the confirmed label says indicated. Five postings repeated twice gave the same answers. Nothing was added to the app or the database, and no decision has been made.
 - 2026-12-27: rewrote SYSTEM_DESIGN.md as a study document: high-level and detailed design, data model, jobs, API, failure handling, decisions and weak spots. Checked against the code and the live database, read-only. Diagram syntax and links checked. No app code changed; lint, type checks and the 351 unit tests pass. PostgreSQL and browser tests were not run. Also corrected two outdated README lines.
 
 - 2026-12-27: Jobs abroad merges same-title jobs only when their descriptions match too (D037 update). Nine hidden jobs came back: seven at MongoDB, one at Wolt and one at SumUp. 99 jobs, 82 to review.
