@@ -16,6 +16,7 @@
     "coverage:india": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/india-coverage.js",
     "discover": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/discover.js",
     "digest": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/digest.js",
+    "site:add": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/add-site.js",
     "sponsors:refresh": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/refresh-sponsors.js",
     "demo": "npm exec --yes --package=pnpm@12.14.0 -- pnpm --filter @career-radar/ingest... --workspace-concurrency=1 build && node apps/ingest/dist/main.js --fixture fixtures/lever/baseline.json",
     "build": "npm exec --yes --package=pnpm@12.14.0 -- pnpm -r --workspace-concurrency=1 build",

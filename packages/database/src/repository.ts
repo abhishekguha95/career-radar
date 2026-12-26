@@ -27,6 +27,7 @@ const providerPolicy = {
   ASHBY: { documentationUrl: 'https://developers.ashbyhq.com/docs/public-job-posting-api', reviewedAt: '2026-11-07' },
   JOBTECH: { documentationUrl: 'https://jobsearch.api.jobtechdev.se/', reviewedAt: '2026-12-26' },
   HACKERNEWS: { documentationUrl: 'https://hn.algolia.com/api', reviewedAt: '2026-12-26' },
+  TEAMTAILOR: { documentationUrl: 'https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide', reviewedAt: '2026-12-27' },
 } as const;
 
 export class JobRepository {

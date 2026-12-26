@@ -32,11 +32,17 @@ export class BoundedJsonClient {
   }
 
   async get(url: URL): Promise<unknown> {
+    const body = await this.getText(url, 'application/json');
+    try { return JSON.parse(body) as unknown; }
+    catch { throw new SourceError('INVALID_JSON', `${this.provider} returned invalid JSON`); }
+  }
+
+  async getText(url: URL, accept = 'text/plain'): Promise<string> {
     if (this.options.signal.aborted) throw new SourceError('ABORTED', `${this.provider} fetch was interrupted`);
     await this.options.sleep(250);
     for (let attempt = 0; attempt < this.options.maxAttempts; attempt++) {
       if (this.options.signal.aborted) throw new SourceError('ABORTED', `${this.provider} fetch was interrupted`);
-      try { return await this.request(url); }
+      try { return await this.request(url, accept); }
       catch (error) {
         const failure = error instanceof SourceError ? error : new SourceError('NETWORK_ERROR', `${this.provider} request failed`, true);
         if (!failure.retryable || attempt + 1 >= this.options.maxAttempts || (failure.retryAfterMs ?? 0) > 30_000) throw failure;
@@ -46,13 +52,13 @@ export class BoundedJsonClient {
     throw new SourceError('RETRY_EXHAUSTED', `${this.provider} request exhausted retries`);
   }
 
-  private async request(url: URL): Promise<unknown> {
+  private async request(url: URL, accept: string): Promise<string> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.options.timeoutMs);
     try {
       const response = await this.options.fetch(url, {
         method: 'GET', redirect: 'error', signal: AbortSignal.any([controller.signal, this.options.signal]),
-        headers: { ...this.options.headers, Accept: 'application/json', 'User-Agent': this.options.userAgent },
+        headers: { ...this.options.headers, Accept: accept, 'User-Agent': this.options.userAgent },
       });
       if (!response.ok) {
         await response.body?.cancel();
@@ -84,11 +90,12 @@ export class BoundedJsonClient {
         }
         body += decoder.decode();
       } finally { await reader.cancel(); reader.releaseLock(); }
-      try { return JSON.parse(body) as unknown; }
-      catch { throw new SourceError('INVALID_JSON', `${this.provider} returned invalid JSON`); }
+      return body;
     } catch (error) {
       if (this.options.signal.aborted) throw new SourceError('ABORTED', `${this.provider} request was interrupted`);
       if (controller.signal.aborted) throw new SourceError('TIMEOUT', `${this.provider} request timed out`, true);
+      // Redirects are never followed. Asking again would give the same answer.
+      if (error instanceof TypeError && error.cause instanceof Error && error.cause.message === 'unexpected redirect') throw new SourceError('REDIRECTED', `${this.provider} address has moved`);
       throw error;
     } finally { clearTimeout(timer); }
   }

@@ -8,7 +8,7 @@ import { roleFit, skillsMentioned, titleLanguage } from './shortlist.js';
 import { assessEuropeSponsorship } from './sponsorship.js';
 
 // D040 step 2: the discovery digest. Fixed rules only. Every level except UNKNOWN carries the sentence it came from.
-export const DIGEST_RULES_VERSION = 'discovery-digest-v1';
+export const DIGEST_RULES_VERSION = 'discovery-digest-v2';
 
 export type Level = 'STRONG' | 'SOME' | 'UNKNOWN' | 'NEGATIVE';
 export interface Signal { level: Level; quote: string | null; url: string | null }
@@ -35,6 +35,15 @@ const titleWords: [RegExp, string][] = [
 // "Systemingenjör" is a systems engineer, often hardware. Only the software words above become "Software Engineer".
 export function englishTitle(title: string): string {
   return titleWords.reduce((text, [pattern, value]) => text.replace(pattern, value), title.replace(/\bsystemingenjör(?:er)?\b/gi, 'Systems Engineer')).replace(/\s+/g, ' ').trim();
+}
+
+// Career sites list every kind of job. Only software titles are kept; the digest rules then choose among those.
+const softwareWord = /(?<![\p{L}\d])(?:software|back[- ]?end|front[- ]?end|full[- ]?stack|platform|infrastructure|cloud|devops|devsecops|sre|reliability|data|database|machine learning|ml|ai|mobile|ios|android|webb?|security|embedded|firmware|api|integrations?|systems?|solutions?|applications?|java|kotlin|python|node(?:\.?js)?|typescript|javascript|react|angular|php|ruby|rust|go|golang|scala|elixir|c\+\+|c#|\.net|it)(?![\p{L}\d])/iu;
+const engineeringWord = /\b(?:engineer|engineering|developer|architect|programmer|sre|devops|devsecops|tech(?:nical)? lead|technical staff)\b/i;
+const otherTrade = /(?<!\p{L})(?:(?:cnc|plc|scada|sales|pre-?sales|mechanical|electrical)(?!\p{L})|business developer|(?:affärs|verksamhets|produktions|produkt)utvecklare)/iu;
+export function softwareTitle(title: string): boolean {
+  const english = englishTitle(title);
+  return !otherTrade.test(title) && ((engineeringWord.test(english) && softwareWord.test(english)) || plainRole.test(english));
 }
 
 const plainRole = /^(?:(?:senior|staff|principal|lead|founding|experienced|erfaren|erfarna|sr\.?|mid|various|multiple|several|software) )*(?:engineers?|engineering|developers?|members? of technical staff|(?:engineering |software engineering )?(?:roles?|positions?))$/i;
@@ -122,6 +131,7 @@ const clientName = /\b(?:recruit(?:ment|ing)?|rekrytering|bemanning|staffing|kon
 
 export interface OtherEmployer { kind: 'CLIENT_WORK' | 'PUBLIC_BODY'; quote: string; url: string }
 // Employers outside the aim of finding product companies. They are listed separately, with the words that say so.
+export const isOtherEmployer = (name: string, organizationNumber: string | null) => clientName.test(name) || Boolean(organizationNumber?.startsWith('2'));
 export function otherEmployer(record: NormalizedRecord): OtherEmployer | null {
   const url = record.job.canonicalUrl;
   const { employer, title, description } = record.job;
@@ -191,7 +201,7 @@ export function buildDigest(inputs: DigestInput[], tracked: Opening[], profile: 
     const fit = openingFit(record, profile);
     if (!fit) { leftOut.title++; continue; }
     const deadline = record.raw.application_deadline;
-    const closes = typeof deadline === 'string' ? swedishTime(deadline) : null;
+    const closes = typeof deadline === 'string' ? swedishTime(deadline) ?? deadline : null;
     if (closes && Date.parse(closes) < now.getTime()) { leftOut.expired++; continue; }
     const location = locationSignal(record);
     if (location.outside) { leftOut.outsideEurope++; continue; }
@@ -246,7 +256,8 @@ export function buildDigest(inputs: DigestInput[], tracked: Opening[], profile: 
   return { companies: ordered.sort((a, b) => compare(companyRank(a), companyRank(b)) || (a.name < b.name ? -1 : 1)), leftOut, considered: fresh.length };
 }
 
-export interface SourceStatus { name: string; status: string; lastSuccessAt: string | null }
+// "detail" replaces the usual wording where one line stands for many sources.
+export interface SourceStatus { name: string; status: string; lastSuccessAt: string | null; detail?: string }
 const DETAILED = 15;
 const boardNames: Record<string, string> = { ashby: 'Ashby', greenhouse: 'Greenhouse', lever: 'Lever', workable: 'Workable', teamtailor: 'Teamtailor' };
 
@@ -316,7 +327,7 @@ export function renderDigest(digest: Digest, sources: SourceStatus[], now: Date,
   const section = (title: string, companies: DigestCompany[]) => companies.length ? [`## ${title} (${companies.length})`, '', ...companies.flatMap(brief), ''] : [];
   return [`# Company discovery digest, ${day(now)}`, '',
     `${openings} ${openings === 1 ? 'opening' : 'openings'} at ${digest.companies.length} ${digest.companies.length === 1 ? 'company' : 'companies'}${first ? '. This is the first digest, so it covers everything collected so far' : `, ${digest.companies.filter((company) => company.isNew).length} of them not seen in an earlier digest`}. Each opening is reported once.`, '',
-    ...sources.map((source) => `- ${plain(source.name)}: ${source.status === 'SUCCEEDED' ? 'collected in full' : `**latest collection was not complete (${source.status.toLowerCase()})**, so some openings may be missing`}${source.lastSuccessAt ? `, last full collection ${day(source.lastSuccessAt)}` : ''}`), '',
+    ...sources.map((source) => `- ${plain(source.name)}: ${source.detail ? plain(source.detail) : source.status === 'SUCCEEDED' ? 'collected in full' : `**latest collection was not complete (${source.status.toLowerCase()})**, so some openings may be missing`}${source.lastSuccessAt && !source.detail ? `, last full collection ${day(source.lastSuccessAt)}` : ''}`), '',
     'Order: Sweden first, then title fit, stated sponsorship and stated company health. Among equals, ads that need Swedish come later. Quotes are the company’s own words and have not been checked. “Not stated” means unknown, not no.', '',
     ...(main.length ? ['## Start here', '', ...main.slice(0, DETAILED).flatMap((company, index) => detailed(company, index + 1))] : []),
     ...section('More companies', main.slice(DETAILED)), ...section('Location not clear', unclear), ...section('Consultancies, recruiters and public bodies', other),

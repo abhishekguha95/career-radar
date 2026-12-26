@@ -9,6 +9,7 @@ import { GREENHOUSE_MAPPING_VERSION, normalizeGreenhouse } from './greenhouse.js
 import { ASHBY_MAPPING_VERSION, normalizeAshby } from './ashby.js';
 import { JOBTECH_MAPPING_VERSION, normalizeJobtech } from './jobtech.js';
 import { HACKERNEWS_MAPPING_VERSION, normalizeHackerNews } from './hackernews.js';
+import { normalizeTeamtailor, TEAMTAILOR_MAPPING_VERSION } from './teamtailor.js';
 
 const fixtureSchema = z.object({
   source: sourceConfigSchema,
@@ -35,7 +36,7 @@ export class FixtureAdapter implements PostingAdapter {
   }
 
   normalize(raw: unknown, source: SourceConfig, provenance: SourcePage['provenance']) {
-    return { LEVER: normalizeLever, GREENHOUSE: normalizeGreenhouse, ASHBY: normalizeAshby, JOBTECH: normalizeJobtech, HACKERNEWS: normalizeHackerNews }[source.provider](raw, source, provenance);
+    return { LEVER: normalizeLever, GREENHOUSE: normalizeGreenhouse, ASHBY: normalizeAshby, JOBTECH: normalizeJobtech, HACKERNEWS: normalizeHackerNews, TEAMTAILOR: normalizeTeamtailor }[source.provider](raw, source, provenance);
   }
 
   async fetchPage(source: SourceConfig, page: number): Promise<SourcePage> {
@@ -51,7 +52,7 @@ export class FixtureAdapter implements PostingAdapter {
       provenance: {
         requestUrl: `fixture://${source.provider.toLowerCase()}/${this.fixture.source.region}/${this.fixture.source.site}?page=${page}`,
         observedAt: this.fixture.observedAt,
-        mappingVersion: { LEVER: LEVER_MAPPING_VERSION, GREENHOUSE: GREENHOUSE_MAPPING_VERSION, ASHBY: ASHBY_MAPPING_VERSION, JOBTECH: JOBTECH_MAPPING_VERSION, HACKERNEWS: HACKERNEWS_MAPPING_VERSION }[source.provider],
+        mappingVersion: { LEVER: LEVER_MAPPING_VERSION, GREENHOUSE: GREENHOUSE_MAPPING_VERSION, ASHBY: ASHBY_MAPPING_VERSION, JOBTECH: JOBTECH_MAPPING_VERSION, HACKERNEWS: HACKERNEWS_MAPPING_VERSION, TEAMTAILOR: TEAMTAILOR_MAPPING_VERSION }[source.provider],
         mode: 'FIXTURE', page,
       },
     };

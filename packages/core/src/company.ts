@@ -82,7 +82,19 @@ function hiringPostIdentity(record: NormalizedRecord): CompanyIdentity | null {
   return domain || board ? { name, orgNumber: null, domain, unconfirmedDomain: null, board, evidenceUrl: record.job.canonicalUrl } : null;
 }
 
+// A career site belongs to one company: its own domain points to it, or the provider gave it that name. The number
+// comes from the public ad that led to the site.
+function careerSiteIdentity(record: NormalizedRecord): CompanyIdentity | null {
+  const { site, employer } = record.raw as { site: string; employer: { organization_number: string | null; ad_url: string | null } };
+  const orgNumber = swedishOrgNumber(employer.organization_number);
+  const domain = companyDomain(`https://${site}`);
+  const board = boardKey(`https://${site}`);
+  return orgNumber || domain || board
+    ? { name: record.job.employer, orgNumber, domain, unconfirmedDomain: null, board, evidenceUrl: employer.ad_url ?? record.job.canonicalUrl } : null;
+}
+
 export function companyIdentity(record: NormalizedRecord): CompanyIdentity | null {
+  if (record.provenance.mappingVersion.startsWith('teamtailor-')) return careerSiteIdentity(record);
   if (record.provenance.mappingVersion.startsWith('hackernews-')) return hiringPostIdentity(record);
   if (!record.provenance.mappingVersion.startsWith('jobtech-')) return null;
   const employer = record.raw.employer as { name: string; organization_number: string | null; url: string | null };
@@ -93,7 +105,7 @@ export function companyIdentity(record: NormalizedRecord): CompanyIdentity | nul
   return { name: employer.name, orgNumber, domain: own ? domain : null, unconfirmedDomain: own ? null : domain, board: null, evidenceUrl: record.job.canonicalUrl };
 }
 
-const tracking = /^(utm_.*|gh_src|lever-source.*|source|src|ref|referrer|trk|trid|oga|lang)$/i;
+const tracking = /^(utm_.*|gh_src|lever-source.*|promotion|source|src|ref|referrer|trk|trid|oga|lang)$/i;
 // Identifies one application page. Null for a homepage or general careers page, which several openings share.
 export function applicationPage(value: string | null): string | null {
   if (!value || !URL.canParse(value)) return null;

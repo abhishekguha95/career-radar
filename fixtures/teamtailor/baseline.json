@@ -1,0 +1,21 @@
+{
+  "source": { "provider": "TEAMTAILOR", "region": "global", "site": "careers.harborfictional.example", "employer": "Harbor Fictional" },
+  "observedAt": "2026-12-27T06:00:00.000Z",
+  "pages": [
+    { "items": [
+      { "id": "00000000-0000-4000-8000-000000000001", "title": "Senior Backend Engineer", "url": "https://careers.harborfictional.example/jobs/1000001-senior-backend-engineer",
+        "date_published": "2026-12-18T10:07:01+01:00",
+        "content_html": "<p>We build payment services in TypeScript and PostgreSQL.</p><p>We offer visa sponsorship.</p><p>Questions? Write to anna.fiktiv@harborfictional.example or call 070-123 45 67.</p>",
+        "_jobposting": { "@type": "JobPosting", "employmentType": "FULL_TIME", "validThrough": "2027-02-01T00:00:00+01:00",
+          "hiringOrganization": { "@type": "Organization", "name": "Harbor Fictional" },
+          "jobLocation": [ { "@type": "Place", "address": { "streetAddress": "Fiktivgatan 1", "addressLocality": "Stockholm", "postalCode": "111 11", "addressCountry": "SE", "addressRegion": "Sweden" } } ] },
+        "_employer": { "organization_number": "556000-0001", "ad_url": "https://ads.example.com/1" } },
+      { "id": "00000000-0000-4000-8000-000000000002", "title": "Platform Engineer", "url": "https://careers.harborfictional.example/jobs/1000002-platform-engineer",
+        "date_published": "2026-12-20T09:00:00+01:00", "content_html": "<p>Run our Kubernetes platform from home.</p>",
+        "_jobposting": { "employmentType": "CONTRACTOR", "jobLocationType": "TELECOMMUTE", "applicantLocationRequirements": { "@type": "Country", "name": "Sweden" }, "jobLocation": [ { "@type": "Place", "address": {} } ] } },
+      { "id": "00000000-0000-4000-8000-000000000003", "title": "Systemutvecklare", "url": "https://careers.harborfictional.example/jobs/1000003-systemutvecklare",
+        "date_published": null, "content_html": null, "_jobposting": { "jobLocation": [
+          { "address": { "addressLocality": "Malmö", "addressCountry": "SE" } }, { "address": { "addressLocality": "Oslo", "addressCountry": "NO" } } ] } }
+    ] }
+  ]
+}

@@ -1,11 +1,12 @@
 import type { NormalizedRecord } from '@career-radar/contracts';
 import type { Pool } from 'pg';
+import { refusedResults } from './career-sites.js';
 import { openings } from './companies.js';
 import type { OpeningRow } from './companies.js';
 import { notSeen } from './queries.js';
 
 export interface DigestRow { id: string; record: NormalizedRecord; companyId: string | null; companyName: string | null; reported: boolean; current: boolean }
-export interface DigestSource { name: string; status: string; lastSuccessAt: string | null }
+export interface DigestSource { name: string; status: string; lastSuccessAt: string | null; detail?: string }
 export interface StoredDigest { id: number; createdAt: Date; content: string }
 export interface DigestDraft { content: string; postingIds: string[] }
 
@@ -26,10 +27,16 @@ export async function createDigest(pool: Pool, versions: { profile: string; rule
       WHERE src.purpose='DISCOVERY' ORDER BY p.first_seen_at,p.id`)).rows;
     const sources = (await client.query<{ name: string; status: string; last: Date | null }>(`SELECT s.employer AS name,s.last_success_at AS last,
       COALESCE((SELECT r.status FROM ingestion_runs r WHERE r.source_id=s.id ORDER BY r.started_at DESC,r.id DESC LIMIT 1),'NEVER_RUN') AS status
-      FROM job_sources s WHERE s.purpose='DISCOVERY' ORDER BY s.employer`)).rows;
+      FROM job_sources s WHERE s.purpose='DISCOVERY' AND s.provider<>'TEAMTAILOR' ORDER BY s.employer`)).rows;
+    // Career sites are many small sources, so they share one line.
+    const sites = (await client.query<{ checked: number; read: number; refused: number }>(`SELECT count(*)::int AS checked,
+      count(*) FILTER (WHERE last_result='READ')::int AS read,count(*) FILTER (WHERE last_result=ANY($1))::int AS refused
+      FROM career_sites WHERE last_result<>'NOT_TEAMTAILOR'`, [refusedResults])).rows[0]!;
+    const siteLine: DigestSource[] = sites.checked ? [{ name: 'Company career sites on Teamtailor', status: 'SUCCEEDED', lastSuccessAt: null,
+      detail: `${sites.read} of ${sites.checked} read, ${sites.refused} refused, ${sites.checked - sites.read - sites.refused} could not be read` }] : [];
     const tracked = (await openings(client)).filter((row) => !row.discovery);
     const draft = build(rows.map(({ job, raw, provenance, ...row }) => ({ ...row, record: { job, raw, provenance } })), tracked,
-      sources.map(({ name, status, last }) => ({ name, status, lastSuccessAt: last?.toISOString() ?? null })));
+      [...sources.map(({ name, status, last }) => ({ name, status, lastSuccessAt: last?.toISOString() ?? null })), ...siteLine]);
     if (!draft?.postingIds.length) { await client.query('ROLLBACK'); return null; }
     const stored = (await client.query<StoredDigest>(`INSERT INTO discovery_digests (created_at,profile_version,rules_version,content)
       VALUES ($1,$2,$3,$4) RETURNING id,created_at AS "createdAt",content`, [now, versions.profile, versions.rules, draft.content])).rows[0]!;

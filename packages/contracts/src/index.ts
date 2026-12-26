@@ -14,7 +14,7 @@ export const activeDetectorVersions = {
   LOCATION_MARKET: 'location-market-v2',
 } as const;
 
-export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE', 'ASHBY', 'JOBTECH', 'HACKERNEWS']);
+export const sourceProviderSchema = z.enum(['LEVER', 'GREENHOUSE', 'ASHBY', 'JOBTECH', 'HACKERNEWS', 'TEAMTAILOR']);
 // EMPLOYER is real-search data; PROVIDER_DEMO and SAMPLE are demonstrations, whatever their collection mode.
 // DISCOVERY lists many employers' ads to find new companies. It never feeds matches, trials or coverage (D040).
 export const sourcePurposeSchema = z.enum(['EMPLOYER', 'DISCOVERY', 'PROVIDER_DEMO', 'SAMPLE']);
@@ -30,8 +30,8 @@ const sourceIdentitySchema = z.object({
 export const sourceConfigSchema = sourceIdentitySchema.safeExtend({
   site: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/),
   employer: z.string().trim().min(1).max(200),
-}).strict().refine((source) => !source.site.includes('.') || (source.provider === 'ASHBY' && !source.site.includes('..') && !source.site.endsWith('.')),
-  'Only Ashby board names may contain single dots');
+}).strict().refine((source) => !source.site.includes('.') || (['ASHBY', 'TEAMTAILOR'].includes(source.provider) && !source.site.includes('..') && !source.site.endsWith('.')),
+  'Only Ashby board names and Teamtailor hosts may contain single dots');
 export type SourceConfig = z.infer<typeof sourceConfigSchema>;
 
 export const workplaceSchema = z.enum(['REMOTE', 'HYBRID', 'ON_SITE', 'UNKNOWN']);
