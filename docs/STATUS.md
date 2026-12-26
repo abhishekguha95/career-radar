@@ -2,15 +2,16 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-23 (five EU employer feeds added, full collection, India list reviewed)
+Last updated: 2026-12-26 (35 employer boards checked, 24 proposed; nothing added yet)
 
 ## Next action
 
 Run both tracks in parallel (D032 update). The owner is applying in India while looking abroad. Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
+- **Next 24 employers** (#22–24), awaiting the owner's decision. ClickHouse, Toast, Lovable, Deliveroo, Elastic, Ashby, Resend, Codesphere, Griffin, Taktile, Attio, Smartly, CircleCI, Upvest, Ebury, Dust, Yubico, Braze, Okta, Payoneer, Sarvam, Smallest AI, 100ms and Zapier. Raise the 5,000-posting limit in `packages/database/src/trials.ts` first: these boards would take the pool to about 5,770, and the Europe matches API and India coverage report fail above it. UK register names are not researched yet.
 - **India & Global Remote** (#22–23). Review six examples in `.local/india-review-2026-12-20.md` before changing matching rules. Check the [pilot findings](INDIA_COVERAGE.md) for Paytm, remote wording and next employers.
 - **UK/EU Relocation** (#24). Discuss the [salary comparison proposal](VISA_SALARY_PROPOSAL.md) before implementing D039 step 2. Start with UK evidence. Verify the hiring entity for Wolt, Cleo and TrueLayer, and review the two proposed names from the pilot (Zeta Global and HackerRank).
-- **EU employer feeds** (#22, #24). Five added on 2026-12-23. Confirm their UK register names (all PROPOSED). Protex AI and Parloa still need a confirmed employer link. All Netherlands matches come from Nebius, so look for more Dutch employers next.
+- **EU employer feeds** (#22, #24). Five added on 2026-12-23. Confirm their UK register names (all PROPOSED). Parloa still needs a confirmed employer link. Protex AI's link is confirmed, but the app rejects the space in its board name. All Netherlands matches come from Nebius, so look for more Dutch employers next.
 - **Spotify.** Its Lever feed and hosted page are both empty. Find its current job board or retire the feed. Keep the history.
 - **Optional label review.** The Grafana Canada remote analytics example has conflicting reason tags and an untouched India-remote check. If the owner changes it, re-export and rerun `npm run metrics -- .local/labels/confirmed-v1.json` (LABELING).
 
@@ -25,6 +26,8 @@ Run both tracks in parallel (D032 update). The owner is applying in India while 
 
 ## Noticed, not yet acted on
 
+- The location rules can miss a destination. A CircleCI location listing Canada, United States and United Kingdom (Remote) plus Mexico City loses the UK, and a ClickHouse role open to "Europe or US" gets only the US. Such roles never reach Europe matches.
+- `INDIA_EMPLOYERS.csv` has stage labels that look swapped: Glean and Sarvam are marked Active but are not collected, while HackerRank and SigNoz are collected but marked Measured.
 - Employers repost the same role under a new external ID; Monzo did this with both backend roles on 2026-11-25. Exact identity treats each repost as a new posting. This is input for cross-source duplicate suggestions (BACKLOG #25).
 - An employer can reuse a posting ID for a different job. GoCardless turned "Site Reliability Engineer II" into "Senior Site Reliability Engineer (Database Focus)" under the same ID: new title, scope and pay range. Exact identity stores it as revision 2 of the same posting. Labels and "changed" signals tied to the old revision can then describe a job that no longer exists. A title change is a cheap signal worth surfacing.
 - 503 of the 905 previously known postings fetched on 2026-11-26 counted as "changed" after 18 days. In sampled cases the change was only formatting (Zopa), company boilerplate (N26, Tide) or invisible in the description text (Wolt, Intercom). The "materially changed" signal (D027, #8) may need to ignore formatting-only and boilerplate edits.
@@ -41,6 +44,7 @@ Run both tracks in parallel (D032 update). The owner is applying in India while 
 
 ## Recently done
 
+- 2026-12-26: read-only check of 35 more employer boards on supported providers. 31 are confirmed from the employer's own site. 24 can be read now and have title and location matches (101 UK/EU, 61 India, not reviewed for fit). Granola, Asana, Kota and Oura have none under current rules. OpenAI and Anthropic exceed the 8 MiB response limit, and Protex AI's board name contains a space. Legora, Parloa, Twilio and BitGo are unconfirmed. No sources, rules or stored data changed. Refreshed the private product roadmap doc to match.
 - 2026-12-23: backed up, added Nebius, Stripe, MongoDB, SumUp and GetYourGuide (1,873 postings) and ran the full collection. Title rules now also exclude "grad" titles (matcher v5). See [verification](VERIFICATION.md).
 - 2026-12-23: read-only check of public job boards for employers in the Netherlands, Ireland, Germany and Denmark, using the app's title rules. Matching titles are plentiful in Dublin and Berlin and concentrated at Nebius in Amsterdam. Most ask for Java, Kotlin or Go. Checked Dutch employers against the IND recognised-sponsor register. No sources, rules or stored data changed.
 - 2026-12-20: researched the four salary routes. Five UK matches have detected pay lines. Benchmarks are documented for discussion only.
