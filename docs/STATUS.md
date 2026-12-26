@@ -2,11 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (UI audit complete, changes proposed for discussion; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (desktop browsing fixes verified, UI worktree; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
 
-- **UI worktree** (`codex/ui-ux`). Review the [UX audit](UX_AUDIT.md). Start with hidden source filters, out-of-range pages and search reset scope, then discuss the Europe reader before larger changes.
+- **UI worktree** (`codex/ui-ux`). Desktop browsers only for now. Next, verify the two-pane Europe reader with long postings and keyboard navigation. See the [audit](UX_AUDIT.md).
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -46,6 +46,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-27: fixed source selection when changing datasets, stale page recovery and clearing searches within a dataset. Desktop Chrome checks passed.
 
 - 2026-12-27: audited the production UI against local data in read-only mode. Measured the catalogue, 73 pending Europe matches and 36 source cards on desktop and mobile. No product or review changes.
 

@@ -22,6 +22,9 @@ test('searches titles, clears filters, and paginates a stable fixture set', asyn
   await expect(page.getByRole('link', { name: 'View Distributed Systems Engineer at Northstar Fictional Systems', exact: true })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Dataset', exact: true })).toHaveValue('demo');
   await page.getByRole('link', { name: 'Clear filters', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Dataset', exact: true })).toHaveValue('demo');
+  await page.getByRole('link', { name: 'Reset to employer jobs' }).click();
   await expect(page.getByRole('combobox', { name: 'Dataset', exact: true })).toHaveValue('real');
   await page.getByRole('combobox', { name: 'Dataset', exact: true }).selectOption('demo');
   await expect(page.getByRole('heading', { name: '6 opportunities', exact: true })).toBeVisible();
@@ -193,4 +196,35 @@ test('returns to the selected result on narrow screens and resets scrolling betw
     await page.getByRole('tab', { name: 'History 2' }).click();
     await expect(page.getByRole('tabpanel')).toHaveJSProperty('scrollTop', 0);
   }
+});
+
+test('removes incompatible sources and recovers stale source links', async ({ page }) => {
+  await page.goto('/sources');
+  await page.locator('article').filter({ hasText: 'Orbit Fictional Systems' }).getByRole('link', { name: 'Browse postings' }).click();
+  await expect(page.getByRole('heading', { name: '3 opportunities' })).toBeVisible();
+  const url = new URL(page.url());
+  await page.getByLabel('Dataset').selectOption('all');
+  await expect(page).toHaveURL(/dataset=all/);
+  await expect(page.getByRole('link', { name: 'Remove source filter' })).toBeVisible();
+  await page.getByLabel('Dataset').selectOption('real');
+  await expect(page).toHaveURL(/dataset=real/);
+  expect(new URL(page.url()).searchParams.has('source')).toBe(false);
+  url.searchParams.set('dataset', 'real');
+  url.searchParams.set('title', 'Platform');
+  await page.goto(url.toString());
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('source isn’t available');
+  await page.getByRole('link', { name: 'Remove source filter' }).click();
+  await expect(page).not.toHaveURL(/[?&]source=/);
+  await expect(page).toHaveURL(/title=Platform/);
+});
+
+test('recovers a stale page and clears an empty search within its dataset', async ({ page }) => {
+  await page.goto('/?dataset=demo&limit=4&page=3');
+  await expect(page.getByLabel('Pagination')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Go to page 2' }).click();
+  await expect(page.getByLabel('Pagination')).toContainText('Page 2 of 2');
+  await page.goto('/?dataset=demo&limit=4&title=NoSuchRoleFictional000');
+  await page.getByRole('link', { name: 'Show all demo data' }).click();
+  await expect(page.getByLabel('Pagination')).toContainText('Page 1 of 2');
+  await expect(page.getByLabel('Dataset')).toHaveValue('demo');
 });

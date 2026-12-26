@@ -80,9 +80,21 @@ export function observedAgo(value: string, now: string): string {
 export function sourceLabel(source: Pick<SourceStatus, 'purpose'>): string {
   return { EMPLOYER: 'Employer feed', DISCOVERY: 'Company discovery', PROVIDER_DEMO: 'Provider demo', SAMPLE: 'Sample data' }[source.purpose];
 }
+export function sourceDataset(purpose: SourceStatus['purpose']): DatasetOption {
+  return ({ EMPLOYER: 'real', DISCOVERY: 'all', PROVIDER_DEMO: 'demo', SAMPLE: 'demo' } as const)[purpose];
+}
+
+export function resetSearchHref(filters: Filters): string {
+  return jobsHref(filters, {
+    title: '', location: '', workplace: '', listing: 'all', freshness: '',
+    sponsorship: '', market: '', source: '', page: 1,
+  });
+}
+
 // Browse links from the sources view must land in a dataset that contains that source.
 export function sourceBrowseHref(source: Pick<SourceStatus, 'id' | 'purpose'>): string {
-  return `/?source=${encodeURIComponent(source.id)}${{ EMPLOYER: '', DISCOVERY: '&dataset=all', PROVIDER_DEMO: '&dataset=demo', SAMPLE: '&dataset=demo' }[source.purpose]}`;
+  const dataset = sourceDataset(source.purpose);
+  return `/?source=${encodeURIComponent(source.id)}${dataset === 'real' ? '' : `&dataset=${dataset}`}`;
 }
 export const workplaceLabel = (value: JobSummary['workplace']) => ({ REMOTE: 'Remote', HYBRID: 'Hybrid', ON_SITE: 'On-site', UNKNOWN: 'Workplace unspecified' })[value];
 export const employmentLabel = (value: JobSummary['employmentType']) => ({ FULL_TIME: 'Full-time', PART_TIME: 'Part-time', CONTRACT: 'Contract', INTERNSHIP: 'Internship', TEMPORARY: 'Temporary', UNKNOWN: 'Type unspecified' })[value];

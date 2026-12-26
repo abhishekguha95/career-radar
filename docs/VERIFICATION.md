@@ -1,5 +1,10 @@
 # Verification evidence
 
+## 2026-12-27 · Desktop catalogue recovery
+
+- Production web build and 14 desktop dashboard tests passed with a temporary Playwright configuration against the production frontend on port 3100 and the isolated fixture API on 3101. Kept the development preview on 3000 separate.
+- Verified switching from a compatible to an incompatible source scope, removing an unavailable source from a pasted link, returning to the last page with the same page size, and clearing an empty demo search without changing datasets. Desktop only by owner request.
+
 ## 2026-12-27 · Local [UX audit](UX_AUDIT.md)
 
 - Audited the UI worktree at `d2b85bb` using the production build. The local API used a PostgreSQL pool with `default_transaction_read_only=on`, checked with `SHOW transaction_read_only`. Chrome requests were restricted to GET on the temporary loopback frontend. No collection, profile edits or review writes. Both temporary servers stopped.
