@@ -2,11 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (new Jobs abroad review page on codex/ui-ux; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (layout A chosen for the UI, its colours and fonts still open; new Jobs abroad review page on codex/ui-ux; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
 
-- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The owner asked to explore a new look before the remaining pages are restyled. Choose one of the three directions on the private design canvas "Career Radar: three new looks" (Compare, One at a time, Country index). Nothing in the app changes until then; the chosen look would also replace the current Jobs abroad page (D041). After the choice: restyle Sources, All jobs, Help and Jobs abroad. Sources shows 181 cards, 147 of them from company discovery, so it needs a compact table. After that, an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists page size (#26) and collection dates and coverage warnings (#32). The remote branch still holds the commits from before the rebase.
+- **UI worktree** (`codex/ui-ux`). Desktop browsers first. The owner chose the layout of A (Compare: a sortable table with the job open beside it) and found its fonts and colours too basic. Choose one of three styles for that layout on the page "Styles for layout A" of the private design canvas "Career Radar: three new looks": A1 lavender and lime, A2 wine and rose, A3 sky and red. Still open: whether the job table groups roles by company, as D041 does. Nothing in the app changes until the style is chosen; it would also replace the current Jobs abroad page (D041). After the choice: restyle Sources, All jobs, Help and Jobs abroad. Sources shows 181 cards, 147 of them from company discovery, so it needs a compact table. After that, an India review list, once the owner decides whether remote roles open to India count. The [UX audit](UX_AUDIT.md) also lists page size (#26) and collection dates and coverage warnings (#32). The remote branch still holds the commits from before the rebase.
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -46,6 +46,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-27: drew layout A in three new styles (type, colour and surfaces only; same columns, wording and behaviour), two screens each with fictional data. Clicked through the controls in desktop Chrome. Jobs abroad had no sideways scrolling at 1280, 1440 and 1920 px, nor did Sources at 1440 px. The lowest text contrast measured was 4.78:1. No app code changed.
 
 - 2026-12-27: drew three new looks as working mockups with fictional data, two screens each (Jobs abroad and Sources), guided by the antislop, taste and UI/UX Pro Max skills. Checked in Chrome at desktop and phone width. No app code changed.
 
