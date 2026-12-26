@@ -1,17 +1,18 @@
 import Link from 'next/link';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Clock3, MapPin, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { ApiReadError, readJob, readJobs, readSources } from '../lib/api.server';
-import { changeLabel, employmentLabel, geography, jobsHref, marketSignal, observationSignal, observedAgo, parseFilters, sourceDataset, sourceLabel, sponsorshipSignal } from '../lib/presentation';
+import { datasetOptions, geography, jobsHref, lastChange, marketSignal, observationSignal, observedAgo, parseFilters, sourceDataset, sourceLabel, sponsorshipSignal, workplaceLabel } from '../lib/presentation';
 import type { PageParams } from '../lib/presentation';
-import { Badge, EmptyJobs, FilterProblem, NoSelection, Offline, EmployerMark, Workplace } from '../components/shared';
-import { RefreshButton } from '../components/navigation';
-import { RadarBanner } from '../components/radar-banner';
+import { Badge, EmptyJobs, FilterProblem, Offline } from '../components/shared';
+import { EmployerMark } from '../components/employer-mark';
 import { SearchFilters } from '../components/filters';
 import { JobInspector } from '../components/job-inspector';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Opportunities({ searchParams }: { searchParams: Promise<PageParams> }) {
+const scopes = { real: 'Employer feeds only', demo: 'Samples and provider demos', all: 'All sources, including demos and discovery' } as const;
+
+export default async function Jobs({ searchParams }: { searchParams: Promise<PageParams> }) {
   const now = new Date().toISOString();
   let parsed: ReturnType<typeof parseFilters>;
   try { parsed = parseFilters(await searchParams, new Date(now)); } catch { return <FilterProblem />; }
@@ -20,7 +21,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
     const [result, sources] = await Promise.all([readJobs(query), readSources(sourcesQuery)]);
     const sourceFilter = sources.data.find(source => source.id === filters.source);
     const missingSource = Boolean(filters.source && !sourceFilter);
-    const { total, totalPages } = result.pagination;
+    const { total, totalPages, hasNext } = result.pagination;
     const pastEnd = total > 0 && filters.page > totalPages;
     const selected = missingSource || pastEnd ? undefined : selectedId || result.data[0]?.id;
     let detail = null;
@@ -31,65 +32,65 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
     }
     const totalStored = sources.data.reduce((sum, source) => sum + source.jobCount, 0);
     const remoteStored = sources.data.reduce((sum, source) => sum + source.remoteCount, 0);
-    return <>
-      <RadarBanner dataset={filters.dataset} stored={totalStored} sources={sources.data.length} remote={remoteStored} />
-      <SearchFilters filters={filters} sourceScope={sourceFilter && sourceDataset(sourceFilter.purpose)} />
-      {sourceFilter && <div className="source-filter-chip">Source: <strong>{sourceFilter.employer}</strong><Link href={jobsHref(filters, { source: '', page: 1 })} aria-label="Remove source filter" prefetch={false}><X size={14} /></Link></div>}
-      <div className="results-heading">
-        <div>
-          <h2>{result.pagination.total.toLocaleString('en')} {result.pagination.total === 1 ? 'opportunity' : 'opportunities'}</h2>
-          <span>Most recently observed first</span>
+    const step = (page: number, enabled: boolean, label: string, icon: React.ReactNode) => enabled
+      ? <Link href={jobsHref(filters, { page })} aria-label={label} className="button icon" prefetch={false}>{icon}</Link>
+      : <button type="button" className="button icon" aria-label={label} disabled>{icon}</button>;
+    return <div className={detail || detailUnavailable ? 'split' : undefined}>
+      <section id="results" className="card fill" aria-label="Jobs">
+        <div className="card-head">
+          <h1>{filters.market === 'INDIA' ? 'Jobs in India' : 'All jobs'}</h1>
+          <section className="totals" aria-label={`Totals for ${datasetOptions[filters.dataset].toLowerCase()}`}>
+            <strong>{totalStored.toLocaleString('en')}</strong> stored jobs from <strong>{sources.data.length.toLocaleString('en')}</strong> {sources.data.length === 1 ? 'source' : 'sources'}, <strong>{remoteStored.toLocaleString('en')}</strong> listed as remote. {scopes[filters.dataset]}.
+          </section>
         </div>
-        <RefreshButton />
-      </div>
-      {missingSource ? <section className="empty-panel" role="alert">
-        <h2>This source isn’t available in this dataset</h2>
-        <p>Remove the source to search this dataset with your other filters.</p>
-        <Link className="button button-green" href={jobsHref(filters, { source: '', page: 1 })} prefetch={false}>Remove source filter</Link>
-      </section> : pastEnd ? <section className="empty-panel">
-        <h2>Page {filters.page} is beyond these results</h2>
-        <p>Your search has {total.toLocaleString('en')} {total === 1 ? 'result' : 'results'} across {totalPages} {totalPages === 1 ? 'page' : 'pages'}.</p>
-        <Link className="button button-green" href={jobsHref(filters, { page: totalPages })} prefetch={false}>Go to page {totalPages}</Link>
-      </section> : <div className="results-layout">
-        <section id="results" className="results-column" aria-label="Opportunities">
-        {result.data.length ? <div className="job-list">{result.data.map((job) => {
-          const signal = geography(job);
-          const sponsorship = sponsorshipSignal(job);
-          const market = marketSignal(job);
-          const observation = observationSignal(job);
-          return <Link key={job.id} id={`result-${job.id}`} prefetch={false}
-            href={`${jobsHref(filters, { job: job.id })}#job-details`}
-            className="job-card" aria-label={`View ${job.title} at ${job.employer}`}
-            aria-current={detail?.id === job.id ? 'true' : undefined}>
-            <div className="job-card-top">
-              <EmployerMark employer={job.employer} />
-              <div>
-                <h3>{job.title}</h3>
-                <p>{job.employer} <span>· {sourceLabel(job.source)}</span></p>
-              </div>
-              <ChevronRight className="card-arrow" size={18} aria-hidden="true" />
-            </div>
-            <div className="job-meta">
-              <span><MapPin size={14} aria-hidden="true" />{job.location ?? 'Location not provided'}</span>
-              <Workplace location={job.location} workplace={job.workplace} />
-              {job.employmentType !== 'UNKNOWN' && <span>{employmentLabel(job.employmentType)}</span>}
-            </div>
-            <div className="job-card-bottom">
-              <span className="badge-row">
-                {observation.informative && <Badge tone={observation.tone}>{observation.label}</Badge>}
-                <Badge tone={market.tone}>{market.label}</Badge>
-                {job.eligibility && job.eligibility.result !== 'UNKNOWN' && <Badge tone={signal.tone}>{signal.label}</Badge>}
-                {sponsorship.informative && <Badge tone={sponsorship.tone}>{sponsorship.label}</Badge>}
-              </span>
-              <span className="age" title={`Last observed ${observedAgo(job.lastSeenAt, now)}`}>
-                <Clock3 size={13} aria-hidden="true" />{changeLabel(job, now)}
-              </span>
-            </div>
-          </Link>;
-        })}</div> : <EmptyJobs hasStoredJobs={totalStored > 0} filters={filters} />}
-        <div className="pagination" aria-label="Pagination"><span>{result.pagination.total ? `Page ${filters.page} of ${result.pagination.totalPages}` : 'No results'} · {result.pagination.total} total</span><div>{filters.page > 1 ? <Link href={jobsHref(filters, { page: filters.page - 1 })} aria-label="Previous page" className="page-button" prefetch={false}><ChevronLeft size={16} /></Link> : <button className="page-button" aria-label="Previous page" disabled><ChevronLeft size={16} /></button>}{result.pagination.hasNext ? <Link href={jobsHref(filters, { page: filters.page + 1 })} aria-label="Next page" className="page-button" prefetch={false}><ChevronRight size={16} /></Link> : <button className="page-button" aria-label="Next page" disabled><ChevronRight size={16} /></button>}</div></div>
-      </section>{detail ? <JobInspector key={detail.id} job={detail} now={now} explicit={Boolean(selectedId)} backTo={result.data.some(job => job.id === selected) ? `#result-${selected}` : '#results'} /> : detailUnavailable ? <aside className="inspector empty-panel" id="job-details" role="alert"><h3>This posting couldn’t be loaded</h3><p>It may no longer be available in this workspace. Choose another posting or refresh the list.</p></aside> : <NoSelection />}</div>}
-      <footer className="page-footer"><Link href="/guide" prefetch={false}>Remote roles may have location restrictions. Learn how signals work<ArrowUpRight size={13} /></Link><Link href="/sources" prefetch={false}>Review source health<ArrowUpRight size={13} /></Link></footer>
-    </>;
+        <SearchFilters filters={filters} sourceScope={sourceFilter && sourceDataset(sourceFilter.purpose)} />
+        <div className="results-head">
+          <h2>{total.toLocaleString('en')} {total === 1 ? 'job' : 'jobs'}</h2>
+          {sourceFilter && <span className="source-chip">From <strong>{sourceFilter.employer}</strong><Link href={jobsHref(filters, { source: '', page: 1 })} aria-label="Remove source filter" prefetch={false}><X size={14} aria-hidden="true" /></Link></span>}
+          <span className="soft">Most recently observed first</span>
+        </div>
+        <div className="table-scroll">
+          {missingSource ? <div className="notice" role="alert">
+            <h2>This source isn’t available in this dataset</h2>
+            <p>Remove the source to search this dataset with your other filters.</p>
+            <Link className="button" href={jobsHref(filters, { source: '', page: 1 })} prefetch={false}>Remove source filter</Link>
+          </div> : pastEnd ? <div className="notice">
+            <h2>Page {filters.page} is beyond these results</h2>
+            <p>Your search has {total.toLocaleString('en')} {total === 1 ? 'result' : 'results'} across {totalPages} {totalPages === 1 ? 'page' : 'pages'}.</p>
+            <Link className="button" href={jobsHref(filters, { page: totalPages })} prefetch={false}>Go to page {totalPages}</Link>
+          </div> : !result.data.length ? <EmptyJobs hasStoredJobs={totalStored > 0} filters={filters} />
+          : <table className="table jobs-table">
+            <colgroup><col style={{ width: '45%' }} /><col style={{ width: '18%' }} /><col style={{ width: '24%' }} /><col style={{ width: '13%' }} /></colgroup>
+            <thead><tr><th scope="col">Job</th><th scope="col">Company</th><th scope="col">Place</th><th scope="col" className="end">Last change</th></tr></thead>
+            <tbody>{result.data.map(job => {
+              const signal = geography(job);
+              const sponsorship = sponsorshipSignal(job);
+              const observation = observationSignal(job);
+              const change = lastChange(job, now);
+              const signals = [observation.informative && observation, job.eligibility && job.eligibility.result !== 'UNKNOWN' && signal, sponsorship.informative && sponsorship].filter(item => !!item);
+              const place = [job.workplace !== 'UNKNOWN' && job.location?.trim().toLowerCase() !== workplaceLabel(job.workplace).toLowerCase() && workplaceLabel(job.workplace),
+                (!filters.market || (job.market?.markets.length ?? 0) > 1) && marketSignal(job).label].filter(Boolean).join(', ');
+              return <tr key={job.id} id={`result-${job.id}`}>
+                <th scope="row"><Link className="row-link" prefetch={false} href={`${jobsHref(filters, { job: job.id })}#job-details`}
+                  aria-label={`View ${job.title} at ${job.employer}`} aria-current={detail?.id === job.id ? 'true' : undefined}>
+                  <EmployerMark employer={job.employer} /><span>{job.title}</span></Link>
+                  {signals.length > 0 && <span className="row-badges">{signals.map(item => <Badge key={item.label} tone={item.tone}>{item.label}</Badge>)}</span>}</th>
+                <td><span className="clip" title={job.employer}>{job.employer}</span>{job.source.purpose !== 'EMPLOYER' && <span className="note">{sourceLabel(job.source)}</span>}</td>
+                <td><span className="clip" title={job.location ?? undefined}>{job.location ?? 'Not provided'}</span>{place && <span className="note">{place}</span>}</td>
+                <td className="end" title={`Last observed ${observedAgo(job.lastSeenAt, now)}`}>{change.when}<span className="note">{change.what}</span></td>
+              </tr>;
+            })}</tbody>
+          </table>}
+        </div>
+        {total > 0 && !pastEnd && !missingSource && <div className="card-foot pagination" aria-label="Pagination" role="group">
+          <span>Page {filters.page} of {totalPages}</span>
+          {step(filters.page - 1, filters.page > 1, 'Previous page', <ChevronLeft size={16} aria-hidden="true" />)}
+          {step(filters.page + 1, hasNext, 'Next page', <ChevronRight size={16} aria-hidden="true" />)}
+          <span>Remote jobs may be limited to some countries. <Link className="link" href="/guide" prefetch={false}>How to read the labels</Link></span>
+        </div>}
+      </section>
+      {detail ? <JobInspector key={detail.id} job={detail} now={now} explicit={Boolean(selectedId)} backTo={result.data.some(job => job.id === selected) ? `#result-${selected}` : '#results'} />
+        : detailUnavailable && <aside className="card fill notice" id="job-details" role="alert"><h2>This job couldn’t be loaded</h2><p>It may no longer be stored here. Choose another job or refresh the list.</p></aside>}
+    </div>;
   } catch (error) { return <Offline requestId={error instanceof ApiReadError ? error.requestId : null} />; }
 }

@@ -230,9 +230,9 @@ Source text is untrusted data. HTML is converted to text, raw payloads remain ev
 
 ### G. UI state, honest counts and tradeoffs
 
-Filters, page number and selected posting live in the URL, making views reloadable and shareable locally. Inspector tabs are temporary client state. The frontend defaults to six results per page; the API's independent default remains 20. On a narrow screen, choosing a posting reveals its inspector below the list.
+Filters, page number and selected posting live in the URL, making views reloadable and shareable locally. Inspector tabs are temporary client state. The frontend and the API each default to 20 results per page. On a narrow screen, choosing a posting reveals its inspector below the list.
 
-Workspace metrics aggregate sources in the selected dataset through GET /sources, rather than counting the current filtered page. The dashboard defaults to real employer data. Source cards show partial/failed/unrun states. Posting cards label sample data, provider demo data and employer feeds from the stored source purpose. Geography signals remain separate from career fit; the UI does not invent scores.
+Workspace metrics aggregate sources in the selected dataset through GET /sources, rather than counting the current filtered page. The dashboard defaults to real employer data. The Sources table shows partial/failed/unrun states. Job lists label sample data, provider demo data and employer feeds from the stored source purpose. Geography signals remain separate from career fit; the UI does not invent scores.
 
 Next.js adds a server process and framework dependency compared with a static Vite client. In return it provides server-rendered pages and keeps API reads in one server boundary without CORS or client-side request orchestration. Reads use no-store and a five-second timeout. Jobs, source counts and detail are separate requests, so they are not one atomic dashboard snapshot during concurrent ingestion. That is acceptable for the current local browsing workflow; a combined read endpoint is an option if stronger consistency becomes useful.
 

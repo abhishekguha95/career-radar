@@ -40,13 +40,13 @@ describe('visaAnswer', () => {
   it('is positive only for stated support or a confirmed licence', () => {
     expect(answer('SPONSORS', false, 'OFFERED').answer).toBe('yes');
     expect(answer('SPONSORS', false, 'INDICATED').sentence).toContain('suggests');
-    expect(answer('LICENSED')).toMatchObject({ answer: 'yes', tag: 'Licensed UK sponsor' });
+    expect(answer('LICENSED')).toMatchObject({ answer: 'yes', tag: 'Licensed' });
     for (const kind of ['CONFLICT', 'NOT_LICENSED', 'NO_SPONSORSHIP'] as const) expect(answer(kind).answer).toBe('check');
-    expect(answer('UNKNOWN')).toMatchObject({ answer: 'silent', tag: '' });
+    expect(answer('UNKNOWN')).toMatchObject({ answer: 'silent', tag: 'Not mentioned' });
   });
 
   it('keeps an unconfirmed company match as a question', () => {
-    expect(answer('LICENSED', true)).toMatchObject({ answer: 'check', tag: 'Licence unconfirmed' });
+    expect(answer('LICENSED', true)).toMatchObject({ answer: 'check', tag: 'Check licence' });
   });
 
   it('never says that a licence covers the job itself', () => {

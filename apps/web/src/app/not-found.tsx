@@ -1,5 +1,5 @@
 import Link from 'next/link';
 
 export default function NotFound() {
-  return <section className="empty-panel"><h1>This page is off the radar</h1><p>Head back to your stored opportunities.</p><Link className="button button-green" href="/">Back to opportunities</Link></section>;
+  return <section className="card fill notice"><h1>There’s no page here</h1><p>The address may be mistyped, or the page may have moved.</p><Link className="button go" href="/">See all jobs</Link></section>;
 }

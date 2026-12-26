@@ -83,7 +83,7 @@ See [decisions D029–D038](DECISIONS.md) and [current verification](STATUS.md).
 
 | # | Item | Size | Status |
 |---|---|---|---|
-| 26 | Selectable page size and compact list (6 per page = 242 pages) | S | |
+| 26 | Selectable page size and compact list (6 per page = 242 pages) | S | Compact table with 20 per page built 2026-12-27 (D042). A page size choice is still open. |
 | 27 | New to review, Saved, Needs verification and Follow-ups views | M (after #18) | |
 | 28 | Cards show match reasons, blockers and disclosed compensation | S (after #15–16) | |
 | 29 | Wider reading view for long descriptions | S | |

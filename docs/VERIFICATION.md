@@ -1,5 +1,13 @@
 # Verification evidence
 
+## 2026-12-27 · Light blue look on every page (D042)
+
+- Production web build, lint, strict typecheck, 341 unit tests and 103 PostgreSQL integration tests passed. 35 desktop and mobile browser tests passed against the production build through a temporary Playwright configuration, with the desktop-only trial skipped on mobile. A new test covers searching, listing and sorting on Sources.
+- `node scripts/test-review-reader.mjs` passed with 25 fictional roles. It now also covers sorting by Visa and Posted, and an unknown sort in a pasted link.
+- Read-only look at the real data (browser limited to GET) on All jobs, India, demo data, Jobs abroad with three filters, Sources, Help and the trial at 1280 × 720, 1440 × 900 and 1920 × 1080. No page scrolled sideways, no table text left its cell, and the lowest measured text contrast was 5.2:1.
+- Viewed with fictional data: saved with Undo, a posting that changed since loading, an empty list, and one 390 px window.
+- Not checked: a real screen reader, and browsers other than Chrome.
+
 ## 2026-12-27 · Jobs abroad review page (D041)
 
 - Production build, lint, strict typecheck, 338 unit tests and 103 PostgreSQL integration tests passed. 33 desktop and mobile browser tests passed against the production build through a temporary Playwright configuration, with the desktop-only trial skipped on mobile.

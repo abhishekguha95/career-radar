@@ -10,10 +10,10 @@ export function country(code: string): string {
 
 export const workModel = { REMOTE: 'Remote', HYBRID: 'Hybrid', ON_SITE: 'On-site', UNKNOWN: 'Not stated by the source' } as const;
 const sponsorship = {
-  OFFERED: ['Sponsorship offered', 'positive'],
-  INDICATED: ['Visa support indicated', 'positive'],
-  NOT_OFFERED: ['Not offered, or right to work required', 'negative'],
-  UNKNOWN: ['Not stated in the posting', 'neutral'],
+  OFFERED: ['Sponsorship offered', 'ok'],
+  INDICATED: ['Visa support indicated', 'ok'],
+  NOT_OFFERED: ['Not offered, or right to work required', 'bad'],
+  UNKNOWN: ['Not stated in the posting', 'none'],
 } as const;
 
 const registerLink = 'https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers';
@@ -23,13 +23,13 @@ export function Licence({ licence }: { licence: EmployerLicence }) {
   const on = licence.registerDate ? ` of ${dates.format(new Date(licence.registerDate))}` : '';
   const unconfirmed = licence.mapping === 'PROPOSED' && <small>The employer's register name is a proposed match, not yet confirmed.</small>;
   if (licence.status === 'LISTED') return <>
-    <span className="badge badge-positive">Licensed UK sponsor</span>
+    <span className="badge" data-tone="ok">Licensed UK sponsor</span>
     {licence.organisations.map(item => <small key={item.name}>{item.name}{item.town ? `, ${item.town}` : ''}: {item.ratings.join(', ')}. Routes: {item.routes.join('; ')}.</small>)}
     <small>On the <a href={registerLink} target="_blank" rel="noopener noreferrer">GOV.UK register</a>{on}. A licence lets the employer sponsor; the role must still qualify.</small>
     {unconfirmed}
   </>;
   if (licence.status === 'NOT_LISTED') return <>
-    <span className="badge badge-caution">Not on the register{on}</span>
+    <span className="badge" data-tone="warn">Not on the register{on}</span>
     {licence.lastListedOn && <small>Last listed on the register of {dates.format(new Date(licence.lastListedOn))}.</small>}
     {licence.organisations.length === 0 && !licence.lastListedOn && <small>No register entry is known for this employer.</small>}
     {unconfirmed}
@@ -64,7 +64,7 @@ export function KeyFacts({ facts }: { facts: PostingFacts }) {
         {facts.locations.length > 0 && <small>{facts.locations.slice(0, 6).join('; ')}{facts.locations.length > 6 ? ` and ${facts.locations.length - 6} more` : ''}</small>}</Row>
       <Row label="Work model">{workModel[facts.workplace]}</Row>
       <Row label="Posted">{posted}</Row>
-      <Row label="Visa sponsorship"><span className={`badge badge-${tone}`}>{label}</span>
+      <Row label="Visa sponsorship"><span className="badge" data-tone={tone}>{label}</span>
         {facts.sponsorship.evidence.map(text => <q key={text} className="fact-quote">{text}</q>)}</Row>
       <Row label="Your growth interests"><Chips values={facts.growth} empty="None named" /></Row>
       <Row label="Pay"><Quotes values={facts.pay} empty="Not stated" /></Row>

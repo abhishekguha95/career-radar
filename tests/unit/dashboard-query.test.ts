@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { changeLabel, jobsHref, marketSignal, parseFilters, sourceBrowseHref, sourceLabel, sponsorshipSignal } from '../../apps/web/src/lib/presentation.js';
+import { collectionState, dayLabel, jobsHref, lastChange, marketSignal, parseFilters, sourceBrowseHref, sourceLabel, sponsorshipSignal } from '../../apps/web/src/lib/presentation.js';
+import { readSort } from '../../apps/web/src/lib/url-state.js';
 
 describe('dashboard URL state', () => {
   it('labels sources from their stored purpose rather than site names or collection mode', () => {
@@ -17,7 +18,7 @@ describe('dashboard URL state', () => {
   });
   it('maps a relative observation window to the API without sending UI-only selection fields', () => {
     const result = parseFilters({ freshness: 'new-7', title: 'Backend', job: '5cde694d-a1bf-4a08-8143-ea617fd34484' }, new Date('2026-10-21T12:00:00Z'));
-    expect(result.query).toEqual({ page: 1, limit: 6, title: 'Backend', dataset: 'REAL', firstSeenSince: '2026-10-14T12:00:00.000Z' });
+    expect(result.query).toEqual({ page: 1, limit: 20, title: 'Backend', dataset: 'REAL', firstSeenSince: '2026-10-14T12:00:00.000Z' });
     expect(parseFilters({ freshness: 'changed-30' }, new Date('2026-10-31T00:00:00Z')).query).toMatchObject({ changedSince: '2026-10-01T00:00:00.000Z' });
     expect(result.selectedId).toBe('5cde694d-a1bf-4a08-8143-ea617fd34484');
   });
@@ -61,8 +62,28 @@ describe('dashboard URL state', () => {
   });
   it('labels content changes rather than re-collection', () => {
     const now = '2026-11-08T00:00:00.000Z';
-    expect(changeLabel({ revision: 1, firstSeenAt: '2026-11-06T00:00:00.000Z', contentChangedAt: '2026-11-06T00:00:00.000Z' }, now)).toBe('First seen 2d ago');
-    expect(changeLabel({ revision: 3, firstSeenAt: '2026-10-01T00:00:00.000Z', contentChangedAt: '2026-11-07T00:00:00.000Z' }, now)).toBe('Updated 1d ago');
+    expect(lastChange({ revision: 1, firstSeenAt: '2026-11-06T00:00:00.000Z', contentChangedAt: '2026-11-06T00:00:00.000Z' }, now)).toEqual({ what: 'First seen', when: '2d ago' });
+    expect(lastChange({ revision: 3, firstSeenAt: '2026-10-01T00:00:00.000Z', contentChangedAt: '2026-11-07T00:00:00.000Z' }, now)).toEqual({ what: 'Updated', when: '1d ago' });
+  });
+  it('calls a source up to date only after a complete, healthy collection', () => {
+    const at = '2026-12-19T06:00:00.000Z';
+    const state = (status: 'RUNNING' | 'SUCCEEDED' | 'PARTIAL' | 'FAILED' | 'ABORTED', complete = true, health: 'HEALTHY' | 'DEGRADED' = 'HEALTHY', lastSuccessfulRunAt: string | null = at) =>
+      collectionState({ health, lastSuccessfulRunAt, latestRun: { id: 'r', status, complete, startedAt: at, finishedAt: at } });
+    expect(state('SUCCEEDED')).toEqual({ label: 'Up to date', tone: 'ok', note: '' });
+    expect(state('SUCCEEDED', false).label).toBe('Incomplete');
+    expect(state('SUCCEEDED', true, 'DEGRADED')).toMatchObject({ label: 'Needs attention', tone: 'warn' });
+    expect(state('PARTIAL', false)).toMatchObject({ label: 'Incomplete', note: 'Some open jobs may be missing.' });
+    expect(state('FAILED', false)).toEqual({ label: 'Failed', tone: 'bad', note: 'It last worked on 19 Dec 2026.' });
+    expect(state('ABORTED', false, 'DEGRADED', null)).toEqual({ label: 'Interrupted', tone: 'warn', note: 'It hasn’t worked yet.' });
+    expect(collectionState({ health: 'UNKNOWN', lastSuccessfulRunAt: null, latestRun: null })).toMatchObject({ label: 'Not run yet', tone: 'none' });
+  });
+  it('names the year of a date from another year', () => {
+    expect(dayLabel('2026-12-23T10:00:00.000Z', '2026-12-27T00:00:00.000Z')).toBe('23 Dec');
+    expect(dayLabel('2026-12-23T10:00:00.000Z', '2027-01-02T00:00:00.000Z')).toBe('23 Dec 2026');
+  });
+  it('keeps a sort from the address only when its column exists', () => {
+    expect(readSort('-jobs', ['jobs', 'company'], 'company')).toBe('-jobs');
+    for (const value of [null, '', '--jobs', 'constructor', 'jobs-']) expect(readSort(value, ['jobs'], '-posted')).toBe('-posted');
   });
   it('browses demonstration sources inside the demo dataset', () => {
     expect(sourceBrowseHref({ id: 'a', purpose: 'EMPLOYER' })).toBe('/?source=a');

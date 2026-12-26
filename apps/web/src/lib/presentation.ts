@@ -13,6 +13,7 @@ type ListingOption = keyof typeof listingOptions;
 const apiListing: Record<ListingOption, 'CURRENT' | 'NOT_SEEN' | undefined> = { all: undefined, current: 'CURRENT', 'not-seen': 'NOT_SEEN' };
 // New = first collected in the window; changed = new or content changed in the window. Reobservation alone never counts.
 export const freshnessOptions = { 'new-1': 'New in 24 hours', 'new-7': 'New in 7 days', 'new-30': 'New in 30 days', 'changed-7': 'New or changed in 7 days', 'changed-30': 'New or changed in 30 days' } as const;
+const pageSize = 20;
 export interface Filters { title: string; location: string; workplace: string; dataset: DatasetOption; listing: ListingOption; market: string; sponsorship: string; source: string; freshness: string; page: number; limit: number }
 const knownKeys = new Set(['title', 'location', 'workplace', 'dataset', 'listing', 'market', 'sponsorship', 'source', 'freshness', 'page', 'limit', 'job']);
 
@@ -27,7 +28,7 @@ export function parseFilters(params: PageParams, now = new Date()) {
   const datasetValue = value('dataset') || 'real';
   if (!Object.hasOwn(datasetOptions, datasetValue)) throw new Error('Invalid dataset');
   const dataset = datasetValue as DatasetOption;
-  const input: Record<string, string> = { page: value('page') || '1', limit: value('limit') || '6' };
+  const input: Record<string, string> = { page: value('page') || '1', limit: value('limit') || String(pageSize) };
   for (const key of ['title', 'location', 'workplace', 'market', 'sponsorship', 'source']) if (value(key)) input[key] = value(key);
   const datasetQuery = apiDataset[dataset];
   if (datasetQuery) input.dataset = datasetQuery;
@@ -49,15 +50,15 @@ export function jobsHref(filters: Filters, changes: Partial<Filters & { job: str
   const values = { ...filters, ...changes };
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) {
-    if (value === '' || (key === 'page' && value === 1) || (key === 'limit' && value === 6) || (key === 'dataset' && value === 'real') || (key === 'listing' && value === 'all')) continue;
+    if (value === '' || (key === 'page' && value === 1) || (key === 'limit' && value === pageSize) || (key === 'dataset' && value === 'real') || (key === 'listing' && value === 'all')) continue;
     params.set(key, String(value));
   }
   return params.size ? `/?${params}` : '/';
 }
 
-// Cards show when content last changed, not when it was last re-collected.
-export function changeLabel(job: Pick<JobSummary, 'revision' | 'firstSeenAt' | 'contentChangedAt'>, now: string): string {
-  return job.revision > 1 ? `Updated ${observedAgo(job.contentChangedAt, now)}` : `First seen ${observedAgo(job.firstSeenAt, now)}`;
+// Lists show when content last changed, not when it was last re-collected.
+export function lastChange(job: Pick<JobSummary, 'revision' | 'firstSeenAt' | 'contentChangedAt'>, now: string) {
+  return job.revision > 1 ? { what: 'Updated', when: observedAgo(job.contentChangedAt, now) } : { what: 'First seen', when: observedAgo(job.firstSeenAt, now) };
 }
 export function observationSignal(job: Pick<JobSummary, 'observation'>) {
   return {
@@ -68,6 +69,11 @@ export function observationSignal(job: Pick<JobSummary, 'observation'>) {
 }
 export function formatDate(value: string | null): string {
   return value ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value)) : 'Not provided';
+}
+// "23 Dec", with the year when it isn't this year.
+export function dayLabel(value: string, now: string): string {
+  const year = new Date(value).getUTCFullYear() === new Date(now).getUTCFullYear() ? {} : { year: 'numeric' as const };
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC', ...year }).format(new Date(value));
 }
 export function observedAgo(value: string, now: string): string {
   const minutes = Math.floor((Date.parse(now) - Date.parse(value)) / 60_000);
@@ -132,10 +138,19 @@ export function sponsorshipSignal(job: Pick<JobSummary, 'sponsorship'>) {
   }[job.sponsorship.result];
   return { ...stated, informative: true };
 }
-export function sourceHealth(source: SourceStatus) {
-  if (!source.latestRun) return { label: 'Not run yet', tone: 'neutral' };
-  if (source.latestRun.status === 'RUNNING') return { label: 'Collecting', tone: 'neutral' };
-  if (source.latestRun.status === 'ABORTED') return { label: 'Collection interrupted', tone: 'caution' };
-  if (source.latestRun.status === 'PARTIAL') return { label: 'Partial collection', tone: 'caution' };
-  return { HEALTHY: { label: 'Last run succeeded', tone: 'positive' }, DEGRADED: { label: 'Needs attention', tone: 'caution' }, UNAVAILABLE: { label: 'Last run failed', tone: 'negative' }, UNKNOWN: { label: 'Unknown', tone: 'neutral' } }[source.health];
+export const providerLabel = (provider: SourceStatus['provider']): string =>
+  ({ LEVER: 'Lever', GREENHOUSE: 'Greenhouse', ASHBY: 'Ashby', TEAMTAILOR: 'Teamtailor', HACKERNEWS: 'Hacker News', JOBTECH: 'JobTech' })[provider];
+
+export interface CollectionState { label: string; tone: 'ok' | 'warn' | 'bad' | 'none'; note: string }
+// The latest attempt decides the state. Problems say what is missing and when a collection last worked.
+export function collectionState(source: Pick<SourceStatus, 'latestRun' | 'health' | 'lastSuccessfulRunAt'>): CollectionState {
+  const run = source.latestRun;
+  if (!run) return { label: 'Not run yet', tone: 'none', note: '' };
+  const worked = source.lastSuccessfulRunAt ? `It last worked on ${formatDate(source.lastSuccessfulRunAt)}.` : 'It hasn’t worked yet.';
+  if (run.status === 'RUNNING') return { label: 'Collecting', tone: 'none', note: '' };
+  if (run.status === 'FAILED') return { label: 'Failed', tone: 'bad', note: worked };
+  if (run.status === 'ABORTED') return { label: 'Interrupted', tone: 'warn', note: worked };
+  if (run.status === 'PARTIAL' || !run.complete) return { label: 'Incomplete', tone: 'warn', note: 'Some open jobs may be missing.' };
+  if (source.health !== 'HEALTHY') return { label: 'Needs attention', tone: 'warn', note: worked };
+  return { label: 'Up to date', tone: 'ok', note: '' };
 }

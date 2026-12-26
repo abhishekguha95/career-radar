@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test';
 // Fixture sources are not live employer feeds, so the reviewed fictional profile finds no job abroad.
 test('opens the review page from the navigation and states an empty list honestly', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Jobs abroad', exact: true }).click();
+  await page.getByRole('link', { name: 'Abroad', exact: true }).click();
   await expect(page).toHaveURL(/\/europe$/);
-  await expect(page.getByRole('heading', { name: 'Abroad', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Jobs abroad', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'No matching jobs yet' })).toBeVisible();
   const lists = page.getByRole('navigation', { name: 'Your decisions' });
   await expect(lists.getByRole('link', { name: 'To review 0' })).toHaveAttribute('aria-current', 'page');
@@ -22,9 +22,12 @@ test('opens the review page from the navigation and states an empty list honestl
 
 test('switches between India and abroad', async ({ page }) => {
   await page.goto('/europe');
-  await page.getByRole('navigation', { name: 'Where' }).getByRole('link', { name: 'India' }).click();
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await nav.getByRole('link', { name: 'India' }).click();
   await expect(page).toHaveURL(/\/\?market=INDIA&listing=current$/);
-  await expect(page.getByRole('link', { name: 'Career Radar home' })).toBeVisible();
-  await page.getByRole('link', { name: 'Jobs abroad', exact: true }).click();
-  await expect(page.getByRole('navigation', { name: 'Where' }).getByRole('link', { name: 'Abroad' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { name: 'Jobs in India', exact: true })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'India' })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: 'All jobs' })).not.toHaveAttribute('aria-current');
+  await page.getByRole('link', { name: 'Abroad', exact: true }).click();
+  await expect(nav.getByRole('link', { name: 'Abroad' })).toHaveAttribute('aria-current', 'page');
 });

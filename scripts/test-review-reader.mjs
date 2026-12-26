@@ -60,9 +60,9 @@ try {
   page.setDefaultTimeout(6000);
   const button = name => page.getByRole('button', { name, exact: true });
   const rows = page.locator('.job');
-  const reader = page.locator('.review-reader');
+  const reader = page.locator('.reader');
   const title = reader.getByRole('heading', { level: 2 });
-  const country = name => page.getByRole('group', { name: 'Country' }).getByRole('button', { name });
+  const country = page.getByLabel('Country', { exact: true });
   await page.goto(url);
   await expect(rows).toHaveCount(25);
   await expect(reader).toContainText('company match isn’t confirmed yet');
@@ -74,11 +74,12 @@ try {
   await expect(title).toHaveText(matches[1].title);
   await page.reload();
   await expect(title).toHaveText(matches[1].title);
-  await country('United Kingdom 1').click();
+  await expect(country).toContainText('Sweden (24)');
+  await country.selectOption({ label: 'United Kingdom (1)' });
   await expect(rows).toHaveCount(1);
   await page.getByLabel('Visa', { exact: true }).selectOption('silent');
   await expect(rows).toHaveCount(0);
-  await expect(country('Sweden 24')).toBeVisible();
+  await expect(country).toContainText('Sweden (24)');
   await button('Show all countries').click();
   await expect(rows).toHaveCount(25);
   await reader.locator('.reader-scroll').evaluate(panel => { panel.scrollTop = panel.scrollHeight; });
@@ -95,7 +96,7 @@ try {
   await expect(title).toHaveText(matches[1].title);
   await button('Undo').click();
   await expect(rows).toHaveCount(25);
-  await country('United Kingdom 1').click();
+  await country.selectOption({ label: 'United Kingdom (1)' });
   await button('Verify later').click();
   await expect(rows).toHaveCount(0);
   await button('Undo').click();
@@ -103,14 +104,25 @@ try {
   await button('Undo').waitFor({ state: 'detached' });
 
   // A pasted link with unknown values shows every job instead of an empty list.
-  await page.goto(`${url}?country=ZZ&visa=constructor&show=all`);
+  await page.goto(`${url}?country=ZZ&visa=constructor&show=all&sort=constructor`);
   await expect(rows).toHaveCount(25);
+  await expect(rows.first()).toContainText(matches[0].title);
+  await button('Visa').click();
+  await expect(page.getByRole('columnheader', { name: 'Visa' })).toHaveAttribute('aria-sort', 'ascending');
+  await expect(rows.first()).toContainText(matches[0].title);
+  await button('Visa').click();
+  await expect(rows.last()).toContainText(matches[0].title);
+  await button('Posted').click();
+  await expect(page).not.toHaveURL(/sort=-posted/);
+  await button('Posted').click();
+  await expect(rows.first()).toContainText(matches.at(-1).title);
+  await page.goto(url);
   await page.setViewportSize({ width: 390, height: 844 });
   await rows.nth(2).click();
   await expect(title).toHaveText(matches[2].title);
   await expect(title).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  expect(await page.locator('.review-app :is(nav a, button, select, summary)').evaluateAll(items =>
+  expect(await page.locator('main :is(nav a, button, select, summary):visible').evaluateAll(items =>
     items.filter(item => item.getBoundingClientRect().height < 43.5).map(item => item.textContent))).toEqual([]);
   console.log('Review page passed.');
 } finally {
