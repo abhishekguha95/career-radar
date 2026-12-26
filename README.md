@@ -158,9 +158,9 @@ TEST_DATABASE_URL must name a dedicated database ending in `_test`. Tests create
 
 ## Current limits
 
-A validated private search configuration can be kept in `.local/search-profile.json` (ignored by Git). Run `npm run profile:validate`; see [profile layout and flow](docs/SEARCH_PROFILE.md) and the [fictional example](fixtures/profiles/example.json). It shares candidate/skills/roles across both tracks and keeps location/employment requirements separate. Schema version 2 adds languages, UK/Ireland and other relocation countries, sponsorship-evidence dimensions and flexible relocation pay guides. It currently records preferences only; ingestion, dashboard reads, ranking and scheduling do not consume it.
+A validated private search configuration can be kept in `.local/search-profile.json` (ignored by Git). Run `npm run profile:validate`; see [profile layout and flow](docs/SEARCH_PROFILE.md) and the [fictional example](fixtures/profiles/example.json). It shares candidate/skills/roles across both tracks and keeps location/employment requirements separate. Schema version 2 adds languages, UK/Ireland and other relocation countries, sponsorship-evidence dimensions and flexible relocation pay guides. Jobs abroad, India jobs, the trial and the discovery digest read its roles, skills and destinations. Collection does not use it.
 
-- No ranking, profile-driven matching/UI, embeddings, LLMs, resume generation, email, applications, deployment, hosted scheduler, or ATS connectors beyond Lever, Greenhouse and Ashby. Company discovery reads two public APIs and Teamtailor career sites, and writes a file; it has no page. Collection runs on demand; an optional local Windows task can schedule it.
+- No ranking by profile fit, embeddings, LLMs, resume generation, email, applications, deployment, hosted scheduler, or ATS connectors beyond Lever, Greenhouse and Ashby. Company discovery reads two public APIs and Teamtailor career sites, and writes a file; it has no page. Collection runs on demand; an optional local Windows task can schedule it.
 - Geography rules recognize a small whitelist of explicit statements. Most real descriptions can remain UNKNOWN; no real-job precision/recall benchmark is claimed.
 - No fuzzy cross-source merging or automatic closure. A posting absent from its source's latest complete collection is marked "Not seen in latest collection" but stays PUBLISHED.
 - Offset pagination is internally consistent per response; separate pages can shift during ingestion.
@@ -177,6 +177,6 @@ A validated private search configuration can be kept in `.local/search-profile.j
 - `packages/core`: adapter, normalization, geography assessment and ingestion coordination.
 - `packages/database`: SQL repositories and migrations.
 - `fixtures/lever`, `fixtures/greenhouse`, `fixtures/ashby`, `fixtures/jobtech`, `fixtures/hackernews`, `fixtures/teamtailor`: fictional, network-independent source data.
-- `docs`: [system design walkthrough](docs/SYSTEM_DESIGN.md), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [roadmap](docs/ROADMAP.md), [research](docs/OPEN_SOURCE_RESEARCH.md), [verification](docs/VERIFICATION.md).
+- `docs`: [system design](docs/SYSTEM_DESIGN.md) (start here), [architecture](docs/ARCHITECTURE.md), [decisions](docs/DECISIONS.md), [roadmap](docs/ROADMAP.md), [research](docs/OPEN_SOURCE_RESEARCH.md), [verification](docs/VERIFICATION.md).
 
 See verification and roadmap for completion evidence and the next review. The [Phase 3 handover](docs/PHASE_3_HANDOVER.md) covers real-employer coverage, profile requirements, evaluation and ranking proposals for the next implementation session. Original code is MIT licensed; research inputs are not imported dependencies. Implementation subtasks have incremental Git commits. Nothing is deployed.
