@@ -1,5 +1,10 @@
 # Verification evidence
 
+## 2026-12-26 · Dashboard and navigation
+
+- In the separate UI worktree, lint and strict typecheck passed, along with 313 unit and 97 PostgreSQL integration tests. Playwright passed 27 desktop/mobile checks with the existing desktop-only trial skipped on mobile.
+- Inspected both dashboard screenshots from fictional fixtures. Added a browser check for returning to the selected result with filters intact on mobile and resetting the panel scroll position between desktop tabs.
+
 ## 2026-12-27 · Company discovery, step 3: Teamtailor career sites (D040)
 
 - Before building: Teamtailor documents the public feed of each career site, and its own site advertises the JSON version. In a sample of 80 sites, 74 gave a feed, one disallowed it and five failed.

@@ -2,9 +2,11 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (UI worktree, dashboard refreshed; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
+
+- **UI worktree** (`codex/ui-ux`). Streamline Europe match cards and verify evidence and decisions on small screens.
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -45,7 +47,9 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Recently done
 
+- 2026-12-26: refreshed the shared navigation, dashboard, filters and posting inspector in the separate UI worktree. Added mobile return navigation and reset scroll when switching inspector tabs.
 - 2026-12-27: built company discovery step 3 (D040): software jobs from companies' own career sites on Teamtailor, found through all current Swedish job ads. 145 sites list software jobs; the second digest has 80 openings at 45 companies. See [verification](VERIFICATION.md).
+
 - 2026-12-26: built company discovery step 2 (D040): Hacker News hiring threads, company identity by job board, and `npm run digest`, a private weekly list with quoted evidence. First digest: 329 openings at 200 companies. Made the Swedish requests smaller after the service became too slow for the time limit. See [verification](VERIFICATION.md).
 - 2026-12-26: built company discovery step 1 (D040): the Swedish public job API, company records identified by organisation number or domain, and flags for repeated openings. First run stored 1,285 ads and 372 companies; a second run added nothing. Kept out of Europe matches and trials. See [verification](VERIFICATION.md).
 - 2026-12-26: read-only check of company-discovery sources. Usable: the Swedish public employment service job API (CC0), Hacker News hiring threads, Northzone's portfolio pages, and the EU-Startups, Inc42 and YourStory feeds. Refused automated access: Creandum's and EQT Ventures' job boards and ArcticStartup. Northzone's job board host did not resolve, tech.eu's robots.txt disallows its feed, Breakit's feed was empty, and Dealroom's platform needs a paid API agreement. No sources, rules or stored data changed.

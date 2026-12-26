@@ -173,3 +173,24 @@ test('marks postings absent from the latest complete collection without hiding t
   await page.getByRole('combobox', { name: 'Listing', exact: true }).selectOption('current');
   await expect(page.getByRole('heading', { name: '5 opportunities', exact: true })).toBeVisible();
 });
+
+test('returns to the selected result on narrow screens and resets scrolling between tabs', async ({ page, isMobile }) => {
+  await page.goto('/?dataset=demo&limit=6');
+  const job = page.getByRole('link', { name: /View Senior Backend Engineer - Platform/ });
+  await job.click();
+  const detail = page.getByLabel('Posting details');
+  await expect(detail).toBeInViewport();
+  const back = detail.getByRole('link', { name: 'Back to results' });
+  if (isMobile) {
+    await back.click();
+    await expect(job).toBeInViewport();
+    await expect(job).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL(/dataset=demo/);
+  } else {
+    await expect(back).toBeHidden();
+    await page.getByRole('tab', { name: 'Evidence' }).click();
+    await page.getByRole('tabpanel').evaluate(panel => { panel.scrollTop = panel.scrollHeight; });
+    await page.getByRole('tab', { name: 'History 2' }).click();
+    await expect(page.getByRole('tabpanel')).toHaveJSProperty('scrollTop', 0);
+  }
+});
