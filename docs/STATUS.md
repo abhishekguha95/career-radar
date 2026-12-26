@@ -2,11 +2,12 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (India review list built and hidden jobs restored in Jobs abroad, both on codex/india-review; the light blue look is merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-27 (system design rewritten as a study document; the India review list and restored jobs are merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
 
-- **UI worktree** (`codex/india-review`, from `main` after pull request #1 was merged on 2026-12-27). Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both are in pull request #2, opened on 2026-12-27 and not merged into `main`. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
+- **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
+- **Review pages.** Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both were merged into `main` with pull request #2 on 2026-12-27. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
@@ -29,6 +30,10 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Noticed, not yet acted on
 
+- The sponsorship rule misses ordinary refusals, such as "We are unable to offer visa sponsorship" and "We do not offer visa sponsorship for this role". Unless the UK register has an answer, the page then says the posting doesn't mention visas. Of the 99 jobs in Jobs abroad, 27 ask for existing permission to work in wording the rule doesn't know: 24 share one Nebius sentence, 2 are at Zopa and 1, at Druva, plainly refuses sponsorship. Treating the Nebius sentence as a refusal would remove every Dutch match, so this needs a decision.
+- Decisions don't notice a changed posting. 9 of 20 current decisions were made on an older version, and 2 of those jobs have a new title.
+- A feed that returns nothing counts as a success, so its jobs leave both lists. The warning appears once, in the log only.
+- 785 of 1,853 stored changes kept the same title, description and location.
 - Stripe leaves the location of some postings as "N/A" or "na", so they have no country. One, "Software Engineer, Data Orchestration", names Bengaluru as its office in the text and is missing from India jobs.
 - No stored posting is recognised as remote from India yet (D043). The rules accept a few complete sentences and the location "India (Remote)".
 - The location rules can miss a destination. A CircleCI location listing Canada, United States and United Kingdom (Remote) plus Mexico City loses the UK, and a ClickHouse role open to "Europe or US" gets only the US. Such roles never reach Europe matches.
@@ -48,6 +53,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-27: rewrote SYSTEM_DESIGN.md as a study document: high-level and detailed design, data model, jobs, API, failure handling, decisions and weak spots. Checked against the code and the live database, read-only. Diagram syntax and links checked. No app code changed, so lint, type checks and tests were not run. Also corrected two outdated README lines.
 
 - 2026-12-27: Jobs abroad merges same-title jobs only when their descriptions match too (D037 update). Nine hidden jobs came back: seven at MongoDB, one at Wolt and one at SumUp. 99 jobs, 82 to review.
 

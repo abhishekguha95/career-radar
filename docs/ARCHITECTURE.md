@@ -1,6 +1,6 @@
 # Architecture
 
-For an explanatory walkthrough following the Hello Interview framework, see [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md). This page is the concise architecture reference.
+For how the whole app works today, read [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md). This page was written for Phases 1 and 2. It leaves out discovery, the review pages and most of the tables added since.
 
 Phases 1–2: a TypeScript modular monolith with API and ingestion entry points, PostgreSQL, and a separate Next.js UI process. The API reads persisted data; the ingestion CLI shares normalization and database modules. Next.js reads the API on the server. No scheduler, queue, Redis or LLM is required.
 
