@@ -1,5 +1,18 @@
 # Verification evidence
 
+## 2026-12-26 · Company discovery, step 2 (D040)
+
+- A PostgreSQL backup (24,738,886 bytes) preceded one migration. No restore test. The down migration ran cleanly inside a rolled-back transaction, before Hacker News data existed. With data present it is meant to fail; that was not tried.
+- First live `digest`: the Swedish service timed out after three attempts (17 to 26 seconds a page against the 10-second limit, with either client name). Hacker News still completed, stored ads were kept, the digest named the incomplete source and the exit code was 2. Requests were then reduced to the mapped fields, 25 ads at a time.
+- Second live `digest`: both sources SUCCEEDED. JobTech 1,285 fetched, 7 updated, 1,278 unchanged, 173 seconds. Hacker News 409 posts from two threads, all unchanged, 21 seconds; 47 comments skipped as not hiring posts. Employer feed (4,523), demo (10) and sample (3) posting counts stayed the same.
+- Personal data: one ad still held a personal LinkedIn address in its website field. After that fix a third live collection updated that one ad, and a PostgreSQL search of all current discovery postings found no email or personal LinkedIn address. Earlier versions in the append-only history can still hold one. Names in free text can remain.
+- The digest lists 329 openings at 200 companies: 115 companies in the main list, 9 with no clear location, 76 consultancies, recruiters or public bodies. Left out: 1,138 by title, 136 outside Europe, 38 that refuse sponsorship or need existing work rights or citizenship, 34 unreadable, 9 Java or Kotlin, 10 repeats. Running it again reported nothing new and wrote no file. An earlier test digest from the same day was deleted before this one.
+- Companies: 612, of which 240 came from Hacker News. 125 hiring posts name no site or board that confirms the company.
+- Coverage of the private test list, chosen without using these sources: 5 of 18 companies found (4 of 10 Swedish, 1 of 8 elsewhere). Three have an opening in the digest; the other two were left out by the sponsorship and full-stack rules.
+- Rules were adjusted on this same data, so their accuracy on new ads is unmeasured. Corrected on the way: the Swedish verb "visa" read as a visa refusal, authorities listed as consultancies because they ask recruiters not to call, and separate anonymous posts joined by name.
+- Strict typecheck, 313 unit tests, 97 PostgreSQL integration tests and 25 browser tests passed (the desktop-only trial is skipped on mobile). ESLint passes on `apps`, `packages`, `tests` and `scripts`; `npm run lint` still reports one unused variable in a private Git-ignored script.
+- Not tested: a new monthly thread arriving, the next weekly digest on real new data, and a crash between storing a digest and writing its file (only the stored text is tested).
+
 ## 2026-12-26 · Company discovery, step 1 (D040)
 
 - A PostgreSQL backup (20,715,773 bytes) preceded one migration. No restore test this session. The down migration ran cleanly inside a rolled-back transaction, before any discovery data existed. With data present it is meant to fail; that was not tried.

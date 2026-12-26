@@ -2,13 +2,13 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-26 (company discovery step 1 built and run; 24 employers still undecided)
+Last updated: 2026-12-26 (company discovery step 2 built, first digest written; 24 employers still undecided)
 
 ## Next action
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
-- **Company discovery** (D040). Step 1 is built: `npm run discover` collects Swedish software ads and links them to companies. There is no page for them yet. Next, for the owner to approve: step 2, Hacker News hiring threads and a weekly digest, then measuring against the private test list. Sweden first, for discovery only; ads that need Swedish are shown but marked.
+- **Company discovery** (D040). Steps 1 and 2 are built. Read the first digest in `.local/digests`, then run `npm run digest` about once a week. The sources found 5 of the 18 companies on the private test list. For the owner to decide: whether skills named should affect the order (today they are only shown, so large employers and embedded roles rank high), and whether to go on to the next step. The test list suggests Teamtailor job boards before investor and funding sources, because three of the six missed Swedish companies use one.
 - **Next 24 employers** (#22–24), awaiting the owner's decision. ClickHouse, Toast, Lovable, Deliveroo, Elastic, Ashby, Resend, Codesphere, Griffin, Taktile, Attio, Smartly, CircleCI, Upvest, Ebury, Dust, Yubico, Braze, Okta, Payoneer, Sarvam, Smallest AI, 100ms and Zapier. Raise the 5,000-posting limit in `packages/database/src/trials.ts` first: these boards would take the pool to about 5,770, and the Europe matches API and India coverage report fail above it. UK register names are not researched yet.
 - **India & Global Remote** (#22–23). Review six examples in `.local/india-review-2026-12-20.md` before changing matching rules. Check the [pilot findings](INDIA_COVERAGE.md) for Paytm, remote wording and next employers.
 - **UK/EU Relocation** (#24). Discuss the [salary comparison proposal](VISA_SALARY_PROPOSAL.md) before implementing D039 step 2. Start with UK evidence. Verify the hiring entity for Wolt, Cleo and TrueLayer, and review the two proposed names from the pilot (Zeta Global and HackerRank).
@@ -45,6 +45,7 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Recently done
 
+- 2026-12-26: built company discovery step 2 (D040): Hacker News hiring threads, company identity by job board, and `npm run digest`, a private weekly list with quoted evidence. First digest: 329 openings at 200 companies. Made the Swedish requests smaller after the service became too slow for the time limit. See [verification](VERIFICATION.md).
 - 2026-12-26: built company discovery step 1 (D040): the Swedish public job API, company records identified by organisation number or domain, and flags for repeated openings. First run stored 1,285 ads and 372 companies; a second run added nothing. Kept out of Europe matches and trials. See [verification](VERIFICATION.md).
 - 2026-12-26: read-only check of company-discovery sources. Usable: the Swedish public employment service job API (CC0), Hacker News hiring threads, Northzone's portfolio pages, and the EU-Startups, Inc42 and YourStory feeds. Refused automated access: Creandum's and EQT Ventures' job boards and ArcticStartup. Northzone's job board host did not resolve, tech.eu's robots.txt disallows its feed, Breakit's feed was empty, and Dealroom's platform needs a paid API agreement. No sources, rules or stored data changed.
 - 2026-12-26: read-only check of 35 more employer boards on supported providers. 31 are confirmed from the employer's own site. 24 can be read now and have title and location matches (101 UK/EU, 61 India, not reviewed for fit). Granola, Asana, Kota and Oura have none under current rules. OpenAI and Anthropic exceed the 8 MiB response limit, and Protex AI's board name contains a space. Legora, Parloa, Twilio and BitGo are unconfirmed. No sources, rules or stored data changed. Refreshed the private product roadmap doc to match.
