@@ -6,7 +6,8 @@ Last updated: 2026-12-27 (system design rewritten as a study document; the India
 
 ## Next action
 
-- **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. It is on `feat/system-design-doc`, open for review. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
+- **AI reading of visa wording** (`feat/ai-posting-reader`). Two trials with Claude Haiku are done. Next: the owner decides whether to have the design written up. Nothing is approved to build yet.
+- **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. It was merged into `main` with pull request #3 on 2026-12-27. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
 - **Review pages.** Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both were merged into `main` with pull request #2 on 2026-12-27. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
