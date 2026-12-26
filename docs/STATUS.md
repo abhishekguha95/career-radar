@@ -54,6 +54,7 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 ## Recently done
 
+- 2026-12-27: tried Claude Haiku 5.5 as a reader of visa wording, run by hand through Claude Code, on 12 stored postings and 1 fictional posting with planted instructions. It gave 25 of 26 expected answers, including 4 refusals the current rule misses, and every quote was found in its posting. The one difference: it read "relocation package with visa support" as a sponsorship offer, where the confirmed label says indicated. Five postings repeated twice gave the same answers. Nothing was added to the app or the database, and no decision has been made.
 - 2026-12-27: rewrote SYSTEM_DESIGN.md as a study document: high-level and detailed design, data model, jobs, API, failure handling, decisions and weak spots. Checked against the code and the live database, read-only. Diagram syntax and links checked. No app code changed; lint, type checks and the 351 unit tests pass. PostgreSQL and browser tests were not run. Also corrected two outdated README lines.
 
 - 2026-12-27: Jobs abroad merges same-title jobs only when their descriptions match too (D037 update). Nine hidden jobs came back: seven at MongoDB, one at Wolt and one at SumUp. 99 jobs, 82 to review.
