@@ -1,5 +1,18 @@
 # Verification evidence
 
+## 2026-12-27 · Company discovery, step 3: Teamtailor career sites (D040)
+
+- Before building: Teamtailor documents the public feed of each career site, and its own site advertises the JSON version. In a sample of 80 sites, 74 gave a feed, one disallowed it and five failed.
+- A PostgreSQL backup (25,521,868 bytes) preceded one migration. No restore test. The down migration ran cleanly inside a rolled-back transaction, before Teamtailor data existed. With data present it is meant to fail; that was not tried.
+- Live, over four `digest` runs while faults were fixed: 1,100 sites found in 44,906 of 45,500 ads, plus two added by hand. 126 were skipped as consultancies, recruiters or public bodies, and 46 are not hosted by Teamtailor, so nothing was requested from them. Of the other 930, 908 were read, 6 refused in robots.txt, and 16 failed (10 have moved to another address). 145 list software jobs, 493 in total. The longest run took 6 minutes 10 seconds.
+- The second digest lists 80 openings at 45 companies. Running it again reported nothing new. Three earlier versions from the same day, made while faults were fixed, were deleted. Employer feed (4,523), demo (10) and sample (3) posting counts stayed the same.
+- Faults found by the live runs and fixed, each with a test: a statistics limit the service refuses; Teamtailor's numbered DNS names, which had rejected 87 valid sites; failed DNS lookups taken for an answer.
+- Fault in the source: later the same day the service's statistics listed one occupation field under another's id, so only 36,495 of 45,501 ads could be reached. The run reports this as incomplete (exit code 2). Sites already known were still read.
+- Coverage of the private test list: 6 of 18 companies found automatically, up from 5. Two more were added by hand.
+- Personal data: a PostgreSQL search of all current Teamtailor postings found no email or personal LinkedIn address. Names in free text can remain.
+- Strict typecheck, 329 unit tests, 103 PostgreSQL integration tests and 25 browser tests passed (the desktop-only trial is skipped on mobile). ESLint passes on `apps`, `packages`, `tests` and `scripts`; `npm run lint` still reports one unused variable in a private Git-ignored script.
+- Not tested: a live rate limit, a site changing owner, and the next weekly run on real new data.
+
 ## 2026-12-26 · Company discovery, step 2 (D040)
 
 - A PostgreSQL backup (24,738,886 bytes) preceded one migration. No restore test. The down migration ran cleanly inside a rolled-back transaction, before Hacker News data existed. With data present it is meant to fail; that was not tried.
