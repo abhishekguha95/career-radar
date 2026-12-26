@@ -6,7 +6,7 @@ Last updated: 2026-12-26 (company discovery proposed, awaiting the owner; 24 emp
 
 ## Next action
 
-Run both tracks in parallel (D032 update). The owner is applying in India while looking abroad. Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
+Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
 
 - **Company discovery** (proposed, no code). Find lesser-known employers, then track their openings through the existing pipeline. Agreed on 2026-12-26: Sweden first, for discovery only (Europe matches stay newest first), and ads in Swedish are shown but marked "Swedish likely needed". A private test list of niche employers exists to measure what each source misses. The de-duplication rules and the build itself still await the owner's approval; record the design as D040 once agreed.
 - **Next 24 employers** (#22–24), awaiting the owner's decision. ClickHouse, Toast, Lovable, Deliveroo, Elastic, Ashby, Resend, Codesphere, Griffin, Taktile, Attio, Smartly, CircleCI, Upvest, Ebury, Dust, Yubico, Braze, Okta, Payoneer, Sarvam, Smallest AI, 100ms and Zapier. Raise the 5,000-posting limit in `packages/database/src/trials.ts` first: these boards would take the pool to about 5,770, and the Europe matches API and India coverage report fail above it. UK register names are not researched yet.
