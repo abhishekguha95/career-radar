@@ -7,7 +7,7 @@ Last updated: 2026-12-28 (review lists name each company once and Undo names its
 ## Next action
 
 - **Study the system design.** [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) explains the whole app, with questions and known weak spots at the end. It is on `feat/system-design-doc`, open for review. The owner reads it and looks for holes before any design change. Nothing in its list is approved work yet.
-- **Try the review table changes** on `feat/review-table` (D042 update). Two local commits, not pushed. Suggested next, not approved: show when a posting changed after its decision (see below).
+- **Try the review table changes** on `feat/review-table` (D042 update), open for review as a pull request. Suggested next, not approved: show when a posting changed after its decision (see below).
 - **Review pages.** Desktop browsers first. India jobs (`/india`, D043) is built, and Jobs abroad no longer hides different jobs that share a title (D037 update). Both were merged into `main` with pull request #2 on 2026-12-27. Next: review the 40 India jobs and the 9 jobs restored to Jobs abroad. The [UX audit](UX_AUDIT.md) also lists a page size choice (#26; the default is now 20) and collection dates and coverage warnings (#32).
 
 Run both tracks in parallel (D032 update). Review the two private shortlists: `.local/eu-review-2026-12-23.md` and `.local/india-shortlist-2026-12-23.md`.
@@ -57,7 +57,7 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 
 - 2026-12-28: Jobs abroad and India jobs name each company once, as a heading that stays in view, which gives job titles more room. The open job is on white and its row has a blue edge, also in All jobs (D042 update). Matching, order and stored decisions are unchanged.
 
-- 2026-12-28: after a decision, the confirmation on Jobs abroad and India jobs names the job, such as "Saved Platform Engineer at Orbit", with Undo beside it. It used to say only "Saved" under the next job. Choosing another job, list or filter, or going Back, closes it. On `feat/review-table`, not pushed. See [verification](VERIFICATION.md).
+- 2026-12-28: after a decision, the confirmation on Jobs abroad and India jobs names the job, such as "Saved Platform Engineer at Orbit", with Undo beside it. It used to say only "Saved" under the next job. Choosing another job, list or filter, or going Back, closes it. See [verification](VERIFICATION.md).
 
 - 2026-12-27: rewrote SYSTEM_DESIGN.md as a study document: high-level and detailed design, data model, jobs, API, failure handling, decisions and weak spots. Checked against the code and the live database, read-only. Diagram syntax and links checked. No app code changed; lint, type checks and the 351 unit tests pass. PostgreSQL and browser tests were not run. Also corrected two outdated README lines.
 
