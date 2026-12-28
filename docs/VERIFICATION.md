@@ -1,5 +1,14 @@
 # Verification evidence
 
+## 2026-12-28 · Review lists name each company once (D042 update)
+
+- Production web build, lint, strict typecheck and 351 unit tests passed. 35 desktop and mobile browser tests passed against the production build through a temporary Playwright configuration, with the desktop-only trial skipped on mobile.
+- `node scripts/test-review-reader.mjs` passed. It now also covers one heading per company with several jobs, the name beside a single job, the columns with grouping on and off, the open row staying clear of the heading when moving up, and the heading leaving with its last job.
+- Read-only look at the real data (browser limited to GET) on Jobs abroad, India jobs and All jobs at 1024 × 768, 1280 × 720, 1440 × 900 and 1920 × 1080. No sideways scrolling, no table text outside its cell, lowest measured text contrast 5.2:1. All 17 decisions stayed.
+- Titles needing a second line at 1280 px, before and after: 62 and 30 of 82 abroad, 14 and 4 of 40 in India. At 1024 px, 60 of 82 abroad still do.
+- Chrome's accessibility tree still reports a table with column headings, row headings and cells. Not checked: a real screen reader, and browsers other than Chrome.
+- PostgreSQL integration tests were not rerun, because no API, contract or database code changed.
+
 ## 2026-12-28 · Undo names its job
 
 - Production web build, lint, strict typecheck and 351 unit tests passed.

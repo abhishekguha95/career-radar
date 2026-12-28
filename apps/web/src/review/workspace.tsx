@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useActionState, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { MatchReviewAction, MatchTrack } from '@career-radar/contracts';
 import { EmployerMark } from '../components/employer-mark';
 import { SortHeader } from '../components/sort-header';
@@ -27,6 +27,8 @@ const done: Record<MatchReviewAction, (job: string) => string> = {
 };
 const states = { yes: 'ok', check: 'warn', silent: 'plain' } as const;
 const headHeight = 36;
+// Column widths. Grouped, the company moves out of its own column and the job titles get the space.
+const columns = { grouped: { visa: '50% 18% 17% 15%', plain: '60% 23% 17%' }, flat: { visa: '37% 17% 16% 15% 15%', plain: '44% 20% 20% 16%' } } as const;
 
 interface Receipt { posting: string; snapshot: string; job: string; message: string; undo: boolean; error: string }
 
@@ -57,6 +59,13 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
   const ordered = orderJobs(index.filter(passes), view, sort, grouped).flatMap(job => byId.get(job.id) ?? []);
   const position = Math.max(0, ordered.findIndex(match => match.postingId === params.get('job')));
   const selected = ordered[position];
+  // One group per company, or a single group when grouping is off. A company with one job needs no heading.
+  const groups: { match: JobMatch; at: number }[][] = [];
+  ordered.forEach((match, at) => {
+    const group = groups.at(-1);
+    if (group && (!grouped || group[0]?.match.employer === match.employer)) group.push({ match, at });
+    else groups.push([{ match, at }]);
+  });
 
   // Each place counts the jobs in this list. Places with the most jobs still to review come first and keep their position.
   const listed = index.filter(item => item.view === view && (!visa || item.answer === visa));
@@ -72,7 +81,9 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
     const row = button?.closest('tr')?.getBoundingClientRect();
     if (!box || !button || !row) return;
     const area = box.getBoundingClientRect();
-    if (row.top < area.top + headHeight) box.scrollTop -= area.top + headHeight - row.top;
+    // The column names and the company heading stay at the top and would cover the row.
+    const top = area.top + headHeight + (button.closest('tbody')?.querySelector<HTMLElement>('.company-row')?.offsetHeight ?? 0);
+    if (row.top < top) box.scrollTop -= top - row.top;
     else if (row.bottom > area.bottom) box.scrollTop += row.bottom - area.bottom + 8;
     if (focusSelection.current) button.focus({ preventScroll: true });
     focusSelection.current = false;
@@ -148,6 +159,27 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
       <button name="action" value="CLEAR" aria-describedby="receipt" disabled={pending}>Undo</button>
     </form>}
   </div>;
+
+  function jobRow(match: JobMatch, at: number, alone: boolean) {
+    const visa = 'visaOutlook' in match ? visaAnswer(match) : null;
+    const where = shortPlace(match);
+    const note = placeNote(match, where);
+    return <tr key={match.postingId}>
+      <th scope="row"><button type="button" className="row-link job" aria-current={at === position ? 'true' : undefined}
+        tabIndex={at === position ? 0 : -1} disabled={pending} onClick={() => open(at)}
+        onKeyDown={event => {
+          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+          event.preventDefault();
+          move(at + (event.key === 'ArrowDown' ? 1 : -1));
+        }}>{(alone || !grouped) && <EmployerMark employer={match.employer} />}
+        <span>{match.title}{alone && <span className="note">{match.employer}</span>}</span></button></th>
+      {!grouped && <td><span className="clip" title={match.employer}>{match.employer}</span></td>}
+      <td><span className="clip" title={where}>{where}</span>{note && <span className="note">{note}</span>}</td>
+      {visa && <td><span className="badge" data-tone={states[visa.answer]}>{visa.tag}</span></td>}
+      <td className="end">{rowDate(match)}</td>
+    </tr>;
+  }
+
   const header = { sort, onSort: (value: string) => setUrl({ sort: value === defaultSort ? '' : value }, true) };
 
   return <div className={selected ? 'split' : undefined}>
@@ -171,35 +203,23 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
         {selected && <label className="toggle"><input type="checkbox" checked={grouped} disabled={pending}
           onChange={event => setUrl({ group: event.target.checked ? '' : 'off' }, true)} />Group by company</label>}</div>
       <div className="table-scroll" ref={list}>
-        {selected ? <table className="table matches-table">
-          <colgroup>{(hasVisa ? [37, 17, 16, 15, 15] : [44, 20, 20, 16]).map((width, at) => <col key={at} style={{ width: `${width}%` }} />)}</colgroup>
+        {selected ? <table className="table matches-table" style={{ '--columns': columns[grouped ? 'grouped' : 'flat'][hasVisa ? 'visa' : 'plain'] } as CSSProperties}>
           <thead><tr>
-            <th scope="col">Job</th>
-            <SortHeader name="company" label="Company" {...header} />
+            {grouped ? <SortHeader name="company" label="Company" after="/ Job" {...header} />
+              : <><th scope="col">Job</th><SortHeader name="company" label="Company" {...header} /></>}
             <th scope="col">Place</th>
             {hasVisa && <SortHeader name="visa" label="Visa" {...header} />}
             <SortHeader name="posted" label="Posted" highFirst end {...header} />
           </tr></thead>
-          <tbody>{ordered.map((match, at) => {
-            const visa = 'visaOutlook' in match ? visaAnswer(match) : null;
-            const where = shortPlace(match);
-            const note = placeNote(match, where);
-            const starts = grouped && match.employer !== ordered[at - 1]?.employer;
-            const size = starts ? ordered.filter(item => item.employer === match.employer).length : 0;
-            return <tr key={match.postingId} data-starts={starts || undefined}>
-              <th scope="row"><button type="button" className="row-link job" aria-current={at === position ? 'true' : undefined}
-                tabIndex={at === position ? 0 : -1} disabled={pending} onClick={() => open(at)}
-                onKeyDown={event => {
-                  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-                  event.preventDefault();
-                  move(at + (event.key === 'ArrowDown' ? 1 : -1));
-                }}><EmployerMark employer={match.employer} /><span>{match.title}</span></button></th>
-              <td><span className="clip" title={match.employer}>{match.employer}</span>{size > 1 && <span className="note">{size} jobs</span>}</td>
-              <td><span className="clip" title={where}>{where}</span>{note && <span className="note">{note}</span>}</td>
-              {visa && <td><span className="badge" data-tone={states[visa.answer]}>{visa.tag}</span></td>}
-              <td className="end">{rowDate(match)}</td>
-            </tr>;
-          })}</tbody>
+          {groups.map(group => {
+            const { employer } = group[0]!.match;
+            const heading = grouped && group.length > 1;
+            return <tbody key={grouped ? employer : 'all'} data-company={heading || undefined}>
+              {heading && <tr className="company-row"><th scope="rowgroup" colSpan={hasVisa ? 4 : 3}>
+                <EmployerMark employer={employer} /><span>{employer}</span><span className="note">{group.length} jobs</span></th></tr>}
+              {group.map(({ match, at }) => jobRow(match, at, grouped && !heading))}
+            </tbody>;
+          })}
         </table> : <div className="notice">
           <h2>{!index.length ? 'No matching jobs yet' : visa || place ? `Nothing left in ${views[view]} here` : view === 'review' ? 'You’ve reviewed every job' : `Nothing in ${views[view]} yet`}</h2>
           <p>{!index.length ? 'No stored job passes your filter. Check Sources, or collect again later.'

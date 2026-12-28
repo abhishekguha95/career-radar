@@ -87,11 +87,27 @@ try {
   // Grouped by company, so Quill's job follows every Orbit job although it is newer than most of them.
   await expect(page.getByLabel('Group by company')).toBeChecked();
   await expect(rows.last()).toContainText(matches[1].title);
-  await expect(page.locator('tr[data-starts]')).toHaveCount(2);
-  await expect(page.locator('tr[data-starts]').first()).toContainText('24 jobs');
+  // A company with several jobs is named once, above them. A company with one job is named beside it.
+  const headings = page.locator('.company-row');
+  await expect(headings).toHaveText(['OOrbit Fictional Systems24 jobs']);
+  await expect(rows.first()).not.toContainText('Orbit');
+  await expect(rows.last()).toContainText('Quill Fictional Labs');
+  await expect(page.getByRole('columnheader')).toHaveText(['Company/ Job', 'Place', 'Visa', 'Posted']);
   // Every row must line up with the first one, column by column.
-  expect(await page.locator('.matches-table tbody tr').evaluateAll(items => new Set(items.map(item =>
+  expect(await page.locator('.matches-table tbody tr:has(.job)').evaluateAll(items => new Set(items.map(item =>
     [...item.cells].map(cell => Math.round(cell.getBoundingClientRect().left)).join())).size)).toBe(1);
+  // Moving up, the open row stops below the company heading instead of behind it.
+  await rows.nth(20).click();
+  for (let at = 19; at >= 8; at--) {
+    await page.keyboard.press('ArrowUp');
+    await expect(rows.nth(at)).toBeFocused();
+  }
+  const edges = locator => locator.evaluate(item => { const { top, bottom } = item.getBoundingClientRect(); return { top: Math.round(top), bottom: Math.round(bottom) }; });
+  expect((await edges(page.locator('tr:has([aria-current=true])'))).top).toBeGreaterThanOrEqual((await edges(headings)).bottom);
+  // The heading leaves with its last job, so it never sits above another company's job.
+  await page.locator('.table-scroll').evaluate(box => { box.style.paddingBottom = '1000px'; box.scrollTop = box.scrollHeight; });
+  expect((await edges(headings)).bottom).toBeLessThanOrEqual((await edges(page.locator('tbody[data-company]'))).bottom);
+  await page.goto(url);
   await rows.first().focus();
   await page.keyboard.press('ArrowDown');
   await expect(rows.nth(1)).toBeFocused();
@@ -172,7 +188,8 @@ try {
   await expect(rows.first()).toContainText(matches[0].title);
   await page.getByLabel('Group by company').click();
   await expect(rows.nth(1)).toContainText(matches[1].title);
-  await expect(page.locator('tr[data-starts]')).toHaveCount(0);
+  await expect(headings).toHaveCount(0);
+  await expect(page.getByRole('columnheader')).toHaveText(['Job', 'Company', 'Place', 'Visa', 'Posted']);
   await page.getByRole('link', { name: 'Saved 0' }).click();
   await expect(page).toHaveURL(/show=saved.*group=off/);
   await page.getByRole('link', { name: 'To review 25' }).click();
@@ -199,11 +216,11 @@ try {
   await page.goto(origin + '/india');
   const place = page.getByLabel('Place', { exact: true });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('India jobs');
-  await expect(page.getByRole('columnheader')).toHaveText(['Job', 'Company', 'Place', 'Posted']);
+  await expect(page.getByRole('columnheader')).toHaveText(['Company/ Job', 'Place', 'Posted']);
   // Two openings share a title and both stay, together under their company.
   await expect(rows).toHaveCount(4);
-  await expect(page.locator('tr[data-starts]').first()).toContainText('2 jobs');
-  const cells = page.locator('.matches-table tbody td:nth-child(3)');
+  await expect(headings).toHaveText(['OOrbit Fictional Systems2 jobs']);
+  const cells = page.locator('.matches-table tbody td:nth-child(2)');
   await expect(cells).toHaveText(['Bangalore, India', 'Pune', 'IndiaRemote', 'Stockholm, SwedenOpen to India']);
   await expect(place.locator('option')).toHaveText(['All places (4)', 'Remote (2)', 'Bengaluru (1)', 'Other places in India (1)', 'Pune (1)']);
   await expect(reader).not.toContainText(/visa/i);
