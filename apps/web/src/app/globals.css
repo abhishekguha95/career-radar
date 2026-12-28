@@ -1,7 +1,7 @@
 /* One look for every page: light blue surfaces, dark text, and colour kept for company marks and states. */
 :root {
   --app: #e3eefb; --card: #f5f9ff; --field: #ffffff;
-  --track: #e4eefa; --hover: #ebf3fd; --on: #dce9fa; --line: #dbe6f4; --ring: #b5c4d6;
+  --track: #e4eefa; --hover: #ebf3fd; --on: #dce9fa; --band: #e9f1fc; --line: #dbe6f4; --ring: #b5c4d6; --edge: #3267b3;
   --ink: #18202b; --text: #323b48; --soft: #536070;
   --go: #0b7351; --go-dark: #095f43;
   --ok: #d8f2e5; --ok-ink: #0a6145; --warn: #fdefd3; --warn-ink: #7a4b08; --bad: #fde6e6; --bad-ink: #a3222a; --none: #e2ebf6;
@@ -83,11 +83,10 @@ select.field { appearance: none; padding-right: 32px; text-overflow: ellipsis; b
 .table tbody :is(th, td) { height: 47px; color: var(--soft); transition: background-color .12s; }
 .table tbody tr:hover > * { background: var(--hover); }
 .table tbody tr:has([aria-current=true]) > * { background: var(--on); }
+.table tbody tr:has([aria-current=true]) > :first-child::before { content: ''; position: absolute; inset: 8px auto 8px 0; width: 3px; border-radius: 3px; background: var(--edge); }
 .table tbody tr > :first-child { border-radius: 10px 0 0 10px; }
 .table tbody tr > :last-child { border-radius: 0 10px 10px 0; }
 .table .end { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.table tbody tr[data-starts]:not(:first-child) .row-link::before { content: ''; position: absolute; inset: 0 12px auto; height: 1px; background: var(--line); }
-.table tbody tr[data-starts] td:nth-child(2) .clip { color: var(--ink); }
 .row-link { display: flex; align-items: center; gap: 11px; width: 100%; font-weight: 500; line-height: 1.35; color: var(--ink); text-align: left; }
 .row-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 10px; }
 .row-link:focus-visible { outline: 0; }
@@ -131,7 +130,8 @@ select.field { appearance: none; padding-right: 32px; text-overflow: ellipsis; b
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pagination > :last-child { margin-left: auto; }
 
-/* The open job */
+/* The open job. White sets the long text apart from the list. */
+.reader, .inspector { --card: var(--field); }
 .reader-head { padding: 24px 28px 14px; }
 .reader-company { display: flex; align-items: center; gap: 11px; line-height: 1.35; }
 .reader-company > div { min-width: 0; }
@@ -176,7 +176,21 @@ blockquote footer { margin-top: 4px; font-size: 13px; color: var(--soft); }
 .history-list :is(time, small) { font-size: 13px; color: var(--soft); }
 .history-list time { margin-right: 10px; }
 
-/* Review lists: Jobs abroad and India jobs */
+/* Review lists: Jobs abroad and India jobs.
+   Each company is a block of its own, because a sticky heading in a plain table stays over the companies that follow it. */
+.matches-table, .matches-table :is(thead, tbody) { display: block; }
+.matches-table thead { position: sticky; top: 0; z-index: 3; }
+.matches-table tr { display: grid; grid-template-columns: var(--columns); }
+.matches-table :is(th, td) { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; }
+.matches-table tbody tr > * { height: auto; min-height: 47px; }
+.matches-table thead th { flex-direction: row; align-items: center; justify-content: flex-start; gap: 5px; }
+.matches-table .end { align-items: flex-end; justify-content: center; }
+.matches-table thead .end { justify-content: flex-end; }
+.matches-table tbody + tbody > tr:first-child .row-link::before { content: ''; position: absolute; inset: 0 12px auto; height: 1px; background: var(--line); }
+.matches-table .company-row { position: sticky; top: 36px; z-index: 2; background: var(--card); }
+.matches-table tbody .company-row > th { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 11px; min-height: 40px; border-radius: 10px; background: var(--band); color: var(--ink); font-weight: 600; }
+.company-row .note { font-weight: 400; }
+.matches-table [data-company] .row-link { padding-left: 39px; }
 .pickers { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .pickers .field { max-width: 210px; }
 .badge[data-tone=plain] { padding-inline: 0; background: none; color: var(--soft); font-weight: 400; }
@@ -200,13 +214,14 @@ details.card-foot p { max-width: 80ch; margin-top: 8px; }
 .evidence dd { display: grid; justify-items: start; gap: 4px; }
 .evidence small { font-size: 13px; color: var(--soft); }
 .evidence a { text-decoration: underline; text-underline-offset: 3px; }
-.reader footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 28px; border-top: 1px solid var(--line); }
+.reader footer { padding: 12px 28px; border-top: 1px solid var(--line); }
 .reader footer > form { display: flex; flex-wrap: wrap; gap: 8px; }
-.receipt { display: flex; align-items: center; gap: 14px; margin-left: auto; }
-.receipt form { display: flex; }
+/* Above the buttons, so they stay in place when a confirmation appears. */
+.receipt { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 8px; line-height: 1.35; }
+.receipt form { flex: none; display: flex; }
 .receipt button { min-height: 40px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .receipt[role=alert] { padding: 8px 14px; border-radius: 10px; background: var(--bad); color: var(--bad-ink); }
-.notice .receipt { margin: 16px 0 0; }
+.notice .receipt { justify-content: center; margin: 16px 0 0; }
 
 /* Messages and reading pages */
 .notice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 64px 24px; text-align: center; }
@@ -260,7 +275,8 @@ details.card-foot p { max-width: 80ch; margin-top: 8px; }
   .table colgroup, .table thead { display: none; }
   .table tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 10px 12px; border-radius: 10px; scroll-margin-top: 12px; }
   .table tbody tr:hover, .table tbody tr:has([aria-current=true]) { background: var(--on); }
-  .table tbody tr > :is(th, td) { height: auto; padding: 0; background: none !important; }
+  .matches-table .company-row { position: static; }
+  .table tbody tr > :is(th, td) { height: auto; min-height: 0; padding: 0; background: none !important; }
   .table tbody td { font-size: 13px; }
   .inspector[data-explicit=false] { display: none; }
   .inspector { scroll-margin-top: 12px; }

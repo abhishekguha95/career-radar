@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useActionState, useEffect, useRef } from 'react';
-import type { ReactNode } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { MatchReviewAction, MatchTrack } from '@career-radar/contracts';
 import { EmployerMark } from '../components/employer-mark';
 import { SortHeader } from '../components/sort-header';
@@ -21,11 +21,16 @@ import { views } from './views';
 import type { MatchIndex, View } from './views';
 
 const choices = [['SAVE', 'Save'], ['VERIFY', 'Verify later'], ['DISMISS', 'Dismiss']] as const;
-const done = { CLEAR: 'Moved back to review', SAVE: 'Saved', VERIFY: 'Moved to Verify later', DISMISS: 'Dismissed' } as const;
+const done: Record<MatchReviewAction, (job: string) => string> = {
+  CLEAR: job => `Moved ${job} back to review`, SAVE: job => `Saved ${job}`,
+  VERIFY: job => `Moved ${job} to Verify later`, DISMISS: job => `Dismissed ${job}`,
+};
 const states = { yes: 'ok', check: 'warn', silent: 'plain' } as const;
 const headHeight = 36;
+// Column widths. Grouped, the company moves out of its own column and the job titles get the space.
+const columns = { grouped: { visa: '50% 18% 17% 15%', plain: '60% 23% 17%' }, flat: { visa: '37% 17% 16% 15% 15%', plain: '44% 20% 20% 16%' } } as const;
 
-interface Receipt { posting: string; snapshot: string; message: string; undo: boolean; error: string }
+interface Receipt { posting: string; snapshot: string; job: string; message: string; undo: boolean; error: string }
 
 // The table says what the place alone leaves out: a job abroad that accepts people in India, or a remote one.
 function placeNote(match: JobMatch, place: string): string {
@@ -54,6 +59,13 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
   const ordered = orderJobs(index.filter(passes), view, sort, grouped).flatMap(job => byId.get(job.id) ?? []);
   const position = Math.max(0, ordered.findIndex(match => match.postingId === params.get('job')));
   const selected = ordered[position];
+  // One group per company, or a single group when grouping is off. A company with one job needs no heading.
+  const groups: { match: JobMatch; at: number }[][] = [];
+  ordered.forEach((match, at) => {
+    const group = groups.at(-1);
+    if (group && (!grouped || group[0]?.match.employer === match.employer)) group.push({ match, at });
+    else groups.push([{ match, at }]);
+  });
 
   // Each place counts the jobs in this list. Places with the most jobs still to review come first and keep their position.
   const listed = index.filter(item => item.view === view && (!visa || item.answer === visa));
@@ -69,7 +81,9 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
     const row = button?.closest('tr')?.getBoundingClientRect();
     if (!box || !button || !row) return;
     const area = box.getBoundingClientRect();
-    if (row.top < area.top + headHeight) box.scrollTop -= area.top + headHeight - row.top;
+    // The column names and the company heading stay at the top and would cover the row.
+    const top = area.top + headHeight + (button.closest('tbody')?.querySelector<HTMLElement>('.company-row')?.offsetHeight ?? 0);
+    if (row.top < top) box.scrollTop -= top - row.top;
     else if (row.bottom > area.bottom) box.scrollTop += row.bottom - area.bottom + 8;
     if (focusSelection.current) button.focus({ preventScroll: true });
     focusSelection.current = false;
@@ -80,17 +94,35 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
     const snapshot = String(form.get('snapshot'));
     const action = form.get('action') as MatchReviewAction;
     const undo = form.has('undo');
+    const match = byId.get(posting);
+    const job = match ? `${match.title} at ${match.employer}` : previous?.job ?? 'this job';
     const error = await reviewMatch(track, form);
-    if (error) return { posting, snapshot, error, message: '', undo: undo && !!previous?.undo };
+    // An undo can fail while another job is open, so its error names the job too.
+    if (error) return { posting, snapshot, job, error: undo ? `${job}: ${error}` : error, message: '', undo: undo && !!previous?.undo };
     const next = ordered[position + 1] ?? ordered[position - 1];
     focusSelection.current = true;
     setUrl({ job: undo ? posting : next?.postingId ?? '' }, true);
-    return { posting, snapshot, error: '', message: done[action], undo: view === 'review' && !undo };
+    return { posting, snapshot, job, error: '', message: done[action](job), undo: view === 'review' && !undo };
   }, null);
+
+  // The confirmation stays while a decision opens the next job. Choosing another job, list or filter, or going Back, closes it.
+  const [closed, setClosed] = useState<Receipt | null>(null);
+  const shown = receipt === closed ? null : receipt;
+  useEffect(() => {
+    const close = () => setClosed(receipt);
+    window.addEventListener('popstate', close);
+    return () => window.removeEventListener('popstate', close);
+  }, [receipt]);
+
+  function filter(changes: Record<string, string>) {
+    setClosed(receipt);
+    setUrl({ ...changes, job: '' });
+  }
 
   function move(to: number) {
     const next = ordered[to];
     if (!next || pending || to === position) return;
+    setClosed(receipt);
     focusSelection.current = true;
     setUrl({ job: next.postingId });
   }
@@ -118,15 +150,36 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
     return `${facts.postedAt ? '' : 'Seen '}${dayLabel(value, collectedAt ?? value)}`;
   }
 
-  const receiptLine = receipt && <div className="receipt" role={receipt.error ? 'alert' : 'status'}>
-    <span>{receipt.error || receipt.message}</span>
-    {receipt.undo && <form action={submit}>
-      <input type="hidden" name="posting" value={receipt.posting} />
-      <input type="hidden" name="snapshot" value={receipt.snapshot} />
+  const receiptLine = shown && <div className="receipt" role={shown.error ? 'alert' : 'status'}>
+    <span id="receipt">{shown.error || shown.message}</span>
+    {shown.undo && <form action={submit}>
+      <input type="hidden" name="posting" value={shown.posting} />
+      <input type="hidden" name="snapshot" value={shown.snapshot} />
       <input type="hidden" name="undo" value="1" />
-      <button name="action" value="CLEAR" disabled={pending}>Undo</button>
+      <button name="action" value="CLEAR" aria-describedby="receipt" disabled={pending}>Undo</button>
     </form>}
   </div>;
+
+  function jobRow(match: JobMatch, at: number, alone: boolean) {
+    const visa = 'visaOutlook' in match ? visaAnswer(match) : null;
+    const where = shortPlace(match);
+    const note = placeNote(match, where);
+    return <tr key={match.postingId}>
+      <th scope="row"><button type="button" className="row-link job" aria-current={at === position ? 'true' : undefined}
+        tabIndex={at === position ? 0 : -1} disabled={pending} onClick={() => open(at)}
+        onKeyDown={event => {
+          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+          event.preventDefault();
+          move(at + (event.key === 'ArrowDown' ? 1 : -1));
+        }}>{(alone || !grouped) && <EmployerMark employer={match.employer} />}
+        <span>{match.title}{alone && <span className="note">{match.employer}</span>}</span></button></th>
+      {!grouped && <td><span className="clip" title={match.employer}>{match.employer}</span></td>}
+      <td><span className="clip" title={where}>{where}</span>{note && <span className="note">{note}</span>}</td>
+      {visa && <td><span className="badge" data-tone={states[visa.answer]}>{visa.tag}</span></td>}
+      <td className="end">{rowDate(match)}</td>
+    </tr>;
+  }
+
   const header = { sort, onSort: (value: string) => setUrl({ sort: value === defaultSort ? '' : value }, true) };
 
   return <div className={selected ? 'split' : undefined}>
@@ -134,56 +187,44 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
       <div className="card-head">
         <h1>{title}</h1>
         <div className="pickers">
-          <label className="labelled">{words.place} <select className="field" aria-label={words.place} value={place} disabled={pending} onChange={event => setUrl({ [param]: event.target.value, job: '' })}>
+          <label className="labelled">{words.place} <select className="field" aria-label={words.place} value={place} disabled={pending} onChange={event => filter({ [param]: event.target.value })}>
             <option value="">{words.all} ({listed.length})</option>
             {options.map(value => <option key={value} value={value}>{placeName(value)} ({count(listed, value)})</option>)}
           </select></label>
-          {hasVisa && <label className="labelled">Visa <select className="field" aria-label="Visa" value={visa} disabled={pending} onChange={event => setUrl({ visa: event.target.value, job: '' })}>
+          {hasVisa && <label className="labelled">Visa <select className="field" aria-label="Visa" value={visa} disabled={pending} onChange={event => filter({ visa: event.target.value })}>
             <option value="">Any answer</option>
             {Object.entries(visaFilters).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select></label>}
         </div>
       </div>
       <div className="list-bar"><nav className="tabs" aria-label="Your decisions">{(Object.keys(views) as View[]).map(key =>
-        <Link key={key} href={viewHref(key)} prefetch={false} aria-current={key === view ? 'page' : undefined}>
+        <Link key={key} href={viewHref(key)} prefetch={false} onNavigate={() => setClosed(receipt)} aria-current={key === view ? 'page' : undefined}>
           {views[key]} <span>{index.filter(item => item.view === key && passes(item)).length}</span></Link>)}</nav>
         {selected && <label className="toggle"><input type="checkbox" checked={grouped} disabled={pending}
           onChange={event => setUrl({ group: event.target.checked ? '' : 'off' }, true)} />Group by company</label>}</div>
       <div className="table-scroll" ref={list}>
-        {selected ? <table className="table matches-table">
-          <colgroup>{(hasVisa ? [37, 17, 16, 15, 15] : [44, 20, 20, 16]).map((width, at) => <col key={at} style={{ width: `${width}%` }} />)}</colgroup>
+        {selected ? <table className="table matches-table" style={{ '--columns': columns[grouped ? 'grouped' : 'flat'][hasVisa ? 'visa' : 'plain'] } as CSSProperties}>
           <thead><tr>
-            <th scope="col">Job</th>
-            <SortHeader name="company" label="Company" {...header} />
+            {grouped ? <SortHeader name="company" label="Company" after="/ Job" {...header} />
+              : <><th scope="col">Job</th><SortHeader name="company" label="Company" {...header} /></>}
             <th scope="col">Place</th>
             {hasVisa && <SortHeader name="visa" label="Visa" {...header} />}
             <SortHeader name="posted" label="Posted" highFirst end {...header} />
           </tr></thead>
-          <tbody>{ordered.map((match, at) => {
-            const visa = 'visaOutlook' in match ? visaAnswer(match) : null;
-            const where = shortPlace(match);
-            const note = placeNote(match, where);
-            const starts = grouped && match.employer !== ordered[at - 1]?.employer;
-            const size = starts ? ordered.filter(item => item.employer === match.employer).length : 0;
-            return <tr key={match.postingId} data-starts={starts || undefined}>
-              <th scope="row"><button type="button" className="row-link job" aria-current={at === position ? 'true' : undefined}
-                tabIndex={at === position ? 0 : -1} disabled={pending} onClick={() => open(at)}
-                onKeyDown={event => {
-                  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-                  event.preventDefault();
-                  move(at + (event.key === 'ArrowDown' ? 1 : -1));
-                }}><EmployerMark employer={match.employer} /><span>{match.title}</span></button></th>
-              <td><span className="clip" title={match.employer}>{match.employer}</span>{size > 1 && <span className="note">{size} jobs</span>}</td>
-              <td><span className="clip" title={where}>{where}</span>{note && <span className="note">{note}</span>}</td>
-              {visa && <td><span className="badge" data-tone={states[visa.answer]}>{visa.tag}</span></td>}
-              <td className="end">{rowDate(match)}</td>
-            </tr>;
-          })}</tbody>
+          {groups.map(group => {
+            const { employer } = group[0]!.match;
+            const heading = grouped && group.length > 1;
+            return <tbody key={grouped ? employer : 'all'} data-company={heading || undefined}>
+              {heading && <tr className="company-row"><th scope="rowgroup" colSpan={hasVisa ? 4 : 3}>
+                <EmployerMark employer={employer} /><span>{employer}</span><span className="note">{group.length} jobs</span></th></tr>}
+              {group.map(({ match, at }) => jobRow(match, at, grouped && !heading))}
+            </tbody>;
+          })}
         </table> : <div className="notice">
           <h2>{!index.length ? 'No matching jobs yet' : visa || place ? `Nothing left in ${views[view]} here` : view === 'review' ? 'You’ve reviewed every job' : `Nothing in ${views[view]} yet`}</h2>
           <p>{!index.length ? 'No stored job passes your filter. Check Sources, or collect again later.'
             : visa || place ? `Pick another ${words.place.toLowerCase()}${hasVisa ? ' or visa answer' : ''} to keep going.` : 'Choose another list, or collect new jobs later.'}</p>
-          {(visa || place) && index.length > 0 && <button type="button" className="button" onClick={() => setUrl({ [param]: '', visa: '', job: '' })}>Show {words.all.toLowerCase()}</button>}
+          {(visa || place) && index.length > 0 && <button type="button" className="button" onClick={() => filter({ [param]: '', visa: '' })}>Show {words.all.toLowerCase()}</button>}
           {receiptLine}
         </div>}
       </div>
@@ -196,6 +237,7 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
     {selected && <article className="card fill reader" ref={reader}>
       <Reader key={selected.snapshotId} match={selected} />
       <footer>
+        {receiptLine}
         <form action={submit} aria-label={`Decision for ${selected.title}`} aria-busy={pending}>
           <input type="hidden" name="posting" value={selected.postingId} />
           <input type="hidden" name="snapshot" value={selected.snapshotId} />
@@ -203,7 +245,6 @@ export function Workspace({ track, matches, index, view, collectedAt, rules, mor
             <button key={value} name="action" value={value} disabled={pending} className={value === 'SAVE' ? 'button go' : 'button'}>{label}</button>)}
           {selected.review && <button name="action" value="CLEAR" disabled={pending} className="button">Move back to review</button>}
         </form>
-        {receiptLine}
       </footer>
     </article>}
   </div>;
