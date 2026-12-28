@@ -200,13 +200,14 @@ details.card-foot p { max-width: 80ch; margin-top: 8px; }
 .evidence dd { display: grid; justify-items: start; gap: 4px; }
 .evidence small { font-size: 13px; color: var(--soft); }
 .evidence a { text-decoration: underline; text-underline-offset: 3px; }
-.reader footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 28px; border-top: 1px solid var(--line); }
+.reader footer { padding: 12px 28px; border-top: 1px solid var(--line); }
 .reader footer > form { display: flex; flex-wrap: wrap; gap: 8px; }
-.receipt { display: flex; align-items: center; gap: 14px; margin-left: auto; }
-.receipt form { display: flex; }
+/* Above the buttons, so they stay in place when a confirmation appears. */
+.receipt { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 8px; line-height: 1.35; }
+.receipt form { flex: none; display: flex; }
 .receipt button { min-height: 40px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .receipt[role=alert] { padding: 8px 14px; border-radius: 10px; background: var(--bad); color: var(--bad-ink); }
-.notice .receipt { margin: 16px 0 0; }
+.notice .receipt { justify-content: center; margin: 16px 0 0; }
 
 /* Messages and reading pages */
 .notice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 64px 24px; text-align: center; }

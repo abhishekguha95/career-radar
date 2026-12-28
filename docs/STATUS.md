@@ -2,7 +2,7 @@
 
 **Read this first when returning to the repo.** Update it at the end of every working session: change the date, rewrite "Next action" and move finished items into "Recently done". Keep it short. Detail belongs in ROADMAP, BACKLOG and DECISIONS. Never record personal judgements or candidate data here (counts only).
 
-Last updated: 2026-12-27 (system design rewritten as a study document; the India review list and restored jobs are merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
+Last updated: 2026-12-28 (Undo names its job on both review lists; system design rewritten as a study document; the India review list and restored jobs are merged into main; company discovery step 3 built, second digest written; 24 employers still undecided)
 
 ## Next action
 
@@ -53,6 +53,8 @@ Run both tracks in parallel (D032 update). Review the two private shortlists: `.
 - Private, Git-ignored state: `.local/search-profile.json`, `.local/labels/`, `.local/backups/`, `.local/logs/`.
 
 ## Recently done
+
+- 2026-12-28: after a decision, the confirmation on Jobs abroad and India jobs names the job, such as "Saved Platform Engineer at Orbit", with Undo beside it. It used to say only "Saved" under the next job. Choosing another job, list or filter, or going Back, closes it. On `feat/review-table`, not pushed. See [verification](VERIFICATION.md).
 
 - 2026-12-27: rewrote SYSTEM_DESIGN.md as a study document: high-level and detailed design, data model, jobs, API, failure handling, decisions and weak spots. Checked against the code and the live database, read-only. Diagram syntax and links checked. No app code changed; lint, type checks and the 351 unit tests pass. PostgreSQL and browser tests were not run. Also corrected two outdated README lines.
 

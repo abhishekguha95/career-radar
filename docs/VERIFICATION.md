@@ -1,5 +1,12 @@
 # Verification evidence
 
+## 2026-12-28 · Undo names its job
+
+- Production web build, lint, strict typecheck and 351 unit tests passed.
+- `node scripts/test-review-reader.mjs` passed. It now also covers the job named after a decision and after a failed undo, the decision buttons staying in place, a long title beside Undo, and Undo closing on an arrow key, a click on another job, another list, a filter and Back.
+- Viewed with fictional data at 1280 × 720. A long title first squeezed Undo into a column of letters; fixed, and now checked.
+- PostgreSQL integration tests were not rerun, because no API, contract or database code changed.
+
 ## 2026-12-27 · Jobs abroad keeps different jobs with one title (D037 update)
 
 - Production build, lint, strict typecheck, 351 unit tests and 104 PostgreSQL integration tests passed. A new unit test covers a copy with one changed line, a different job with the same title, and missing descriptions.

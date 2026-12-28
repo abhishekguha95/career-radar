@@ -10,7 +10,7 @@ const matches = Array.from({ length: 25 }, (_, index) => {
   const uk = index === 0;
   const location = uk ? 'London' : 'Stockholm';
   return {
-    postingId: randomUUID(), snapshotId: randomUUID(), title: `Platform Engineer ${index + 1}`,
+    postingId: randomUUID(), snapshotId: randomUUID(), title: index === 2 ? 'Senior Site Reliability Engineer 3 (Database Focus), Storage Platform Team' : `Platform Engineer ${index + 1}`,
     employer: index === 1 ? 'Quill Fictional Labs' : 'Orbit Fictional Systems', location, canonicalUrl: null, review: null,
     description: 'Long fictional posting for testing scrolling.\n'.repeat(300),
     facts: {
@@ -115,13 +115,50 @@ try {
   await expect(page.locator('.receipt')).toContainText('posting changed');
   await expect(title).toHaveText(matches[0].title);
   conflict = false;
+  const receipt = page.locator('.receipt');
+  const buttonTop = async () => Math.round((await button('Save').boundingBox()).y);
+  await page.reload();
+  const top = await buttonTop();
   await button('Save').click();
   await expect(rows).toHaveCount(24);
   await expect(title).toHaveText(matches[2].title);
+  // The next job is open, so the confirmation names the job it is about and leaves the buttons where they were.
+  await expect(receipt).toHaveText('Saved Platform Engineer 1 at Orbit Fictional SystemsUndo');
+  expect(await buttonTop()).toBe(top);
   // Orbit keeps its place, although Quill now has the newest job left.
   await expect(rows.first()).toContainText(matches[2].title);
+  conflict = true;
+  await button('Undo').click();
+  await expect(receipt).toContainText('Platform Engineer 1 at Orbit Fictional Systems: This posting changed');
+  conflict = false;
   await button('Undo').click();
   await expect(rows).toHaveCount(25);
+  await expect(title).toHaveText(matches[0].title);
+  await expect(receipt).toHaveText('Moved Platform Engineer 1 at Orbit Fictional Systems back to review');
+
+  // Undo goes away as soon as another job, list or filter is chosen, or on Back, and only then.
+  const leave = {
+    'an arrow key': async () => { await expect(rows.nth(1)).toBeFocused(); await page.keyboard.press('ArrowDown'); },
+    'a click on another job': () => rows.nth(3).click(),
+    'another list': () => page.getByRole('link', { name: /^Dismissed/ }).click(),
+    'a filter': () => country.selectOption('SE'),
+    'Back': async () => { await page.goBack(); },
+  };
+  for (const [way, act] of Object.entries(leave)) {
+    await page.goto(url);
+    await rows.nth(1).click();
+    await expect(title).toHaveText(matches[2].title);
+    await button('Dismiss').click();
+    await expect(receipt, way).toContainText(`Dismissed ${matches[2].title} at Orbit Fictional Systems`);
+    // A long title wraps beside Undo without squeezing it.
+    const undo = await button('Undo').boundingBox();
+    expect(undo.width, way).toBeGreaterThan(30);
+    expect(undo.height, way).toBeLessThan(45);
+    await act();
+    await expect(receipt, way).toHaveCount(0);
+    matches[2].review = null;
+  }
+  await page.goto(url);
   await country.selectOption({ label: 'United Kingdom (1)' });
   await button('Verify later').click();
   await expect(rows).toHaveCount(0);
